@@ -66,7 +66,6 @@
 // anything is written.
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "s12_draw.h"
 #include "a9cmp.h"
 #include "runtime/ps2_diag.h"
 #include "sotc_worker.h"
@@ -77,6 +76,17 @@
 #include "w1_disp.h"
 #include "x3_draw.h"
 #include "sotc_p2.h"
+#include "t3_display.h"
+#include "t3_ps2view.h"
+#include "t4_objects.h"
+#include "t4b_objects.h"
+#include "t4b_hooks.h" // (the writers' slot test)
+#include "t4c_check.h" // round T4c: the checks (SOTC_T4_CHECK / SOTC_T4B_CHECK)
+
+namespace decomp_light
+{
+    void lightPassSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // round T3: the light pass's native body (its table slot)
+}
 
 namespace decomp_isys
 {
@@ -118,10 +128,8 @@ namespace sotc_native
 {
     bool nativeDraws(); // round 103: the model hook draws natively (no PS2 lists, no GS raster)
     void x3WakeFlush(); // round X3 (x3_draw.h kWakePart)
-    // round 128 (imm128): an immediate primitive's pairs straight to the 2D assembler; its check's records
+    // round 128 (imm128): an immediate primitive's pairs straight to the 2D assembler
     void immFeed128(uint8_t *rdram, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze);
-    void immRecord128(std::vector<uint64_t> &rec, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze);
-    void immArm128(std::vector<uint64_t> *rec);
 }
 
 namespace s8cloth
@@ -206,9 +214,6 @@ namespace decomp_walk
     template <int L>
     inline __m128 lane(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(L, L, L, L)); }
     inline __m128 sel(__m128 old, __m128 v, __m128 mask) { return _mm_blendv_ps(old, v, mask); }
-    inline __m128 mr32(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 3, 2, 1)); }
-    inline __m128 yzx(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 0, 2, 1)); }
-    inline __m128 zxy(__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 1, 0, 2)); }
 
     // vmulax / vmadday / vmaddaz / vmaddw.xyzw: c0..c3 weighted by v's x, y, z, w (acc: the third sum).
     inline __m128 apply(const __m128 c[4], __m128 v, __m128 &acc)
@@ -219,38 +224,17 @@ namespace decomp_walk
         return PS2_VADD(acc, PS2_VMUL(c[3], lane<3>(v)));
     }
 
-    // The quaternion product block (DispDispObjGroupModel's 0x10f5424..0x10f5448):
-    // vf13 = vf11 x vf12 (w: the dot product's complement), ACC / vf14..16 left as the original does.
-    struct QuatProduct
-    {
-        __m128 vf13, vf14, vf15, vf16, acc;
-    };
-    inline void quatProduct(__m128 vf11, __m128 vf12, QuatProduct &r)
-    {
-        __m128 vf13 = PS2_VMUL(vf11, vf12);
-        vf13 = sel(vf13, PS2_VADD(vf13, lane<1>(vf13)), kX);
-        vf13 = sel(vf13, PS2_VADD(vf13, lane<2>(vf13)), kX);
-        vf13 = sel(vf13, PS2_VSUB(vf13, lane<0>(vf13)), kW);
-        r.vf14 = sel(r.vf14, PS2_VMUL(vf12, lane<3>(vf11)), kXyz);
-        r.vf15 = sel(r.vf15, PS2_VMUL(vf11, lane<3>(vf12)), kXyz);
-        r.acc = sel(r.acc, PS2_VMUL(yzx(vf12), zxy(vf11)), kXyz);
-        r.vf16 = sel(r.vf16, PS2_VSUB(r.acc, PS2_VMUL(yzx(vf11), zxy(vf12))), kXyz);
-        vf13 = sel(vf13, PS2_VADD(r.vf14, r.vf15), kXyz);
-        vf13 = sel(vf13, PS2_VADD(vf13, r.vf16), kXyz);
-        r.vf13 = vf13;
-    }
-
     // Runs recompiled code until it returns to ra with sp (a fallback, or a
     // guest call): what sotc_decomp::callGuest does, from any pc.
     void runToReturn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, PS2Runtime::RecompiledFunction fn, uint32_t ra, uint32_t sp)
     {
-        { fn(rdram, ctx, runtime); runtime->checkTransfer(); }
+        fn(rdram, ctx, runtime);
         while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
         {
             PS2Runtime::RecompiledFunction next = runtime->guestFunctionAt(ctx->pc);
             if (!next)
                 break;
-            { next(rdram, ctx, runtime); runtime->checkTransfer(); }
+            next(rdram, ctx, runtime);
         }
     }
 
@@ -288,9 +272,18 @@ namespace decomp_walk
             SET_GPR_U32(ctx, 31, site + 8u);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = target;
-            { fn(rdram, ctx, runtime); runtime->checkTransfer(); }
+            fn(rdram, ctx, runtime);
         }
     };
+
+    // Round T3fix: the walk's orientation (plain float, t3::billboardAxes / quatMul / transform) on its quadwords.
+    inline t3::Vec4 t3q(const Ram m, uint32_t a)
+    {
+        t3::Vec4 v;
+        std::memcpy(&v, m.p(a & ~0xFu), 16);
+        return v;
+    }
+    inline void t3putq(const Ram m, uint32_t a, const t3::Vec4 &v) { std::memcpy(m.p(a & ~0xFu), &v, 16); }
 
     // GetLayoutClass (decomp_layout.cpp) for its plain cases; a guest call for the others.
     // Round 49: the plain cases inline at the callers (it was a call with G
@@ -298,6 +291,10 @@ namespace decomp_walk
     // guest call out of line. Same reads, same result: no switch.
     __attribute__((noinline)) uint32_t layoutClassCall(const G &g, uint32_t object, uint32_t site, uint32_t sp)
     {
+        // Round T3fix: the script / camera / light objects' class with no guest call (SOTC_T3=0: the guest call).
+        uint32_t cls;
+        if (t3view::on() && t3view::layoutClass(g.rdram, object, cls))
+            return cls;
         static sotc_decomp::NativeCount count("layoutClassCall");
         count.hit();
         g.a(4, object);
@@ -320,85 +317,17 @@ namespace decomp_walk
     }
     // Round R1 (r1sort, SOTC_R1SORT; docs/native_r1.md): AddSortObj from the display walk as host code
     // (decomp_dl::addSortHost: the typed sort list / nodes, no context, no table call). `guest` is the old call
-    // (the arguments into a0 / a1 and callGuest at the site), used when the switch is off, when the host version
-    // declines an address, and under SOTC_R1SORT_CHECK=1: there the host version records its stores without
-    // applying them, the guest call runs, and every word the host version wrote or read a link of is compared
-    // with what the guest call left ([r1sort] lines; the picture is the guest's).
+    // (the arguments into a0 / a1 and callGuest at the site), used when the switch is off and when the host version
+    // declines an address.
     namespace r1sort
     {
-        uint64_t g_checked = 0, g_differ = 0, g_declined = 0, g_host = 0;
-        signed char g_check = -1;
-        inline bool checkOn()
-        {
-            if (__builtin_expect(g_check < 0, 0))
-            {
-                const char *e = std::getenv("SOTC_R1SORT_CHECK");
-                g_check = (e && e[0] == '1') ? 1 : 0;
-            }
-            return g_check != 0;
-        }
-        __attribute__((noinline)) void report()
-        {
-            std::fprintf(stderr, "[r1sort] checked %llu, differ %llu, host declined %llu\n", (unsigned long long)g_checked,
-                         (unsigned long long)g_differ, (unsigned long long)g_declined);
-        }
-        template <class Guest>
-        __attribute__((noinline)) void checked(uint8_t *rdram, uint32_t list, uint32_t obj, Guest &&guest)
-        {
-            decomp_dl::SortWrites w;
-            const bool ok = decomp_dl::addSortRecord(rdram, list, obj, w);
-            uint32_t before[decomp_dl::SortWrites::kWatch];
-            for (int i = 0; i < w.nw; ++i)
-                std::memcpy(&before[i], rdram + w.watch[i], 4);
-            guest();
-            if (!ok)
-            {
-                ++g_declined;
-                return;
-            }
-            bool differ = false;
-            for (int i = 0; i < w.nw; ++i)
-            {
-                uint32_t want = before[i], got;
-                for (int k = 0; k < w.n; ++k)
-                    if (w.addr[k] == w.watch[i])
-                        want = w.val[k];
-                std::memcpy(&got, rdram + w.watch[i], 4);
-                if (got != want)
-                {
-                    if (g_differ < 20u)
-                        std::fprintf(stderr, "[r1sort] differ: list %08x obj %08x word %08x guest %08x host %08x\n", list, obj, w.watch[i], got, want);
-                    differ = true;
-                }
-            }
-            // A store of the host version outside the watched words (cannot happen: every store's word is watched).
-            for (int k = 0; k < w.n; ++k)
-            {
-                uint32_t got;
-                std::memcpy(&got, rdram + w.addr[k], 4);
-                bool seen = false;
-                for (int i = 0; i < w.nw && !seen; ++i)
-                    seen = w.watch[i] == w.addr[k];
-                if (!seen && got != w.val[k])
-                    differ = true;
-            }
-            g_differ += differ ? 1u : 0u;
-            if (++g_checked % 20000u == 0u)
-                report();
-        }
         template <class Guest>
         inline void add(uint8_t *rdram, uint32_t list, uint32_t obj, Guest &&guest)
         {
             if (sotc_decomp::switchOn(sotc_decomp::kR1Sort))
             {
-                if (__builtin_expect(checkOn(), 0))
-                    return checked(rdram, list, obj, guest);
                 if (__builtin_expect(decomp_dl::addSortHost(rdram, list, obj), 1))
-                {
-                    ++g_host;
                     return;
-                }
-                ++g_declined;
             }
             guest();
         }
@@ -431,13 +360,6 @@ namespace decomp_walk
                 return nullptr;
             return reinterpret_cast<AliasU32 *>(m.rdram + buckets);
         }
-        // SOTC_SORT140_CHECK=1: each scan also done bucket by bucket and compared ([sort140]).
-        A9S_HOIST(bool, a9s_decomp_walk_v_332, ps2_diag::env("SOTC_SORT140_CHECK") != nullptr); // round A9 sweep (a9sweep.h)
-        inline bool checkOn()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_v_332, bool, ps2_diag::env("SOTC_SORT140_CHECK") != nullptr);
-        }
-        inline uint64_t g_checks = 0, g_differ = 0;
         // The first i in [from, count) whose word is nonzero (count when none).
         inline int32_t scanFast(const AliasU32 *w, int32_t from, int32_t count)
         {
@@ -450,22 +372,7 @@ namespace decomp_walk
                     return i;
             return count;
         }
-        inline int32_t scan(const AliasU32 *w, int32_t from, int32_t count)
-        {
-            const int32_t i = scanFast(w, from, count);
-            if (__builtin_expect(checkOn(), 0))
-            {
-                int32_t j = from;
-                while (j < count && w[j] == 0u)
-                    ++j;
-                ++g_checks;
-                if (j != i && ++g_differ <= 20u)
-                    std::fprintf(stderr, "[sort140] differ: from %d count %d fast %d slow %d\n", from, count, i, j);
-                if (g_checks % 100000u == 0u)
-                    std::fprintf(stderr, "[sort140] scans %llu differ %llu\n", (unsigned long long)g_checks, (unsigned long long)g_differ);
-            }
-            return i;
-        }
+        inline int32_t scan(const AliasU32 *w, int32_t from, int32_t count) { return scanFast(w, from, count); }
     }
     void clearSortList(const Ram m, uint32_t list)
     {
@@ -1232,8 +1139,7 @@ namespace decomp_walk
     // (bits 40-42 of +0x250) and view depths (+0x230..+0x238); v0 the
     // instance, f0 its +0x234. Not here (the code above): skinned models, a
     // model that picks its own level (+0xc of its header), an unknown level
-    // mode, anything outside main RAM. SOTC_WALK83_CHECK=2 runs the code above
-    // after it and compares ([walk83c] lines).
+    // mode, anything outside main RAM.
     namespace clip83
     {
         struct V4
@@ -1322,12 +1228,7 @@ namespace decomp_walk
             return a != 0u;
 #endif
         }
-        uint64_t g_calls = 0, g_fast = 0, g_checks = 0, g_bad = 0, g_frames = 0;
-        A9S_HOIST(int, a9s_decomp_walk_v_1223, ps2_diag::env("SOTC_WALK83_CHECK") ? std::atoi(ps2_diag::env("SOTC_WALK83_CHECK")) : 0); // round A9 sweep (a9sweep.h)
-        int checkMode()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_v_1223, int, ps2_diag::env("SOTC_WALK83_CHECK") ? std::atoi(ps2_diag::env("SOTC_WALK83_CHECK")) : 0);
-        }
+        uint64_t g_frames = 0;
         struct Out
         {
             uint32_t object, geo;
@@ -1336,7 +1237,6 @@ namespace decomp_walk
         // True when done (out set); false: the code above, nothing written.
         bool clip(uint8_t *rdram, uint32_t object, Out &out)
         {
-            ++g_calls;
             const uint8_t *ob = host(rdram, object, 0x10u);
             if (!ob)
                 return false;
@@ -1383,7 +1283,6 @@ namespace decomp_walk
                 if (modeTarget != 0x01098968u && modeTarget != 0x01098970u && modeTarget != 0x01098978u && modeTarget != 0x01098980u && modeTarget != 0x010989D0u)
                     return false;
             }
-            ++g_fast;
             // ClipLayoutObjModel.
             const float m1 = -1.0f;
             std::memcpy(rec + 0x30u, &m1, 4);
@@ -1500,7 +1399,7 @@ namespace decomp_walk
         }
     }
 
-    // ---- Round C2 (c2scene, SOTC_C2SCENE; A/B `c2scene`; c2scene.h): the display group as a host scene list ----
+    // ---- Round C2 (c2scene; c2scene.h; on with W1 since round F1 deleted SOTC_C2SCENE): the display group as a host scene list ----
     // The group pass records what it read anyway (entry, object, layout class, geometry record, geometry, whether
     // round 140's helper may clip it) in the walk's order; at the pass's end the record becomes `last` (a walk that
     // goes to the recompiled code midway keeps the previous one). Used only for round 140's helper list and for
@@ -1512,7 +1411,6 @@ namespace decomp_walk
         uint32_t g_lastGroup = 0, g_buildGroup = 0;
         bool g_walkOn = false;   // this walk runs with the switch on (latched at its start)
         bool g_fromScene = false; // round 140's list of this walk came from the scene
-        signed char g_check = -1;
         int g_log = -1;
         struct Stats
         {
@@ -1521,21 +1419,12 @@ namespace decomp_walk
             uint64_t takeDc = 0;
         };
         Stats g_st;
-        bool checkOn()
-        {
-            if (__builtin_expect(g_check < 0, 0))
-            {
-                const char *e = std::getenv("SOTC_C2SCENE_CHECK");
-                g_check = (e && e[0] == '1') ? 1 : 0;
-            }
-            return g_check != 0;
-        }
         int logEvery()
         {
             if (__builtin_expect(g_log < 0, 0))
             {
-                const char *e = std::getenv("SOTC_C2SCENE_LOG");
-                g_log = e ? std::atoi(e) : (checkOn() ? 600 : 0);
+                const char *e = ps2_diag::env("SOTC_C2SCENE_LOG");
+                g_log = e ? std::atoi(e) : 0;
                 if (g_log < 0)
                     g_log = 0;
             }
@@ -1546,7 +1435,8 @@ namespace decomp_walk
             lines67::pref(a);
             __builtin_prefetch(rdram + (a & PS2_RAM_MASK));
         }
-        // SOTC_C2SCENE_PF: 0 (default) the helper list only, 1 + the group pass's prefetch, 2 + InitLayoutObjMatrix's and
+        // The prefetch level (round F1: a constant, SOTC_C2SCENE_PF is gone): 2 with W1's scene (the console has no hardware
+        // prefetcher), else 0. Levels: 0 the helper list only, 1 + the group pass's prefetch, 2 + InitLayoutObjMatrix's and
         // the light pass's first walk's (p1 had all three: ~0.4 ms a frame slower in Vita3K, the PLDs' bookkeeping; p2 with
         // level 1: -0.09 +- 0.09 ms pooled. Vita3K models no cache, so 1 / 2 are left for a console A/B of their own).
         signed char g_pf = -1;
@@ -1554,10 +1444,7 @@ namespace decomp_walk
         {
             if (__builtin_expect(g_pf < 0, 0))
             {
-                const char *e = std::getenv("SOTC_C2SCENE_PF");
-                // Round W1: level 2 with SOTC_W1 (the console has no hardware prefetcher; Vita3K models no cache).
-                const int v = e ? std::atoi(e) : w1::part(w1::kScene) ? 2 : 0;
-                g_pf = static_cast<signed char>(v < 0 ? 0 : v > 2 ? 2 : v);
+                g_pf = static_cast<signed char>(w1::part(w1::kScene) ? 2 : 0);
             }
             return g_pf;
         }
@@ -1809,470 +1696,11 @@ namespace decomp_walk
         void lightEnd() { g_lightOn = false; }
     }
 
-    // ---- Round 140 (clip140, SOTC_CLIP140; A/B `clip140`): the group pass's ClipLayoutObjModel run ahead ----
-    // The walk's group pass calls each layout object's update, ClipLayoutObjModel (clip83's fast path: the
-    // LOD level and the sort keys from the object's matrix, its model's sphere / boxes and the camera), one
-    // object after the other on the game thread (the console's profile: ClipLayoutObjModel 2.06% + the walk's
-    // misses around it). Here a helper thread (cores 1-2) computes those clips for the group's objects ahead
-    // of the walk, from the same words, without writing guest memory: each result is the words the clip
-    // would write (rec +0x20 .. +0x34, geo +0x230 .. +0x23c, geo +0x250 .. +0x257) and its v0 / f0. When the
-    // walk reaches the object, it writes them there and sets the registers the call leaves (ra / sp / pc as
-    // callGuest, v0, f0), in place of the call; an object the helper has not reached yet is claimed by the
-    // walk and clipped there as before. What the walk does between (the earlier objects' clips, billboards'
-    // simple updates, particle geodisps' updates, the visibility callbacks, AddSortObj) does not write what a
-    // clip reads (the object's class words, its matrix, its model's header / LOD record, the camera):
-    // SOTC_CLIP140_CHECK=1 runs every taken object's clip the old way too and compares ([clip140]).
-    // Objects with a billboard / camera link (their simple update before the clip), another update, a clip
-    // callback, or clip83's other paths (skinned, self-LOD models: ~characters) are left to the walk.
-    namespace clip140
-    {
-        using clip83::V4;
-        using clip83::host;
-        using clip83::hf;
-        using clip83::hu;
-        using clip83::hq;
-        using clip83::rows;
-        using clip83::load4;
-        using clip83::clipBits;
-        using clip83::boxOut;
-        struct Result
-        {
-            uint32_t object = 0, geo = 0, rec = 0;
-            float f0 = 0.0f;
-            uint8_t kind = 0; // 0 none (the walk clips), 1 geo 0, 2 faded (>= 1), 3 the full clip
-            bool keys = false; // geo +0x230 .. +0x23c written
-            uint32_t w30 = 0, w34 = 0, w20 = 0, w24 = 0, w28 = 0;
-            uint32_t k[4] = {};
-            uint64_t w250 = 0;
-        };
-        // clip83::clip's computation (the same reads and arithmetic, in the same order), its writes kept in r.
-        bool compute(const uint8_t *rdram, uint32_t object, Result &r)
-        {
-            r.kind = 0;
-            const uint8_t *ob = host(rdram, object, 0x10u);
-            if (!ob)
-                return false;
-            const uint32_t index = static_cast<uint32_t>(ob[8]) - 9u;
-            if (index >= 0xEu)
-                return false;
-            const uint32_t target = hu(rdram, kClassTable + index * 4u);
-            const uint32_t s0 = target == 0x010F1A58u ? object + 0x20u : target == 0x010F1A98u ? object + 0x90u : 0u;
-            const uint8_t *c0 = s0 ? host(rdram, s0, 0x170u) : nullptr;
-            if (!c0)
-                return false;
-            const uint32_t s1 = hu(c0, 0x140u), geo = hu(c0, 0x144u);
-            if (!host(rdram, s1, 0x40u))
-                return false;
-            r.object = object;
-            r.rec = s1;
-            r.geo = geo;
-            const float m1 = -1.0f;
-            if (geo == 0u)
-            {
-                std::memcpy(&r.w30, &m1, 4);
-                r.f0 = -1.0f;
-                r.kind = 1;
-                return true;
-            }
-            const uint8_t *gp = host(rdram, geo, 0x260u);
-            if (!gp)
-                return false;
-            // The kept words land at their places in one go: the record's and the geometry's ranges apart.
-            if (s1 + 0x20u < geo + 0x258u && geo + 0x230u < s1 + 0x38u)
-                return false;
-            const uint8_t *model = host(rdram, hu(gp, 0u), 0x24u);
-            const uint8_t *hd = model ? host(rdram, hu(model, 0x20u), 0x60u) : nullptr;
-            if (!hd || (hu(hd, 0x18u) & 1u) != 0u || hu(hd, 0xCu) != 0u)
-                return false;
-            const uint8_t *lod = host(rdram, hu(hd, 8u), 0x40u);
-            const uint8_t *mx = host(rdram, hu(c0, 0x15Cu), 0x40u);
-            const uint32_t cam = hu(rdram, 0x0122A8F0u + (hu(rdram, 0x0118FE4Cu) << 2));
-            const uint8_t *cp = host(rdram, cam, 0x5E0u);
-            if (hu(hd, 8u) == 0u || !lod || !mx || !cp)
-                return false;
-            const int32_t count = static_cast<int32_t>(hu(hd, 0x1Cu));
-            if (count <= 0 || count > 8)
-                return false;
-            const uint32_t mode = hu(lod, 0x14u);
-            uint32_t modeTarget = 0u;
-            if (mode < 5u)
-            {
-                modeTarget = hu(rdram, kLodModes + mode * 4u);
-                if (modeTarget != 0x01098968u && modeTarget != 0x01098970u && modeTarget != 0x01098978u && modeTarget != 0x01098980u && modeTarget != 0x010989D0u)
-                    return false;
-            }
-            std::memcpy(&r.w30, &m1, 4);
-            const float fade = hf(gp, 0x244u);
-            std::memcpy(&r.w34, &fade, 4);
-            if (!(fade < 1.0f))
-            {
-                r.f0 = fade;
-                r.kind = 2;
-                return true;
-            }
-            float lens = 1.0f;
-            if (hu(lod, 0x3Cu) != 0u && cam != 0u)
-                lens = 500.0f / hf(cp, 0xCu);
-            const float lodScale = hf(c0, 0x9Cu) * lens;
-            // geo +0x250 as the clip leaves it after its first store there (the scale in the low word).
-            uint32_t scaleBits;
-            std::memcpy(&scaleBits, &lodScale, 4);
-            uint64_t w250 = (static_cast<uint64_t>(hu(gp, 0x254u)) << 32) | scaleBits;
-            float level;
-            const V4 eye = hq(cp, 0x140u);
-            V4 M[4];
-            load4(mx, 0u, M);
-            auto dist3 = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
-            bool done = false;
-            if ((hu(hd, 0x18u) >> 24) & 1u)
-            {
-                level = -2.0f;
-                done = true;
-            }
-            if (!done && hu(rdram, kLodOn) != 0u)
-            {
-                const float far = hf(lod, 0x30u);
-                if (0.0f < far && dist3(M[3].x - eye.x, M[3].y - eye.y, M[3].z - eye.z) < far)
-                {
-                    level = -2.0f;
-                    done = true;
-                }
-            }
-            float keys[4];
-            for (int i = 0; i < 4; ++i)
-                keys[i] = hf(gp, 0x230u + static_cast<uint32_t>(i) * 4u);
-            if (!done)
-            {
-                const V4 c = hq(hd, 0x20u);
-                const float rr = c.w * lodScale;
-                const V4 world = rows(M, c.x, c.y, c.z, 1.0f);
-                V4 P[4], VP[4], V[4];
-                load4(cp, 0x1E0u, P);
-                load4(cp, 0x5A0u, VP);
-                load4(cp, 0x1A0u, V);
-                const V4 pr = rows(P, rr, 0.0f, 0.0f, 1.0f);
-                V4 clipP = rows(VP, world.x, world.y, world.z, 1.0f);
-                clipP.w += pr.x;
-                const bool crosses = clipBits(clipP) != 0u;
-                const V4 vc = rows(V, world.x, world.y, world.z, world.w);
-                keys[0] = vc.z + rr;
-                keys[1] = vc.z;
-                keys[2] = vc.z - rr;
-                keys[3] = vc.w;
-                r.keys = true;
-                const float f21 = crosses ? dist3(world.x - eye.x, world.y - eye.y, world.z - eye.z) : -1.0f;
-                float d = 0.0f;
-                switch (modeTarget)
-                {
-                case 0x01098968u: d = keys[1]; break;
-                case 0x01098970u: d = keys[2]; break;
-                case 0x01098978u: d = keys[0]; break;
-                case 0x01098980u: d = dist3(world.x - eye.x, 0.0f, world.z - eye.z); break;
-                case 0x010989D0u: d = dist3(world.x - eye.x, world.y - eye.y, world.z - eye.z); break;
-                default: d = 0.0f; break;
-                }
-                const bool keepsLast = static_cast<int32_t>(hu(lod, 0x28u)) == 0;
-                if (native_renderer::tuning().sacLod && keepsLast)
-                    d *= 1.6f;
-                if (native_renderer::tuning().sacDrawDist && !keepsLast)
-                    d *= 1.5f;
-                const Ram m{const_cast<uint8_t *>(rdram)};
-                float f12 = lodByDistance(m, hu(hd, 8u), d, static_cast<int32_t>(static_cast<int64_t>(w250 << 21) >> 61));
-                const int32_t lv = static_cast<int32_t>(f12);
-                float f20;
-                if (static_cast<uint64_t>(static_cast<int64_t>(lv)) < static_cast<uint64_t>(static_cast<int64_t>(count)))
-                    f20 = f12;
-                else
-                    f20 = keepsLast ? static_cast<float>(count - 1) : -1.0f;
-                if (f20 < 0.0f)
-                    level = -1.0f;
-                else if (f21 < 0.0f)
-                    level = f20;
-                else
-                {
-                    const uint32_t table = hu(hd, 0x30u + static_cast<uint32_t>(static_cast<int32_t>(f20)) * 4u);
-                    const uint8_t *tb = host(rdram, table, 0x20u);
-                    level = f20;
-                    if (tb)
-                    {
-                        V4 PM[4];
-                        for (int i = 0; i < 4; ++i)
-                            PM[i] = rows(VP, M[i].x, M[i].y, M[i].z, M[i].w);
-                        if (boxOut(PM, hq(tb, 0u), hq(tb, 0x10u)))
-                            level = -2.0f;
-                    }
-                }
-            }
-            const int32_t lvl = static_cast<int32_t>(level);
-            w250 = (w250 & 0xFFFFF8FFFFFFFFFFull) | (static_cast<uint64_t>(static_cast<uint32_t>(lvl) & 7u) << 40);
-            r.w250 = w250;
-            const float lf = static_cast<float>(static_cast<int32_t>(static_cast<int64_t>(w250 << 21) >> 61));
-            std::memcpy(&r.w30, &lf, 4);
-            std::memcpy(r.k, keys, 16);
-            r.w20 = r.k[0];
-            r.w28 = r.k[2];
-            r.w24 = r.k[1];
-            r.f0 = keys[1];
-            r.kind = 3;
-            return true;
-        }
-        // The kept words into guest memory (the walk, at the object's turn).
-        void apply(uint8_t *rdram, const Result &r)
-        {
-            uint8_t *rec = rdram + r.rec;
-            std::memcpy(rec + 0x30u, &r.w30, 4);
-            if (r.kind == 1)
-                return;
-            std::memcpy(rec + 0x34u, &r.w34, 4);
-            if (r.kind == 2)
-                return;
-            uint8_t *gp = rdram + r.geo;
-            std::memcpy(gp + 0x250u, &r.w250, 8);
-            if (r.keys)
-                std::memcpy(gp + 0x230u, r.k, 16);
-            std::memcpy(rec + 0x20u, &r.w20, 4);
-            std::memcpy(rec + 0x28u, &r.w28, 4);
-            std::memcpy(rec + 0x24u, &r.w24, 4);
-        }
-
-
-        // ---- the helper thread and the walk's side ----
-        // A slot's state: the walk's generation << 2 | 0 free, 1 the helper's, 2 done (result kept), 3 the
-        // walk's. The helper claims and finishes a slot by compare-and-swap on its generation, so a helper
-        // still busy with an earlier walk's slot when the next walk lists its objects only loses that result
-        // (the walk never waits for the helper to stop, and never reads a result of another walk).
-        constexpr int kMax = 2048;
-        struct Slot
-        {
-            std::atomic<uint32_t> state{0};
-            Result r;
-        };
-        Slot g_slots[kMax];
-        uint32_t g_objects[kMax];
-        std::atomic<int> g_count{0};
-        std::atomic<uint32_t> g_gen{0};
-        std::atomic<bool> g_abort{false};
-        std::atomic<uint32_t> g_posted{0};
-        std::mutex g_mutex;
-        std::condition_variable g_work;
-        bool g_started = false;
-        int g_n = 0; // this walk's count (the game thread's)
-        const uint8_t *g_rdram = nullptr;
-        // Counters (SOTC_CLIP140_LOG=1: a line every 600 walks).
-        uint64_t g_walks = 0, g_listed = 0, g_taken = 0, g_byWalk = 0, g_waited = 0, g_none = 0, g_missed = 0, g_checks = 0, g_differ = 0;
-        A9S_HOIST(int, a9s_decomp_walk_v_1651, ps2_diag::env("SOTC_CLIP140_CHECK") ? std::atoi(ps2_diag::env("SOTC_CLIP140_CHECK")) : 0); // round A9 sweep (a9sweep.h)
-        int checkMode()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_v_1651, int, ps2_diag::env("SOTC_CLIP140_CHECK") ? std::atoi(ps2_diag::env("SOTC_CLIP140_CHECK")) : 0);
-        }
-        A9S_HOIST(bool, a9s_decomp_walk_v_1656, ps2_diag::env("SOTC_CLIP140_LOG") != nullptr); // round A9 sweep (a9sweep.h)
-        bool logOn()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_v_1656, bool, ps2_diag::env("SOTC_CLIP140_LOG") != nullptr);
-        }
-        void loop()
-        {
-            native_renderer::threads::place(native_renderer::threads::kOffload);
-            ps2SetEeFloatingPointMode(); // the game thread's rounding (toward zero) and flush-to-zero
-            uint32_t seen = 0;
-            for (;;)
-            {
-                {
-                    std::unique_lock<std::mutex> lock(g_mutex);
-                    g_work.wait(lock, [&] { return g_posted.load(std::memory_order_acquire) != seen; });
-                }
-                seen = g_posted.load(std::memory_order_acquire);
-                const uint32_t gen = g_gen.load(std::memory_order_acquire) << 2;
-                const int n = g_count.load(std::memory_order_acquire);
-                // From the list's end back: the walk takes the objects from its start, the two meet (the
-                // walk never waits for an object the helper is clipping: it clips that one itself).
-                for (int i = n - 1; i >= 0 && !g_abort.load(std::memory_order_relaxed); --i)
-                {
-                    uint32_t expect = gen;
-                    if (!g_slots[i].state.compare_exchange_strong(expect, gen | 1u, std::memory_order_acq_rel))
-                        continue;
-                    compute(g_rdram, g_objects[i], g_slots[i].r);
-                    expect = gen | 1u;
-                    g_slots[i].state.compare_exchange_strong(expect, gen | 2u, std::memory_order_acq_rel);
-                }
-            }
-        }
-        // The walk's start: the group's objects the helper may clip, in the walk's order (the chain read as
-        // isysGroupForNext walks it, without its counters' writes). False: nothing posted.
-        A9S_HOIST(bool, a9s_decomp_walk_clipPart83_1695, !(std::getenv("SOTC_WALK83_CLIP") && std::getenv("SOTC_WALK83_CLIP")[0] == '0')); // round A9 sweep (a9sweep.h)
-        bool post(const Ram m, uint32_t first, PS2Runtime *runtime, uint32_t group = 0u)
-        {
-            g_n = 0;
-            if (!sotc_decomp::clip140On() || !sotc_decomp::walk83On() || clip83::checkMode() != 0 ||
-                sotc_decomp::guestFunction(runtime, kClip) != &clipLayoutObjModel)
-                return false;
-            const bool clipPart83 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_clipPart83_1695, bool, !(std::getenv("SOTC_WALK83_CLIP") && std::getenv("SOTC_WALK83_CLIP")[0] == '0'));
-            if (!clipPart83)
-                return false;
-            int n = 0;
-            // Round C2 (c2scene): the last walk's objects the helper may clip, from the host scene, in place of the
-            // chain walk below (its guest reads: each entry, each object, a layout object's class and record lines).
-            // A guess: an object the walk does not meet in that order is clipped by the walk, one it meets is taken
-            // only where the walk takes one (update ClipLayoutObjModel, no billboard / camera link / clip callback).
-            c2::g_fromScene = false;
-            if (group != 0u && c2::g_walkOn && group == c2::g_lastGroup && !c2::g_last.empty())
-            {
-                for (const c2scene::Obj &o : c2::g_last)
-                {
-                    if (n >= kMax)
-                        break;
-                    if (o.flags & c2scene::kClipOk)
-                        g_objects[n++] = o.object;
-                    c2::g_st.linesAvoided += c2::chainLines(o);
-                }
-                c2::g_fromScene = true;
-                ++c2::g_st.scenePosts;
-                c2::g_st.listed += static_cast<uint64_t>(n);
-            }
-            else if (c2::g_walkOn)
-                ++c2::g_st.chainPosts;
-            for (uint32_t e = c2::g_fromScene ? 0u : first, steps = 0; e != 0u && n < kMax && steps < 0x10000u; ++steps)
-            {
-                if (!Ram::ok(e, 0x10u))
-                    break;
-                const uint32_t object = m.u32(e);
-                if (Ram::ok(object, 0x1C0u))
-                    if (const uint32_t lc = layoutClassHint(m, object); lc != 0u && Ram::ok(lc, 0x1C0u))
-                        if (m.s8(lc + 0x1B6u) == 0 && m.s8(lc + 0x1B7u) == 0 && m.s8(lc + 0x1B8u) != 0)
-                            if (const uint32_t rec = m.u32(lc + 0x140u); Ram::ok(rec, 0xE0u) && m.u32(rec + 0xD8u) == kClip && m.u32(rec + 0xDCu) == 0u)
-                                g_objects[n++] = object;
-                // isysGroupForNext's walk: the next index in +0xc's high half, past entries being deleted
-                // (+0xc's byte) and hidden objects (+0xa bit 0).
-                uint32_t index = static_cast<uint16_t>(m.u32(e + 0xCu) >> 16);
-                e = 0u;
-                for (uint32_t k = 0; index != 0u && k < 0x10000u; ++k)
-                {
-                    const uint32_t c = kEntries + index * 24u;
-                    if (!Ram::ok(c, 0x10u))
-                        break;
-                    if (m.u8(c + 0xCu) == 0u)
-                    {
-                        const uint32_t o = m.u32(c);
-                        if (Ram::ok(o, 0xCu) && (m.u8(o + 0xAu) & 1u) == 0u)
-                        {
-                            e = c;
-                            break;
-                        }
-                    }
-                    index = static_cast<uint16_t>(m.u32(c + 0xCu) >> 16);
-                }
-            }
-            if (n == 0)
-                return false;
-            const uint32_t gen = (g_gen.load(std::memory_order_relaxed) + 1u) & 0x3FFFFFFFu;
-            for (int i = 0; i < n; ++i)
-                g_slots[i].state.store(gen << 2, std::memory_order_relaxed);
-            g_rdram = m.rdram;
-            g_abort.store(false, std::memory_order_relaxed);
-            g_count.store(n, std::memory_order_relaxed);
-            g_gen.store(gen, std::memory_order_release);
-            g_n = n;
-            ++g_walks;
-            g_listed += static_cast<uint64_t>(n);
-            if (!g_started)
-            {
-                g_started = true;
-                std::thread(loop).detach();
-            }
-            {
-                std::lock_guard<std::mutex> lock(g_mutex);
-                g_posted.fetch_add(1u, std::memory_order_release);
-            }
-            g_work.notify_one();
-            return true;
-        }
-        // The walk's end (every way out): the helper told to stop (its results are of no use any more).
-        void finish()
-        {
-            if (g_n == 0)
-                return;
-            g_abort.store(true, std::memory_order_relaxed);
-            g_n = 0;
-            if (logOn() && g_walks % 600u == 0u)
-            {
-                std::fprintf(stderr, "[clip140] walks %llu: listed %.1f a walk, taken %.1f, met the helper %.2f, clipped by the walk %.1f, not the fast path %.1f, "
-                                     "out of order %.2f; checks %llu differ %llu\n",
-                             (unsigned long long)g_walks, g_listed / 600.0, g_taken / 600.0, g_waited / 600.0, g_byWalk / 600.0, g_none / 600.0, g_missed / 600.0,
-                             (unsigned long long)g_checks, (unsigned long long)g_differ);
-                g_listed = g_taken = g_waited = g_byWalk = g_none = g_missed = 0;
-            }
-        }
-        // SOTC_CLIP140_CHECK=1: the clip ran the old way (the truth); its writes and registers against the result.
-        void check(const uint8_t *rdram, const R5900Context *ctx, const Result &r)
-        {
-            ++g_checks;
-            auto w32 = [&](uint32_t a) { uint32_t v; std::memcpy(&v, rdram + a, 4); return v; };
-            uint32_t f0;
-            std::memcpy(&f0, &ctx->f[0], 4);
-            uint32_t rf0;
-            std::memcpy(&rf0, &r.f0, 4);
-            bool bad = GPR_U32(ctx, 2) != r.geo || f0 != rf0 || w32(r.rec + 0x30u) != r.w30;
-            if (r.kind >= 2)
-                bad |= w32(r.rec + 0x34u) != r.w34;
-            if (r.kind == 3)
-            {
-                uint64_t w250;
-                std::memcpy(&w250, rdram + r.geo + 0x250u, 8);
-                bad |= w250 != r.w250 || w32(r.rec + 0x20u) != r.w20 || w32(r.rec + 0x24u) != r.w24 || w32(r.rec + 0x28u) != r.w28;
-                if (r.keys)
-                    bad |= !A9_MEMEQ(rdram + r.geo + 0x230u, r.k, 16);
-            }
-            if (bad && ++g_differ <= 20u)
-                std::fprintf(stderr, "[clip140] differ: object %08x kind %d v0 %08x / %08x f0 %08x / %08x rec+30 %08x / %08x\n", r.object, r.kind, GPR_U32(ctx, 2), r.geo, f0, rf0,
-                             w32(r.rec + 0x30u), r.w30);
-            if (g_checks % 20000u == 0u)
-                std::fprintf(stderr, "[clip140] checks %llu differ %llu\n", (unsigned long long)g_checks, (unsigned long long)g_differ);
-        }
-        // The walk at `object` (its update ClipLayoutObjModel): the helper's result when it has one (the
-        // slot claimed), else nullptr (the walk calls the clip). cursor: the next slot in the list's order.
-        const Result *take(uint32_t object, int &cursor)
-        {
-            const int n = g_n;
-            int at = -1;
-            for (int i = cursor; i < n && i < cursor + 8; ++i)
-                if (g_objects[i] == object)
-                {
-                    at = i;
-                    break;
-                }
-            if (at < 0)
-            {
-                if (n)
-                    ++g_missed;
-                return nullptr;
-            }
-            cursor = at + 1;
-            const uint32_t gen = g_gen.load(std::memory_order_relaxed) << 2;
-            uint32_t expect = gen;
-            if (g_slots[at].state.compare_exchange_strong(expect, gen | 3u, std::memory_order_acq_rel))
-            {
-                ++g_byWalk;
-                return nullptr;
-            }
-            if (expect != (gen | 2u))
-            {
-                ++g_waited; // the helper is clipping it now: the walk clips it too (the helper's result unused)
-                return nullptr;
-            }
-            const Result &r = g_slots[at].r;
-            if (r.kind == 0 || r.object != object)
-            {
-                ++g_none;
-                return nullptr;
-            }
-            ++g_taken;
-            return &r;
-        }
-    }
+    // (Round F1: round 140's clip helper, clip140 / SOTC_CLIP140, deleted: it declined whenever D1NATIVE was on, the default.)
 
     namespace c2
     {
-        // SOTC_C2SCENE_LOG=<walks> (600 with the check): a [c2scene] line every that many walks.
+        // SOTC_C2SCENE_LOG=<walks>: a [c2scene] line every that many walks.
         void report()
         {
             const int every = logEvery();
@@ -2283,10 +1711,10 @@ namespace decomp_walk
             std::fprintf(stderr,
                          "[c2scene] walks %llu: complete %.2f, scene %.1f objects (%.1f layout), helper list from the scene %.2f (%.1f objects) / chain %.2f, "
                          "chain lines not read %.0f (%.0f bytes), group pass synced %.1f missed %.1f, init synced %.1f missed %.1f, light synced %.1f missed %.1f, "
-                         "prefetch level %d; clip140 checks %llu differ %llu\n",
+                         "prefetch level %d\n",
                          (unsigned long long)t.walks, t.complete / w, t.objects / w, t.layout / w, t.scenePosts / w, t.listed / w, t.chainPosts / w,
                          t.linesAvoided / w, t.linesAvoided * 32.0 / w, t.grpSync / w, t.grpMiss / w, t.initSync / w, t.initMiss / w, t.lightSync / w,
-                         t.lightMiss / w, pfLevel(), (unsigned long long)clip140::g_checks, (unsigned long long)clip140::g_differ);
+                         t.lightMiss / w, pfLevel());
             const uint64_t walks = t.walks;
             g_st = Stats{};
             g_st.walks = walks;
@@ -2301,50 +1729,9 @@ namespace decomp_walk
         if (clipPart83 && sotc_decomp::walk83On())
         {
             const uint32_t object = GPR_U32(ctx, 4);
-            const int check = clip83::checkMode();
-            // (checking: the inputs the old code reads back, as they were)
-            uint8_t keep[0x28];
-            const uint32_t s0c = object + 0x20u;
-            uint32_t geoc = 0u, recc = 0u;
-            if (check == 2 && Ram::ok(s0c, 0x170u))
-            {
-                geoc = Ram{rdram}.u32(s0c + 0x144u);
-                recc = Ram{rdram}.u32(s0c + 0x140u);
-                if (Ram::ok(geoc, 0x260u))
-                    std::memcpy(keep, rdram + geoc + 0x230u, 0x28u);
-                else
-                    geoc = 0u;
-            }
             clip83::Out o;
             if (clip83::clip(rdram, object, o))
             {
-                if (check == 2 && geoc != 0u && geoc == o.geo && Ram::ok(recc, 0x40u))
-                {
-                    uint8_t fastGeo[0x28], fastRec[0x18];
-                    std::memcpy(fastGeo, rdram + geoc + 0x230u, 0x28u);
-                    std::memcpy(fastRec, rdram + recc + 0x20u, 0x18u);
-                    std::memcpy(rdram + geoc + 0x230u, keep, 0x28u);
-                    clipLayoutObjModelOld(rdram, ctx, runtime);
-                    ++clip83::g_checks;
-                    float a[6], b[6];
-                    std::memcpy(a, fastRec, 0x18u);
-                    std::memcpy(b, rdram + recc + 0x20u, 0x18u);
-                    uint64_t fa, fb2;
-                    std::memcpy(&fa, fastGeo + 0x20u, 8);
-                    std::memcpy(&fb2, rdram + geoc + 0x250u, 8);
-                    bool bad = a[4] != b[4] || ((fa >> 40) & 7u) != ((fb2 >> 40) & 7u);
-                    for (int i = 0; i < 3; ++i)
-                        bad |= !(std::fabs(a[i] - b[i]) <= 1e-3f * (1.0f + std::fabs(b[i])));
-                    if (bad)
-                    {
-                        if (++clip83::g_bad <= 40u)
-                            std::fprintf(stderr, "[walk83c] object %08x fast level %.0f keys %.4g %.4g %.4g | old level %.0f keys %.4g %.4g %.4g\n", object, a[4], a[0], a[1], a[2], b[4], b[0], b[1], b[2]);
-                    }
-                    if (clip83::g_checks % 20000u == 0u)
-                        std::fprintf(stderr, "[walk83c] checks %llu bad %llu (fast %llu of %llu)\n", (unsigned long long)clip83::g_checks, (unsigned long long)clip83::g_bad,
-                                     (unsigned long long)clip83::g_fast, (unsigned long long)clip83::g_calls);
-                    return;
-                }
                 ctx->f[0] = o.f0;
                 SET_GPR_S32(ctx, 2, static_cast<int32_t>(o.geo));
                 returnTo(ctx);
@@ -2472,7 +1859,7 @@ namespace decomp_walk
     }
 
     // ---- 010F3A08 (a0 the camera object, a1 the layout class, a2 its character class)
-    A9S_HOIST(bool, a9s_decomp_walk_poison_2066, std::getenv("SOTC_SOLID103_POISON") && std::atoi(std::getenv("SOTC_SOLID103_POISON")) != 0); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(bool, a9s_decomp_walk_poison_2066, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0); // round A9 sweep (a9sweep.h)
     void solidDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const lines67::Scope l67(lines67::kDisp, false, GPR_U32(ctx, 29));
@@ -2522,7 +1909,7 @@ namespace decomp_walk
             ctx->f[0] = 1.0f;
             // SOTC_SOLID103_POISON=1 (checking): the skipped blocks filled with
             // NaNs, so any reader left would show (a model gone or broken).
-            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, std::getenv("SOTC_SOLID103_POISON") && std::atoi(std::getenv("SOTC_SOLID103_POISON")) != 0);
+            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0);
             if (poison)
             {
                 const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
@@ -3200,13 +2587,11 @@ namespace decomp_walk
     // when the kick would take another path for any of them (no camera, an
     // untransformed vertex, UV texturing, an unknown primitive, a full
     // ring): then the vertices go through the calls as before.
-    // SOTC_GLV117_CHECK=<n>: every n-th quad run both ways from the same
-    // state and compared ([glv117c]: the gl block, the packet, VU0, f0 - f2).
     struct Vert117
     {
         float alpha, u, v;
         uint32_t pos, site;
-        bool colour = true; // false: no glColor4f per vertex (glColor4fv once before: 01142350's quads)
+        bool colour = true; // false: no glColor4f per vertex
     };
     // host (round 128, imm128): the pairs into host[] (value, register; *hostCount of them) instead of the GIF packet.
     // Decomp D11 (SOTC_A9CMP): two copies (A9: the integer compares; a9cmp.h), apart for the sampler.
@@ -3504,129 +2889,19 @@ namespace decomp_walk
     {
         return quad117Body(g, sp, vs, n, host, hostCount);
     }
-    // SOTC_QUAD140_CHECK=<n>: every n-th quad run both ways from the same state (the flat copy first, then the
-    // body as before: the truth stays) and compared: the gl block, the GIF packet's next 0x100 bytes, the host
-    // pairs, the context ([quad140]).
-    bool quad117Checked(const G g, uint32_t sp, const Vert117 *vs, int n, uint64_t *host, uint32_t *hostCount)
-    {
-        static uint64_t quads = 0, checks = 0, differ = 0;
-        static const uint64_t every = ps2_diag::env("SOTC_QUAD140_CHECK") ? std::strtoull(ps2_diag::env("SOTC_QUAD140_CHECK"), nullptr, 10) : 0u;
-        const Ram m = g.m;
-        const uint32_t pkt = m.u32(kGl + 4u);
-        if (++quads % every != 0u || !Ram::ok(pkt, 0x100u) || !Ram::ok(kGl, 0x5300u))
-            return quad117Flat(g, sp, vs, n, host, hostCount);
-        // (static: nothing 16-aligned on the stack)
-        static std::vector<uint8_t> blk0(0x5300u), pk0(0x100u), blkA(0x5300u), pkA(0x100u), ctx0(sizeof(R5900Context)), ctxA(sizeof(R5900Context));
-        static std::vector<uint64_t> hostA;
-        // The lane's pending CLIP register joined first (clipNeeded would join it in one run only); the
-        // recorded judgements kept and put back with the rest.
-        sotc_decomp::clipNeeded(g.ctx);
-        const sotc_decomp::LazyClip lazy0 = sotc_decomp::g_lazyClip;
-        const uint32_t count0 = hostCount ? *hostCount : 0u;
-        std::memcpy(blk0.data(), m.p(kGl), 0x5300u);
-        std::memcpy(pk0.data(), m.p(pkt), 0x100u);
-        std::memcpy(ctx0.data(), g.ctx, sizeof(R5900Context));
-        const bool a = quad117Flat(g, sp, vs, n, host, hostCount);
-        const uint32_t countA = hostCount ? *hostCount : 0u;
-        hostA.assign(host ? host + 2u * count0 : nullptr, host ? host + 2u * countA : nullptr);
-        std::memcpy(blkA.data(), m.p(kGl), 0x5300u);
-        std::memcpy(pkA.data(), m.p(pkt), 0x100u);
-        std::memcpy(ctxA.data(), g.ctx, sizeof(R5900Context));
-        std::memcpy(m.p(kGl), blk0.data(), 0x5300u);
-        std::memcpy(m.p(pkt), pk0.data(), 0x100u);
-        std::memcpy(g.ctx, ctx0.data(), sizeof(R5900Context));
-        const sotc_decomp::LazyClip lazyA = sotc_decomp::g_lazyClip;
-        sotc_decomp::g_lazyClip = lazy0;
-        if (hostCount)
-            *hostCount = count0;
-        const bool b = quad117Body(g, sp, vs, n, host, hostCount);
-        ++checks;
-        const uint32_t countB = hostCount ? *hostCount : 0u;
-        const sotc_decomp::LazyClip &lazyB = sotc_decomp::g_lazyClip;
-        const bool same = a == b && countA == countB && lazyA.known == lazyB.known && lazyA.shifts == lazyB.shifts && lazyA.pending == lazyB.pending && A9_MEMEQ(blkA.data(), m.p(kGl), 0x5300u) && A9_MEMEQ(pkA.data(), m.p(pkt), 0x100u) &&
-                          A9_MEMEQ(ctxA.data(), g.ctx, sizeof(R5900Context)) &&
-                          (!host || std::memcmp(hostA.data(), host + 2u * count0, hostA.size() * 8u) == 0);
-        if (!same && ++differ <= 20u)
-            std::fprintf(stderr, "[quad140] DIFFERS (site %08x): taken %d / %d pairs %u / %u\n", vs[0].site, a ? 1 : 0, b ? 1 : 0, countA, countB);
-        if (checks % 2000u == 0u)
-            std::fprintf(stderr, "[quad140] %llu quads checked, %llu differ\n", (unsigned long long)checks, (unsigned long long)differ);
-        return b;
-    }
     bool quad117(const G g, uint32_t sp, const Vert117 *vs, int n, uint64_t *host = nullptr, uint32_t *hostCount = nullptr)
     {
         if (sotc_decomp::quad140On())
-        {
-            static const bool check = ps2_diag::env("SOTC_QUAD140_CHECK") != nullptr;
-            if (__builtin_expect(check, 0))
-                return quad117Checked(g, sp, vs, n, host, hostCount);
             return quad117Flat(g, sp, vs, n, host, hostCount);
-        }
         return quad117Body(g, sp, vs, n, host, hostCount);
     }
 
-    // SOTC_GLV117_CHECK=<n>: every n-th quad both ways (glv117c).
-    struct Glv117Check
-    {
-        int every = -1;
-        uint64_t quads = 0, checks = 0, differ = 0;
-    };
-    Glv117Check g_glv117Check;
-
-    // quad117, or the calls when it does not take them; SOTC_GLV117_CHECK=<n>:
-    // every n-th quad both ways from the same state (the gl block 0x5300 bytes,
-    // the packet's next 0x100, VU0 / Q / CLIP, f0 - f2), the calls' result kept.
+    // quad117, or the calls when it does not take them.
     template <class Calls>
     void quadRun117(const G g, uint32_t sp, const Vert117 *vs, int n, const Calls &calls)
     {
-        const Ram m = g.m;
-        R5900Context *ctx = g.ctx;
-        Glv117Check &c = g_glv117Check;
-        if (c.every < 0)
-            c.every = ps2_diag::env("SOTC_GLV117_CHECK") ? std::atoi(ps2_diag::env("SOTC_GLV117_CHECK")) : 0;
-        const uint32_t pkt = m.u32(kGl + 4u);
-        if (!(c.every > 0 && ++c.quads % static_cast<uint64_t>(c.every) == 0u) || !Ram::ok(pkt, 0x100u))
-        {
-            if (!quad117(g, sp, vs, n))
-                calls();
-            return;
-        }
-        // (static: nothing 16-aligned on the stack)
-        static std::vector<uint8_t> blk0(0x5300u), pk0(0x100u), blkA(0x5300u), pkA(0x100u), ctx0(sizeof(R5900Context)), ctxA(sizeof(R5900Context));
-        std::memcpy(blk0.data(), m.p(kGl), 0x5300u);
-        std::memcpy(pk0.data(), m.p(pkt), 0x100u);
-        std::memcpy(ctx0.data(), ctx, sizeof(R5900Context));
         if (!quad117(g, sp, vs, n))
-        {
             calls();
-            return;
-        }
-        std::memcpy(blkA.data(), m.p(kGl), 0x5300u);
-        std::memcpy(pkA.data(), m.p(pkt), 0x100u);
-        std::memcpy(ctxA.data(), ctx, sizeof(R5900Context));
-        std::memcpy(m.p(kGl), blk0.data(), 0x5300u);
-        std::memcpy(m.p(pkt), pk0.data(), 0x100u);
-        std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-        calls();
-        ++c.checks;
-        const R5900Context *A = reinterpret_cast<const R5900Context *>(ctxA.data());
-        const bool blkSame = A9_MEMEQ(blkA.data(), m.p(kGl), 0x5300u), pkSame = A9_MEMEQ(pkA.data(), m.p(pkt), 0x100u);
-        const bool vuSame = A9_MEMEQ(A->vu0_vf, ctx->vu0_vf, sizeof(ctx->vu0_vf)) && A9_MEMEQ(&A->vu0_acc, &ctx->vu0_acc, 16) &&
-                            A9_MEMEQ(&A->vu0_q, &ctx->vu0_q, 4) && A->vu0_clip_flags == ctx->vu0_clip_flags;
-        const bool fSame = std::memcmp(A->f, ctx->f, 3 * sizeof(float)) == 0;
-        if (!(blkSame && pkSame && vuSame && fSame) && c.differ++ < 20u)
-        {
-            uint32_t first = 0x5300u;
-            for (uint32_t i = 0; i < 0x5300u; ++i)
-                if (blkA[i] != m.p(kGl)[i])
-                {
-                    first = i;
-                    break;
-                }
-            std::fprintf(stderr, "[glv117c] DIFFERS (site %08x): gl block %d (first +%x) packet %d vu0 %d f %d\n", vs[0].site, blkSame ? 0 : 1, first, pkSame ? 0 : 1,
-                         vuSame ? 0 : 1, fSame ? 0 : 1);
-        }
-        if (c.checks % 500u == 0u)
-            std::fprintf(stderr, "[glv117c] %llu quads checked, %llu differ\n", (unsigned long long)c.checks, (unsigned long long)c.differ);
     }
 
     // ---- Round 128 (SOTC_IMM128, default on; A/B `imm128`, `r128all`): an
@@ -3646,14 +2921,10 @@ namespace decomp_walk
     // the feed, when a flag is set; with none it does nothing. Not taken (the
     // calls as before): another renderer, a packet already open (glBegin
     // would return -1), an unknown primitive table entry, quad117 not taking
-    // the vertices. SOTC_IMM128_CHECK=<n>: every n-th quad both ways from the
-    // same state (the new path dry), the 2D assembler's input compared (the
-    // layer, the texture header, every pair), the gl block (but its packet
-    // pointers +4 / +8), VU0 and f0 - f2; the old path's result kept.
+    // the vertices.
     struct Imm128Stats
     {
-        int every = -1;
-        uint64_t quads = 0, fast = 0, clipped = 0, byCalls = 0, checks = 0, differ = 0;
+        uint64_t quads = 0, fast = 0, clipped = 0;
     };
     Imm128Stats g_imm128;
 
@@ -3697,8 +2968,7 @@ namespace decomp_walk
     }
 
     // The quad without the packet (above); false: nothing written, take the calls.
-    // dry (the check): the pairs made into *rec, nothing fed or clipped.
-    bool imm128(const G g, uint32_t sp, const Vert117 *vs, int n, uint32_t prim, bool haze, std::vector<uint64_t> *rec)
+    bool imm128(const G g, uint32_t sp, const Vert117 *vs, int n, uint32_t prim, bool haze)
     {
         const Ram m = g.m;
         uint64_t pairs[2u * (2u + 3u * 4u)];
@@ -3708,11 +2978,6 @@ namespace decomp_walk
         if (!quad117(g, sp, vs, n, pairs + 4, &count))
             return false; // (begin128's words are glBegin's own: the calls write them again)
         count += 2u;
-        if (rec)
-        {
-            sotc_native::immRecord128(*rec, pairs, count, layer, haze);
-            return true;
-        }
         sotc_native::immFeed128(g.rdram, pairs, count, layer, haze);
         bool clipped = false;
         for (int i = 0; i < n; ++i)
@@ -3728,426 +2993,7 @@ namespace decomp_walk
         return true;
     }
 
-    // ---- Round S12 (SOTC_S12DRAW part `strips`, bit 0; s12_draw.h): the quad as one host pass. quad117's
-    // operations in its order (the colour clamp of glColor4f, glTexCoord2f's ST, the kick's three products, Q,
-    // the CLIP history, the primitive's decision, the Z and fog) on values in registers: the gl block is read once
-    // (the state words, the pending count, the Z scale, the fog byte, the colour, the ring slots' unwritten ST
-    // lanes) and written once at the end with what quad117 leaves there (the ring slots, the ADC bytes, the colour,
-    // the ST words, the state words, the ring index). The output is the 2D assembler's record (Quad12), not pairs.
-    // False (nothing written): another path for any vertex, as quad117.
-    // ps2VuClipFlags(v, v) on NEON (round S12): x, y, z against |w| as the same integer compares (bits > limit for +,
-    // sign-flipped bits > limit for -), the limit |w|'s bits or 0x7fffff when w's exponent is 0, i.e. max(|w| bits,
-    // 0x7fffff); the six bits put together without the scalar version's store and lane loads.
-    inline uint32_t clipFlags12(__m128 v)
-    {
-#if defined(__ARM_NEON)
-        const int32x4_t b = vreinterpretq_s32_f32(vreinterpretq_f32_m128(v));
-        const int32x2_t w = vdup_lane_s32(vget_high_s32(b), 1);
-        const int32x2_t lim2 = vmax_s32(vreinterpret_s32_u32(vand_u32(vreinterpret_u32_s32(w), vdup_n_u32(0x7FFFFFFFu))), vdup_n_s32(0x007FFFFF));
-        const int32x4_t lim = vcombine_s32(lim2, lim2);
-        const uint32x4_t gt = vcgtq_s32(b, lim);
-        const uint32x4_t lt = vcgtq_s32(veorq_s32(b, vdupq_n_s32(static_cast<int32_t>(0x80000000u))), lim);
-        static const uint32_t kGt[4] = {1u, 4u, 16u, 0u}, kLt[4] = {2u, 8u, 32u, 0u};
-        const uint32x4_t bits = vorrq_u32(vandq_u32(gt, vld1q_u32(kGt)), vandq_u32(lt, vld1q_u32(kLt)));
-        const uint32x2_t two = vorr_u32(vget_low_u32(bits), vget_high_u32(bits));
-        return vget_lane_u32(vorr_u32(two, vrev64_u32(two)), 0);
-#else
-        return ps2VuClipFlags(v, v);
-#endif
-    }
-
-    // Part `reuse`'s memory (game thread only): the last quad's vertices, double-buffered (the quad reads the one
-    // before while it fills the other). Plain storage: no guard, no constructor.
-    struct Reuse12
-    {
-        uint32_t n;
-        __m128 mats[12];
-        __m128 pos[4], v10[4], v27[4], v26[4], acc[4];
-    };
-    Reuse12 g_reuse12[2];
-    uint32_t g_reuse12Cur = 0; // the buffer the last quad filled; g_reuse12[cur].n 0: none
-    template <bool A9>
-    __attribute__((noinline)) bool quad12Body(const G g, uint32_t sp, const Vert117 *vs, int n, s12draw::Quad12 &out)
-    {
-        const Ram m = g.m;
-        R5900Context *ctx = g.ctx;
-        const uint32_t camera = m.u32(kGl);
-        const uint32_t index0 = m.u32(kGl + 0x41F0u);
-        if (n < 1 || n > 4 || camera == 0u || !Ram::ok(camera, 0x6A0u) || index0 + static_cast<uint32_t>(n) >= 0x100u || m.u32(kViewIndex) >= 0x20u)
-            return false;
-        const bool texturing = m.u32(kGl + 0x18u) != 0u;
-        const uint32_t uvMode = texturing ? m.u32(kGl + 0x2Cu) : 0u;
-        if (uvMode > 1u || (uvMode == 1u && sotc_decomp::jalTarget(g.rdram, 0x0108D9B0u) != 0x001BE700u))
-            return false;
-        const uint32_t prim = m.u32(kGl + 0x10u);
-        const uint32_t target = prim < 7u ? m.u32(0x01191730u + prim * 4u) : 0x0108DC48u;
-        if (target != 0x0108DAE0u && target != 0x0108DAF8u && target != 0x0108DB58u && target != 0x0108DB78u && target != 0x0108DC48u)
-            return false;
-        for (int i = 0; i < n; ++i)
-            if (!Ram::ok(vs[i].pos, 0x10u))
-                return false;
-        const bool lazy134 = index0 == 0u && sotc_decomp::clip134On() && sotc_decomp::g_lazyClip.ctx == ctx &&
-                             (sotc_decomp::g_lazyClip.pending || sotc_decomp::g_lazyClip.tracking);
-        if (!lazy134)
-            sotc_decomp::clipNeeded(ctx);
-        const bool glv116 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_glv116_2791, bool, ps2_diag::env("SOTC_GLV116_LOG") != nullptr);
-        __m128 *vf = ctx->vu0_vf;
-        const __m128 vf0 = vf[0];
-        const uint32_t view = kViewStack + (m.u32(kViewIndex) << 6);
-        const __m128 viewM[4] = {m.q(view), m.q(view + 0x10u), m.q(view + 0x20u), m.q(view + 0x30u)};
-        const __m128 clipM[4] = {m.q(camera + 0x5E0u), m.q(camera + 0x5F0u), m.q(camera + 0x600u), m.q(camera + 0x610u)};
-        const __m128 screenM[4] = {m.q(camera + 0x660u), m.q(camera + 0x670u), m.q(camera + 0x680u), m.q(camera + 0x690u)};
-        __m128 viewN[4], clipN[4], screenN[4];
-        for (int i = 0; i < 4; ++i)
-        {
-            viewN[i] = PS2X_VU_IN(viewM[i]);
-            clipN[i] = PS2X_VU_IN(clipM[i]);
-            screenN[i] = PS2X_VU_IN(screenM[i]);
-        }
-        auto applyN = [](const __m128 c[4], __m128 v, __m128 &acc) -> __m128
-        {
-            const __m128 vn = PS2X_VU_IN(v);
-            acc = PS2_VMUL_K(1, 1, c[0], lane<0>(vn));
-            acc = PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 1, c[1], lane<1>(vn)));
-            acc = PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 1, c[2], lane<2>(vn)));
-            return PS2_VADD_K(1, 1, acc, PS2_VMUL_K(1, 1, c[3], lane<3>(vn)));
-        };
-        const bool perspective = m.u32(kGl + 0x5Cu) != 0u;
-        // Part `reuse` (bit 1): a strip segment's second quad repeats two vertices of its first (sp+0x120 / +0x130).
-        // The three products of a vertex depend on its position and the three matrices only (pure VU0 arithmetic):
-        // when the matrices are the same bits as the quad before's and the position too, its results are taken.
-        // (Game thread only: the strips and 01142350's quads.)
-        const bool reuse = s12draw::reuseOn();
-        const Reuse12 &r12 = g_reuse12[g_reuse12Cur];
-        Reuse12 &next = g_reuse12[g_reuse12Cur ^ 1u];
-        bool sameMats = false;
-        if (reuse)
-        {
-            // (the rows compared as integers: the same bits)
-            uint32x4_t diff = vdupq_n_u32(0u);
-            for (int k = 0; k < 4; ++k)
-            {
-                diff = vorrq_u32(diff, veorq_u32(vreinterpretq_u32_f32(r12.mats[k]), vreinterpretq_u32_f32(viewM[k])));
-                diff = vorrq_u32(diff, veorq_u32(vreinterpretq_u32_f32(r12.mats[4 + k]), vreinterpretq_u32_f32(clipM[k])));
-                diff = vorrq_u32(diff, veorq_u32(vreinterpretq_u32_f32(r12.mats[8 + k]), vreinterpretq_u32_f32(screenM[k])));
-            }
-            const uint32x2_t d2 = vorr_u32(vget_low_u32(diff), vget_high_u32(diff));
-            sameMats = r12.n != 0u && (vget_lane_u32(d2, 0) | vget_lane_u32(d2, 1)) == 0u;
-        }
-        // The gl block's words, once.
-        uint64_t state = m.u64(kGl + 0x1B0u);
-        int32_t pending = m.s32(kGl + 0x1B4u);
-        const float zScale = m.f32(kGl + 0x41F4u);
-        const uint64_t fog = static_cast<uint64_t>(m.u32(kGl + 0x60u)) << 56;
-        __m128 colour = m.q(kGl + 0x90u);
-        bool colourSet = false;
-        __m128 vf5 = vf[5], vf6 = vf[6];
-        __m128 vf10 = vf[10], vf23 = vf[23], vf24 = vf[24], vf25 = vf[25], vf26 = vf[26], vf27 = vf[27], acc = ctx->vu0_acc;
-        float f0 = 0.0f, f1 = 0.0f, f2 = 0.0f;
-        // What the ring slots get (written at the end).
-        auto sx = [](uint32_t v) -> uint64_t { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); };
-        for (int i = 0; i < n; ++i)
-        {
-            const Vert117 &vx = vs[i];
-            if (glv116)
-                glv116Note(vx.site + 8u);
-            if (vx.colour)
-            {
-                // glColor4f(0.5, 0.5, 0.5, alpha): the products, then each word clamped to 255 above, 0 below.
-                float c[4] = {FPU_MUL_S(0.5f, 255.0f), FPU_MUL_S(0.5f, 255.0f), FPU_MUL_S(0.5f, 255.0f), FPU_MUL_S(vx.alpha, 128.0f)};
-                for (int k = 0; k < 4; ++k)
-                {
-                    float w = c[k];
-                    if (FPU_C_OLT_S(255.0f, w))
-                    {
-                        c[k] = 255.0f;
-                        w = 255.0f;
-                    }
-                    if (FPU_C_OLT_S(w, 0.0f))
-                        c[k] = 0.0f;
-                }
-                std::memcpy(&colour, c, 16);
-                colourSet = true;
-            }
-            const uint32_t index = index0 + static_cast<uint32_t>(i);
-            const uint32_t slot = kGl + (index << 6);
-            // glVertex3fv's own part: the state's bits 0 / 3, the slot's colour, ST and position.
-            state = (state & ~9ull) | 8u;
-            m.putq(slot + 0x220u, colour);
-            if (texturing)
-            {
-                m.putf(slot + 0x210u, vx.u);
-                m.putf(slot + 0x214u, vx.v);
-            }
-            vf23 = m.q(vx.pos);
-            m.putq(slot + 0x200u, vf23);
-            const __m128 raw24 = m.q(slot + 0x210u);
-            // The kick.
-            vf24 = raw24;
-            vf25 = colour;
-            int hit = -1;
-            if (sameMats)
-                for (uint32_t j = 0; j < r12.n; ++j)
-                {
-                    const uint32x4_t d = veorq_u32(vreinterpretq_u32_f32(r12.pos[j]), vreinterpretq_u32_f32(vf23));
-                    const uint32x2_t d2 = vorr_u32(vget_low_u32(d), vget_high_u32(d));
-                    if ((vget_lane_u32(d2, 0) | vget_lane_u32(d2, 1)) == 0u)
-                    {
-                        hit = static_cast<int>(j);
-                        break;
-                    }
-                }
-            if (hit >= 0)
-            {
-                vf10 = r12.v10[hit];
-                vf27 = r12.v27[hit];
-                vf26 = r12.v26[hit];
-                acc = r12.acc[hit];
-                ++s12draw::g_reused;
-            }
-            else
-            {
-                vf10 = applyN(viewN, vf23, acc);
-                vf27 = applyN(screenN, vf10, acc);
-                vf26 = applyN(clipN, vf10, acc);
-            }
-            ++s12draw::g_vertices;
-            if (reuse)
-            {
-                next.pos[i] = vf23;
-                next.v10[i] = vf10;
-                next.v27[i] = vf27;
-                next.v26[i] = vf26;
-                next.acc[i] = acc;
-            }
-            ctx->vu0_q = ps2VuDivide(ctx->vu0_status, _mm_cvtss_f32(lane<3>(vf0)), _mm_cvtss_f32(lane<3>(vf27)));
-            vf25 = ftoi(vf25, 1.0f, A9);
-            const uint32_t judgement = clipFlags12(vf26);
-            const uint32_t flags = ((ctx->vu0_clip_flags << 6) | judgement) & 0xFFFFFFu;
-            ctx->vu0_clip_flags = flags;
-            if (lazy134)
-                sotc_decomp::clipShift(ctx, judgement & 0x3Fu);
-            const __m128 q = _mm_set1_ps(ctx->vu0_q);
-            vf27 = sel(vf27, PS2_VMUL(vf27, q), kXyz);
-            vf27 = sel(vf27, PS2_VMUL(vf0, q), kW);
-            if (perspective)
-                vf24 = sel(vf24, PS2_VMUL(vf24, q), kXyz);
-            const uint32_t s0 = flags;
-            vf27 = sel(vf27, ftoi(vf27, 16.0f, A9), kXyz);
-            m.putq(slot + 0x1F0u, vf26);
-            uint32_t w24[4], w25[4], w27[4];
-            std::memcpy(w24, &vf24, 16);
-            std::memcpy(w25, &vf25, 16);
-            std::memcpy(w27, &vf27, 16);
-            out.stReg[i] = 0u;
-            if (texturing && uvMode == 0u)
-            {
-                out.st[i] = static_cast<uint64_t>(w24[0]) | (static_cast<uint64_t>(w24[1]) << 32);
-                out.stReg[i] = 2u;
-            }
-            else if (texturing)
-            {
-                vf5 = raw24;
-                vf6 = ftoi(vf5, 16.0f, A9);
-                uint32_t uv[4];
-                std::memcpy(uv, &vf6, 16);
-                out.st[i] = static_cast<uint64_t>(uv[0]) | (static_cast<uint64_t>(uv[1]) << 16);
-                out.stReg[i] = 3u;
-            }
-            {
-                const uint64_t q32 = perspective ? (sx(w27[3]) << 32) : 0x3F80000000000000ull;
-                out.rgbaq[i] = (sx(w25[0]) | q32) | ((sx(w25[2]) << 16) | (sx(w25[1]) << 8)) | (sx(w25[3]) << 24);
-            }
-            uint32_t s2 = 0u, s5 = 0u;
-            const int32_t count = static_cast<int32_t>(index);
-            auto pairs = [&](const uint32_t *masks, int k) -> bool
-            {
-                for (int j = 0; j < k; ++j)
-                    if ((s0 & masks[j]) == masks[j])
-                        return true;
-                return false;
-            };
-            switch (target)
-            {
-            case 0x0108DAE0u:
-                if (s0 & 0x3Fu)
-                    s2 = 1u;
-                break;
-            case 0x0108DAF8u:
-            {
-                static const uint32_t two[] = {0x41u, 0x82u, 0x104u, 0x208u, 0x410u};
-                if (count > 0 && (s0 & 0xFFFu) != 0u)
-                {
-                    if (!pairs(two, 5))
-                        s5 = ((s0 & 0x820u) ^ 0x820u) != 0u ? 1u : 0u;
-                    s2 = 1u;
-                }
-                break;
-            }
-            case 0x0108DB58u:
-                if (count > 0 && (s0 & 0xFFFu) != 0u)
-                    s2 = 1u;
-                break;
-            case 0x0108DB78u:
-            {
-                static const uint32_t two[] = {0x41u, 0x82u, 0x104u, 0x208u, 0x410u};
-                if (count == 0 && (s0 & 0x3Fu) != 0u)
-                {
-                    state |= 0x10u;
-                    s2 = 1u;
-                }
-                const bool run = ((state >> 4) & 1u) != 0u;
-                if (count < 2)
-                {
-                    if (run)
-                    {
-                        s5 = 1u;
-                        s2 = 1u;
-                    }
-                }
-                else if ((s0 & 0xFFFu) == 0u)
-                {
-                    if (run)
-                    {
-                        s5 = 1u;
-                        s2 = 1u;
-                    }
-                }
-                else
-                {
-                    if (pairs(two, 5) || (s0 & 0x820u) == 0x820u)
-                        s5 = run ? 0u : 1u;
-                    else
-                        s5 = 1u;
-                    s2 = 1u;
-                }
-                break;
-            }
-            default: // 0x0108DC48: triangles / fans
-            {
-                static const uint32_t three[] = {0x1041u, 0x2082u, 0x4104u, 0x8208u, 0x10410u};
-                if (!(count < 2) && (s0 & 0x3FFFFu) != 0u)
-                {
-                    if (!pairs(three, 5))
-                        s5 = ((s0 & 0x20820u) ^ 0x20820u) != 0u ? 1u : 0u;
-                    s2 = 1u;
-                }
-                break;
-            }
-            }
-            s2 |= (0 < pending) ? 1u : 0u;
-            uint8_t reg = 4u;
-            if (s2 != 0u)
-            {
-                if (pending > 0)
-                    --pending;
-                reg = 0xCu;
-            }
-            f1 = zScale;
-            f2 = 2147483648.0f;
-            f0 = FPU_MUL_S(FPU_CVT_S_W(static_cast<int32_t>(w27[2]) >> 4), f1);
-            uint64_t z;
-            if (FPU_C_OLE_S(f2, f0))
-            {
-                f0 = FPU_SUB_S(f0, f2);
-                z = static_cast<uint64_t>(static_cast<int64_t>(FPU_CVT_W_S(f0))) | 0xFFFFFFFF80000000ull;
-            }
-            else
-                z = static_cast<uint64_t>(static_cast<int64_t>(FPU_CVT_W_S(f0)));
-            {
-                const int32_t zi = static_cast<int32_t>(z);
-                std::memcpy(&f1, &zi, 4);
-            }
-            out.xyz[i] = (sx(w27[0]) | fog) | ((z << 32) | (sx(w27[1]) << 16));
-            out.xyzReg[i] = reg;
-            m.put8(kGl + 0x41F8u + index, static_cast<uint8_t>(s5));
-        }
-        out.n = n;
-        if (reuse)
-        {
-            for (int k = 0; k < 4; ++k) // (read again: nothing here writes them; fewer registers held over the loop)
-            {
-                next.mats[k] = m.q(view + 16u * k);
-                next.mats[4 + k] = m.q(camera + 0x5E0u + 16u * k);
-                next.mats[8 + k] = m.q(camera + 0x660u + 16u * k);
-            }
-            next.n = static_cast<uint32_t>(n);
-            g_reuse12Cur ^= 1u;
-        }
-        // The gl block's words as quad117 leaves them (the ring slots are written as they are made).
-        if (colourSet)
-            m.putq(kGl + 0x90u, colour);
-        m.putf(kGl + 0xA0u, vs[n - 1].u); // glTexCoord2f's (s, t, 1, 0)
-        m.putf(kGl + 0xA4u, vs[n - 1].v);
-        m.putf(kGl + 0xA8u, 1.0f);
-        m.put32(kGl + 0xACu, 0u);
-        m.put64(kGl + 0x1B0u, state);
-        m.put32(kGl + 0x1B4u, static_cast<uint32_t>(pending));
-        m.put32(kGl + 0x41F0u, index0 + static_cast<uint32_t>(n));
-        // What the last kick leaves.
-        vf[5] = vf5;
-        vf[6] = vf6;
-        vf[10] = vf10;
-        for (uint32_t i = 0; i < 4u; ++i)
-        {
-            vf[11 + i] = m.q(view + 16u * i);
-            vf[15 + i] = m.q(camera + 0x5E0u + 16u * i);
-            vf[19 + i] = m.q(camera + 0x660u + 16u * i);
-        }
-        vf[23] = vf23;
-        vf[24] = vf24;
-        vf[25] = vf25;
-        vf[26] = vf26;
-        vf[27] = vf27;
-        ctx->vu0_acc = acc;
-        ctx->f[0] = f0;
-        ctx->f[1] = f1;
-        ctx->f[2] = f2;
-        const uint32_t last = index0 + static_cast<uint32_t>(n);
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(last));
-        SET_GPR_U32(ctx, 4, last - 1u);
-        SET_GPR_U32(ctx, 31, vs[n - 1].site + 8u);
-        SET_GPR_U32(ctx, 29, sp);
-        return true;
-    }
-
-    // imm128 the S12 way: glBegin's words (begin128), the quad in one pass (quad12Body), its record to the 2D
-    // assembler (s12draw::feed), glEnd's software clip as imm128 calls it. rec (the check): the record only, dry.
-    bool imm12(const G g, uint32_t sp, const Vert117 *vs, int n, uint32_t prim, bool haze, std::vector<uint64_t> *rec, bool *clippedOut = nullptr)
-    {
-        const Ram m = g.m;
-        uint64_t pairs[4];
-        uint32_t layer = 0;
-        if (n > 4 || !begin128(m, prim, pairs, &layer))
-            return false;
-        s12draw::Quad12 q;
-        q.test = pairs[0];
-        q.testReg = pairs[1];
-        q.prim = pairs[2];
-        q.layer = layer;
-        q.haze = haze;
-        if (!(a9cmp::on() ? quad12Body<true>(g, sp, vs, n, q) : quad12Body<false>(g, sp, vs, n, q)))
-            return false; // (begin128's words are glBegin's own: the calls write them again)
-        bool clipped = false;
-        for (int i = 0; i < n; ++i)
-            clipped |= m.u8(kGl + 0x41F8u + static_cast<uint32_t>(i)) != 0u;
-        if (clippedOut)
-            *clippedOut = clipped;
-        if (rec)
-        {
-            s12draw::record(*rec, q);
-            return true;
-        }
-        s12draw::feed(g.rdram, q);
-        if (clipped)
-        {
-            ++g_imm128.clipped;
-            sotc_decomp::clipNeeded(g.ctx);
-            g.call(0x0108CD80u, 0x0108D128u, sp);
-        }
-        SET_GPR_U32(g.ctx, 2, 0u);
-        return true;
-    }
+    // (Round F1: round S12's quad as one host pass, s12draw / SOTC_S12DRAW, deleted: exact but even.)
 
     // glBegin(prim) at beginSite, body() (the vertices), glEnd at endSite: as
     // imm128 when it takes them, else as the calls.
@@ -4155,8 +3001,6 @@ namespace decomp_walk
     void prim128(const G g, uint32_t sp, const Vert117 *vs, int n, uint32_t prim, uint32_t beginSite, uint32_t endSite, bool haze, const Body &body)
     {
         Imm128Stats &st = g_imm128;
-        if (st.every < 0)
-            st.every = ps2_diag::env("SOTC_IMM128_CHECK") ? std::atoi(ps2_diag::env("SOTC_IMM128_CHECK")) : 0;
         const bool on = sotc_decomp::imm128On() && sotc_decomp::glv117On() && sotc_native::nativeDraws();
         ++st.quads;
         auto calls = [&]
@@ -4166,138 +3010,7 @@ namespace decomp_walk
             body();
             g.call(kGlEnd, endSite, sp);
         };
-        // Round S12 (part `strips`): the quad as one host pass, its record straight to the 2D assembler.
-        if (s12draw::stripsOn() && sotc_native::nativeDraws())
-        {
-            if (__builtin_expect(s12draw::checkOn(), 0))
-            {
-                // Both ways from the same state: the new dry (the record, the gl block, VU0 / f0 - f2 / the
-                // registers it leaves), then the old (imm128, else the calls: the picture's), the old feed's
-                // record taken at immFeed128. With a clip flag 0108CD80 ran in the old way only: the record alone.
-                const Ram m = g.m;
-                R5900Context *ctx = g.ctx;
-                static std::vector<uint8_t> blk0(0x5300u), blkN(0x5300u), ctx0(sizeof(R5900Context)), ctxN(sizeof(R5900Context));
-                static std::vector<uint64_t> recN, recO;
-                recN.clear();
-                recO.clear();
-                std::memcpy(blk0.data(), m.p(kGl), 0x5300u);
-                std::memcpy(ctx0.data(), ctx, sizeof(R5900Context));
-                const sotc_decomp::LazyClip lazy0 = sotc_decomp::g_lazyClip;
-                bool clipped = false;
-                const bool took = imm12(g, sp, vs, n, prim, haze, &recN, &clipped);
-                std::memcpy(blkN.data(), m.p(kGl), 0x5300u);
-                std::memcpy(ctxN.data(), ctx, sizeof(R5900Context));
-                std::memcpy(m.p(kGl), blk0.data(), 0x5300u);
-                std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-                sotc_decomp::g_lazyClip = lazy0;
-                s12draw::armOld(&recO);
-                const bool oldFast = sotc_decomp::imm128On() && sotc_decomp::glv117On() && imm128(g, sp, vs, n, prim, haze, nullptr);
-                if (!oldFast)
-                {
-                    sotc_native::immArm128(&recO); // (glEndHook records the packet's pairs the same way)
-                    calls();
-                    sotc_native::immArm128(nullptr);
-                }
-                s12draw::armOld(nullptr);
-                if (!took)
-                {
-                    s12draw::noteQuad(false, false, false, false);
-                    return;
-                }
-                const bool recSame = recN == recO;
-                const bool blkSame = clipped || (A9_MEMEQ(blkN.data() + 0xCu, m.p(kGl) + 0xCu, 0x5300u - 0xCu) &&
-                                                 A9_MEMEQ(blkN.data(), m.p(kGl), 4u)); // (+4 / +8: the old way's packet words)
-                const R5900Context *N = reinterpret_cast<const R5900Context *>(ctxN.data());
-                const bool vuSame = clipped || (A9_MEMEQ(N->vu0_vf, ctx->vu0_vf, sizeof(ctx->vu0_vf)) && A9_MEMEQ(&N->vu0_acc, &ctx->vu0_acc, 16) &&
-                                                A9_MEMEQ(&N->vu0_q, &ctx->vu0_q, 4) && N->vu0_clip_flags == ctx->vu0_clip_flags &&
-                                                std::memcmp(N->f, ctx->f, 3 * sizeof(float)) == 0);
-                const bool same = recSame && blkSame && vuSame;
-                static uint64_t said = 0;
-                if (!same && said++ < 20u)
-                {
-                    uint32_t first = 0x5300u;
-                    for (uint32_t i = 0; i < 0x5300u; ++i)
-                        if (blkN[i] != m.p(kGl)[i])
-                        {
-                            first = i;
-                            break;
-                        }
-                    size_t at = 0;
-                    while (at < recN.size() && at < recO.size() && recN[at] == recO[at])
-                        ++at;
-                    std::fprintf(stderr, "[s12draw] check DIFFERS (site %08x, old %s): record %d (sizes %u / %u, first word %u: %016llx / %016llx) gl block %d (first +%x) vu0/f %d clipped %d\n",
-                                 beginSite, oldFast ? "imm128" : "calls", recSame ? 0 : 1, (unsigned)recN.size(), (unsigned)recO.size(), (unsigned)at,
-                                 (unsigned long long)(at < recN.size() ? recN[at] : 0), (unsigned long long)(at < recO.size() ? recO[at] : 0), blkSame ? 0 : 1, first,
-                                 vuSame ? 0 : 1, clipped ? 1 : 0);
-                }
-                s12draw::noteQuad(false, clipped, true, !same);
-                return;
-            }
-            if (imm12(g, sp, vs, n, prim, haze, nullptr))
-            {
-                s12draw::noteQuad(true, false, false, false);
-                return;
-            }
-        }
-        if (on && st.every > 0 && st.quads % static_cast<uint64_t>(st.every) == 0u)
-        {
-            const Ram m = g.m;
-            R5900Context *ctx = g.ctx;
-            static std::vector<uint8_t> blk0(0x5300u), blkN(0x5300u), ctx0(sizeof(R5900Context)), ctxN(sizeof(R5900Context));
-            static std::vector<uint64_t> recN, recO;
-            recN.clear();
-            recO.clear();
-            std::memcpy(blk0.data(), m.p(kGl), 0x5300u);
-            std::memcpy(ctx0.data(), ctx, sizeof(R5900Context));
-            const bool took = imm128(g, sp, vs, n, prim, haze, &recN);
-            bool clipped = false;
-            for (int i = 0; took && i < n; ++i)
-                clipped |= m.u8(kGl + 0x41F8u + static_cast<uint32_t>(i)) != 0u;
-            std::memcpy(blkN.data(), m.p(kGl), 0x5300u);
-            std::memcpy(ctxN.data(), ctx, sizeof(R5900Context));
-            std::memcpy(m.p(kGl), blk0.data(), 0x5300u);
-            std::memcpy(ctx, ctx0.data(), sizeof(R5900Context));
-            sotc_native::immArm128(&recO);
-            calls();
-            sotc_native::immArm128(nullptr);
-            if (!took)
-            {
-                ++st.byCalls;
-                return;
-            }
-            ++st.checks;
-            // The gl block but its packet pointers (+4, +8): the old path leaves +8 at its packet.
-            std::memcpy(blkN.data() + 4u, m.p(kGl) + 4u, 8u);
-            const bool recSame = recN == recO;
-            // With a clip flag 0108CD80 ran in the old path only (its work area, VU0): the record alone.
-            const bool blkSame = clipped || A9_MEMEQ(blkN.data(), m.p(kGl), 0x5300u);
-            const R5900Context *N = reinterpret_cast<const R5900Context *>(ctxN.data());
-            const bool vuSame = clipped || (A9_MEMEQ(N->vu0_vf, ctx->vu0_vf, sizeof(ctx->vu0_vf)) && A9_MEMEQ(&N->vu0_acc, &ctx->vu0_acc, 16) &&
-                                            A9_MEMEQ(&N->vu0_q, &ctx->vu0_q, 4) && N->vu0_clip_flags == ctx->vu0_clip_flags &&
-                                            std::memcmp(N->f, ctx->f, 3 * sizeof(float)) == 0);
-            if (!(recSame && blkSame && vuSame) && st.differ++ < 20u)
-            {
-                uint32_t first = 0x5300u;
-                for (uint32_t i = 0; i < 0x5300u; ++i)
-                    if (blkN[i] != m.p(kGl)[i])
-                    {
-                        first = i;
-                        break;
-                    }
-                size_t at = 0;
-                while (at < recN.size() && at < recO.size() && recN[at] == recO[at])
-                    ++at;
-                std::fprintf(stderr, "[imm128c] DIFFERS (site %08x): record %d (sizes %u / %u, first word %u: %016llx / %016llx) gl block %d (first +%x) vu0/f %d clipped %d\n",
-                             beginSite, recSame ? 0 : 1, (unsigned)recN.size(), (unsigned)recO.size(), (unsigned)at, (unsigned long long)(at < recN.size() ? recN[at] : 0),
-                             (unsigned long long)(at < recO.size() ? recO[at] : 0), blkSame ? 0 : 1, first, vuSame ? 0 : 1, clipped ? 1 : 0);
-            }
-            if (st.checks % 500u == 0u)
-                std::fprintf(stderr, "[imm128c] %llu quads checked, %llu differ (quads %llu fast %llu clipped %llu by the calls %llu)\n", (unsigned long long)st.checks,
-                             (unsigned long long)st.differ, (unsigned long long)st.quads, (unsigned long long)st.fast, (unsigned long long)st.clipped,
-                             (unsigned long long)st.byCalls);
-            return;
-        }
-        if (on && imm128(g, sp, vs, n, prim, haze, nullptr))
+        if (on && imm128(g, sp, vs, n, prim, haze))
         {
             ++st.fast;
             static const bool log = ps2_diag::env("SOTC_IMM128_LOG") != nullptr;
@@ -4306,193 +3019,7 @@ namespace decomp_walk
                              (unsigned long long)st.clipped);
             return;
         }
-        if (on)
-            ++st.byCalls;
         calls();
-    }
-
-    // ---- Round 117 (glv117): manager_sub_01142350, one particle as a quad of
-    // the gl* immediate API (the quads drawer 01141D20, a particle a call;
-    // a0 its 48-byte record, a1 the size pair, a2 the world matrix). The
-    // frame: the constant corner block (0x1195900) at sp, memset(sp + 0x80,
-    // 0, 0x40) and the size pair into its corners, copied to sp + 0x40 (the
-    // corners' ST); iosRotMatrixAxis(sp + 0xc0, the record's axis +0x30,
-    // 1, the angle +0x40) (a guest call); the VU0 block (the corners scaled
-    // by the record's size +0xc, rotated, x the world matrix, + the position,
-    // into sp + 0x80: the recompiled statements, generated by
-    // r117/gen_1142350.py); glBegin(5) (a guest call), glColor4fv(+0x10),
-    // the four corners through quad117 (glTexCoord2fv + glVertex4fv + the
-    // kick each), glEnd (a guest call; its hook draws). Off (or quad117 not
-    // taking them): the four vertices as the calls (the recompiled code from
-    // 0x11425a0, the registers as there).
-    void quad1142350(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        constexpr uint32_t kSelf = 0x01142350u;
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t s0 = GPR_U32(ctx, 4), s1in = GPR_U32(ctx, 5), s3 = GPR_U32(ctx, 6);
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x130u;
-        if (!sotc_decomp::glv117On() || !Ram::ok(sp, 0x130u) || !Ram::ok(s0, 0x50u) || !Ram::ok(s1in, 8u) || !Ram::ok(s3, 0x40u) ||
-            sotc_decomp::jalTarget(rdram, 0x0114240Cu) != 0x001283D0u)
-            return fallback(rdram, ctx, runtime, kSelf);
-        const uint64_t e16 = GPR_U64(ctx, 16), e17 = GPR_U64(ctx, 17), e18 = GPR_U64(ctx, 18), e19 = GPR_U64(ctx, 19), e20 = GPR_U64(ctx, 20);
-        m.put64(sp + 0x120u, e20);
-        m.put64(sp + 0x100u, e16);
-        m.put64(sp + 0x108u, e17);
-        m.put64(sp + 0x118u, e19);
-        m.put64(sp + 0x110u, e18);
-        m.put64(sp + 0x128u, ra0);
-        const uint32_t s4 = sp + 0x80u, s2 = sp + 0xC0u;
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U32(ctx, 16, s0);
-        SET_GPR_U32(ctx, 17, s1in);
-        SET_GPR_U32(ctx, 19, s3);
-        SET_GPR_U32(ctx, 20, s4);
-        for (uint32_t i = 0; i < 0x40u; i += 8u)
-            m.put64(sp + i, m.u64(0x01195900u + i));
-        std::memset(m.p(s4), 0, 0x40u); // memset (0x1283d0, checked above): the same bytes
-        {
-            const float f0 = m.f32(s1in), f1 = m.f32(s1in + 4u);
-            m.putf(sp + 0xB0u, f0);
-            m.putf(sp + 0x90u, f0);
-            m.putf(sp + 0xB4u, f1);
-            m.putf(sp + 0xA4u, f1);
-            for (uint32_t i = 0; i < 0x40u; i += 8u)
-                m.put64(sp + 0x40u + i, m.u64(sp + 0x80u + i));
-        }
-        SET_GPR_U32(ctx, 18, s2);
-        g.a(4, s2);
-        g.a(5, s0 + 0x30u);
-        g.a(6, 1u);
-        ctx->f[12] = m.f32(s0 + 0x40u);
-        g.call(0x01133748u, 0x0114247Cu, sp); // iosRotMatrixAxis
-        {
-            const float f0 = m.f32(s0 + 0xCu);
-            ctx->f[0] = f0;
-            uint32_t bits;
-            std::memcpy(&bits, &f0, 4);
-            SET_GPR_U32(ctx, 8, bits);
-        }
-        ctx->vu0_vf[14] = _mm_castsi128_ps(m.qi(s2 + 0u));
-        ctx->vu0_vf[15] = _mm_castsi128_ps(m.qi(s2 + 16u));
-        ctx->vu0_vf[16] = _mm_castsi128_ps(m.qi(s2 + 32u));
-        // (lwc1 f0, 0xc(s0); mfc1 t0, f0; qmtc2.ni t0, vf10: below)
-        ctx->vu0_vf[10] = _mm_castsi128_ps(GPR_VEC(ctx, 8));
-        ctx->vu0_vf[17] = _mm_castsi128_ps(m.qi(s2 + 48u));
-        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[26] = _mm_blendv_ps(ctx->vu0_vf[26], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[25] = _mm_blendv_ps(ctx->vu0_vf[25], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(0,3,2,1)); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[24] = _mm_blendv_ps(ctx->vu0_vf[24], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[25], _mm_shuffle_ps(ctx->vu0_vf[10], ctx->vu0_vf[10], _MM_SHUFFLE(0,0,0,0))); __m128i mask = _mm_set_epi32(0, 0, -1, 0); ctx->vu0_vf[25] = _mm_blendv_ps(ctx->vu0_vf[25], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[24], ctx->vu0_vf[10]); __m128i mask = _mm_set_epi32(0, 0, 0, -1); ctx->vu0_vf[24] = PS2_VBLEND(ctx->vu0_vf[24], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[26] = _mm_blendv_ps(ctx->vu0_vf[26], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[25] = _mm_blendv_ps(ctx->vu0_vf[25], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[24] = _mm_blendv_ps(ctx->vu0_vf[24], res, _mm_castsi128_ps(mask)); }
-        ctx->vu0_vf[14] = _mm_castsi128_ps(m.qi(s3 + 0u));
-        ctx->vu0_vf[15] = _mm_castsi128_ps(m.qi(s3 + 16u));
-        ctx->vu0_vf[16] = _mm_castsi128_ps(m.qi(s3 + 32u));
-        ctx->vu0_vf[17] = _mm_castsi128_ps(m.qi(s3 + 48u));
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[24], ctx->vu0_vf[24], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[24] = _mm_blendv_ps(ctx->vu0_vf[24], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[25], ctx->vu0_vf[25], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[25] = _mm_blendv_ps(ctx->vu0_vf[25], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(0, 1, ctx->vu0_vf[14], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[15], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[16], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[17], _mm_shuffle_ps(ctx->vu0_vf[26], ctx->vu0_vf[26], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[26] = _mm_blendv_ps(ctx->vu0_vf[26], res, _mm_castsi128_ps(mask)); }
-        ctx->vu0_vf[27] = _mm_castsi128_ps(m.qi(s0 + 0u));
-        ctx->vu0_vf[20] = _mm_castsi128_ps(m.qi(sp + 0u));
-        ctx->vu0_vf[21] = _mm_castsi128_ps(m.qi(sp + 16u));
-        ctx->vu0_vf[22] = _mm_castsi128_ps(m.qi(sp + 32u));
-        { __m128i mask = _mm_set_epi32(-1, 0, 0, 0); ctx->vu0_vf[27] = _mm_blendv_ps(ctx->vu0_vf[27], ctx->vu0_vf[0], _mm_castsi128_ps(mask)); }
-        ctx->vu0_vf[23] = _mm_castsi128_ps(m.qi(sp + 48u));
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[24], _mm_shuffle_ps(ctx->vu0_vf[20], ctx->vu0_vf[20], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[25], _mm_shuffle_ps(ctx->vu0_vf[20], ctx->vu0_vf[20], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[26], _mm_shuffle_ps(ctx->vu0_vf[20], ctx->vu0_vf[20], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[27], _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[20] = _mm_blendv_ps(ctx->vu0_vf[20], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[24], _mm_shuffle_ps(ctx->vu0_vf[21], ctx->vu0_vf[21], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[25], _mm_shuffle_ps(ctx->vu0_vf[21], ctx->vu0_vf[21], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[26], _mm_shuffle_ps(ctx->vu0_vf[21], ctx->vu0_vf[21], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[27], _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[21] = _mm_blendv_ps(ctx->vu0_vf[21], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[24], _mm_shuffle_ps(ctx->vu0_vf[22], ctx->vu0_vf[22], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[25], _mm_shuffle_ps(ctx->vu0_vf[22], ctx->vu0_vf[22], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[26], _mm_shuffle_ps(ctx->vu0_vf[22], ctx->vu0_vf[22], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[27], _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[22] = _mm_blendv_ps(ctx->vu0_vf[22], res, _mm_castsi128_ps(mask)); }
-        { __m128 res = PS2_VMUL_K(1, 0, ctx->vu0_vf[24], _mm_shuffle_ps(ctx->vu0_vf[23], ctx->vu0_vf[23], _MM_SHUFFLE(0,0,0,0))); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[25], _mm_shuffle_ps(ctx->vu0_vf[23], ctx->vu0_vf[23], _MM_SHUFFLE(1,1,1,1))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(1, 0, ctx->vu0_vf[26], _mm_shuffle_ps(ctx->vu0_vf[23], ctx->vu0_vf[23], _MM_SHUFFLE(2,2,2,2))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); ctx->vu0_acc = _mm_blendv_ps(ctx->vu0_acc, res, _mm_castsi128_ps(_mm_set_epi32(-1, -1, -1, -1))); }
-        { __m128 mul_res = PS2_VMUL_K(0, 1, ctx->vu0_vf[27], _mm_shuffle_ps(ctx->vu0_vf[0], ctx->vu0_vf[0], _MM_SHUFFLE(3,3,3,3))); __m128 res = PS2_VADD_K(1, 1, ctx->vu0_acc, mul_res); __m128i mask = _mm_set_epi32(-1, -1, -1, -1); ctx->vu0_vf[23] = _mm_blendv_ps(ctx->vu0_vf[23], res, _mm_castsi128_ps(mask)); }
-        m.putqi(s4 + 0u, _mm_castps_si128(ctx->vu0_vf[20]));
-        m.putqi(s4 + 16u, _mm_castps_si128(ctx->vu0_vf[21]));
-        m.putqi(s4 + 32u, _mm_castps_si128(ctx->vu0_vf[22]));
-        m.putqi(s4 + 48u, _mm_castps_si128(ctx->vu0_vf[23]));
-
-        SET_GPR_U32(ctx, 17, 0u);
-        // (glBegin below, in prim128: it writes nothing glColor4fv or the corners read)
-        // glColor4fv(+0x10): glColor4f's words and clamp; f1 - f5 as it leaves them.
-        {
-            const uint32_t c = s0 + 0x10u;
-            glColor4f(ctx, m, m.f32(c), m.f32(c + 4u), m.f32(c + 8u), m.f32(c + 0xCu));
-            ctx->f[1] = FPU_MUL_S(m.f32(c + 8u), 255.0f);
-            ctx->f[2] = 255.0f;
-            ctx->f[3] = 128.0f;
-            ctx->f[4] = 255.0f;
-            ctx->f[5] = 0.0f;
-        }
-        const uint32_t st = sp + 0x40u;
-        Vert117 vs[4];
-        for (int i = 0; i < 4; ++i)
-        {
-            vs[i].alpha = 0.0f;
-            vs[i].u = m.f32(st + i * 16u);
-            vs[i].v = m.f32(st + i * 16u + 4u);
-            vs[i].pos = s4 + i * 16u;
-            vs[i].site = 0x011425B4u;
-            vs[i].colour = false;
-        }
-        auto calls = [&]
-        {
-            // The loop as the code has it: glTexCoord2fv(sp + 0x40 + 16 i), glVertex4fv(sp + 0x80 + 16 i) (guest calls).
-            for (uint32_t i = 0; i < 4u; ++i)
-            {
-                SET_GPR_U32(ctx, 16, i << 4);
-                SET_GPR_U32(ctx, 17, i + 1u);
-                g.a(4, st + (i << 4));
-                g.call(0x0108E9F0u, 0x011425ACu, sp);
-                g.a(4, s4 + (i << 4));
-                g.call(0x0108ECA0u, 0x011425B4u, sp);
-            }
-        };
-        // Round 128 (imm128): glBegin(5), the corners, glEnd without the GIF packet (prim128), else as the calls.
-        prim128(g, sp, vs, 4, 5u, 0x01142590u, 0x011425C8u, false,
-                [&]
-                {
-                    SET_GPR_U32(ctx, 18, st);
-                    SET_GPR_U32(ctx, 20, s4);
-                    quadRun117(g, sp, vs, 4, calls);
-                    SET_GPR_U32(ctx, 16, 0x30u);
-                    SET_GPR_U32(ctx, 17, 4u);
-                });
-        SET_GPR_U64(ctx, 16, e16);
-        SET_GPR_U64(ctx, 17, e17);
-        SET_GPR_U64(ctx, 18, e18);
-        SET_GPR_U64(ctx, 19, e19);
-        SET_GPR_U64(ctx, 20, e20);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
     }
 
     void strips(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -4653,7 +3180,7 @@ namespace decomp_walk
             // The point's screen copy coordinates (256 x 256 over the draw screen); true when off it.
             auto screen = [&](uint32_t out, uint32_t point, float &x, float &y) -> bool
             {
-                static const bool debug = std::getenv("SOTC_STRIPS_DEBUG") != nullptr;
+                static const bool debug = ps2_diag::env("SOTC_STRIPS_DEBUG") != nullptr;
                 if (debug)
                 {
                     g.a(4, out);
@@ -5017,17 +3544,13 @@ namespace decomp_walk
             const auto t0 = std::chrono::steady_clock::now();
             sotc_worker::join(sotc_worker::kSiteWalk);
             g_waitUs += static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
-            static const int invert79 = std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0;
             for (const uint32_t obj : g_deferred)
             {
-                if (sotc_decomp::ptcl91Freed(obj))
-                    continue;
                 ++g_objects;
                 const uint32_t gdc = geoDispClass(m, obj);
                 if (gdc == 0u)
                     continue;
                 if (const uint32_t update = m.u32(gdc + 0xD8u))
-                    if (!sotc_decomp::ptcl95Clipped(obj))
                     {
                         SET_GPR_S32(ctx, 4, static_cast<int32_t>(obj));
                         sotc_decomp::callGuest(rdram, ctx, runtime, update, 0x010F55E0u, sp);
@@ -5037,40 +3560,35 @@ namespace decomp_walk
                     continue;
                 const float f0 = m.f32(gdc + 0x30u);
                 ctx->f[0] = f0;
-                const bool culled79 = sotc_decomp::ptcl79Culled(obj);
-                const bool draw79 = invert79 == 0 ? !culled79 : invert79 == 1 ? culled79 : false;
-                if (!(FPU_C_OLE_S(0.0f, f0) && draw79))
+                if (!FPU_C_OLE_S(0.0f, f0))
                     continue;
                 m.putf(gdc + 4u, f1);
                 // Straight into the second list: the first one's chains were
                 // relinked into the second by its copy loop (adding to it now
                 // would walk the second list's links and could link the node
                 // twice: a cycle, the hang p1 met).
-                r1sort::add(rdram, m.u32(kSortList2), gdc, [&]()
-                            {
-                                SET_GPR_S32(ctx, 5, static_cast<int32_t>(gdc));
-                                SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(kSortList2)));
-                                sotc_decomp::callGuest(rdram, ctx, runtime, kAddSortObj, 0x010F56B0u, sp);
-                            });
+                // Round T3: the host second list when it is the only one (the PS2 list otherwise).
+                if (!(t3view::list2Host(m.u32(kSortList2)) && t3view::list2Add(rdram, gdc, f1)))
+                {
+                    r1sort::add(rdram, m.u32(kSortList2), gdc, [&]()
+                                {
+                                    SET_GPR_S32(ctx, 5, static_cast<int32_t>(gdc));
+                                    SET_GPR_S32(ctx, 4, static_cast<int32_t>(m.u32(kSortList2)));
+                                    sotc_decomp::callGuest(rdram, ctx, runtime, kAddSortObj, 0x010F56B0u, sp);
+                                });
+                }
                 nodes.push_back(gdc);
+                t4b::nodes().add(gdc, obj); // round T4c: a geodisp node of this walk (its object)
                 if (g_lastKey.size() > 4096u)
                     g_lastKey.clear();
                 g_lastKey[obj] = f1;
             }
             g_deferred.clear();
         }
-        std::vector<uint32_t> g_lightNodes; // SOTC_DRAW95_CHECK: the nodes lit inside the light pass
-        uint64_t g_checked = 0, g_differ = 0;
         void inLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t sp, std::vector<uint32_t> &nodes)
         {
             ++g_inLight;
             run(rdram, ctx, runtime, sp, nodes);
-            g_lightNodes = nodes;
-        }
-        A9S_HOIST(bool, a9s_decomp_walk_on_4107, ps2_diag::env("SOTC_DRAW95_CHECK") && std::atoi(ps2_diag::env("SOTC_DRAW95_CHECK")) != 0); // round A9 sweep (a9sweep.h)
-        bool checkOn()
-        {
-            return A9S_VAL(::a9sweep::on(), a9s_decomp_walk_on_4107, bool, ps2_diag::env("SOTC_DRAW95_CHECK") && std::atoi(ps2_diag::env("SOTC_DRAW95_CHECK")) != 0);
         }
         void report()
         {
@@ -5086,8 +3604,100 @@ namespace decomp_walk
         }
     }
 
+    // ---- Round T3 (t3_display.h / t3_ps2view.h, SOTC_T3; docs/decomp_t3.md) ----------------------------------------
+    // The walk's host lists (allocated once: no allocation in a frame).
+    struct T3Lists
+    {
+        t3::DrawList list1, list2;
+        uint32_t order1[t3::DrawList::kMax], other[t3::DrawList::kMax], buf[t3::DrawList::kMax];
+        float key1[t3::DrawList::kMax]; // round T4: list 1's keys in its order (host)
+        uint32_t geo1[t3::DrawList::kMax]; // round T4c: list 1's layout entries' geometry handles in its order (host)
+    };
+    T3Lists &t3Lists()
+    {
+        static T3Lists *const lists = new T3Lists();
+        return *lists;
+    }
+    void clipLayoutObjModelSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime); // (D1's dispatcher, below)
+    // The clip callback's old path is D1's clipD1Core: ClipLayoutObjModel's table slot holds D1's dispatcher and
+    // clipLayoutObjModelD1's own conditions hold.
+    bool t3ClipOldIsD1(PS2Runtime *runtime)
+    {
+        static const bool clipPart = !(std::getenv("SOTC_WALK83_CLIP") && std::getenv("SOTC_WALK83_CLIP")[0] == '0');
+        return clipPart && sotc_decomp::walk83On() && runtime->guestFunctionAt(kClip) == clipLayoutObjModelSw;
+    }
+    // Round T4b / T4c: the host object records for this walk (nullptr: the walk runs in the recompiled code for the whole
+    // call, docs/decomp_t4c.md section 2): T4 and T4b on, the game thread, the writers' slots and hooked files, the
+    // records not poisoned; the heap's moves since the last walk handled, tombstones cleared out (no record is held
+    // across this).
+    t4b::Table *t4bBegin(PS2Runtime *runtime)
+    {
+        t4::announce();
+        if (!t4::on() || !t4b::on() || sotc_decomp::onWorkerLane(runtime))
+            return nullptr;
+        const uint32_t miss = t4b_hooks::writersMissing(runtime);
+        static uint32_t lastMiss = 0xFFFFFFFFu;
+        if (miss != lastMiss)
+        {
+            lastMiss = miss;
+            std::fprintf(stderr, "[t4b] writers' slots missing 0x%02x (records %s)\n", miss, miss ? "not used: the recompiled walk" : "used");
+        }
+        t4b::Table &t = t4b::table();
+        t4b::announce(miss == 0u && !t.poisoned());
+        if (miss != 0u || t.poisoned())
+            return nullptr;
+        ++t4b::stats().walks;
+        t.flushMoves();
+        t.maintain();
+        return &t;
+    }
+    // Round T4c: an object's record fields after a guest call that may store them: the record while it is still the
+    // object's, else the values as taken before the call (no guest read; counted as lost).
+    inline void t4bRetake(const t4b::Obj *ob, uint32_t object, t4b::Obj &cur)
+    {
+        if (__builtin_expect(t4b::Table::still(ob, object), 1))
+            cur = *ob;
+        else
+            ++t4b::stats().lost;
+    }
+    // ClipLayoutObjModel through T3's native core (the PS2 view gathers and writes back). The walk's call site is the
+    // class's update slot (+0xd8, 0x10f5504), where the layout classes keep ClipLayoutObjModel (the old path: the
+    // function table, D1's dispatcher); their clip slot (+0xdc) holds 0 (T3's p1 hook there met none in 9 runs).
+    // Round T4: `res` gets the native result as the walk's cull test reads it (record +0x20 / +0x30) when the native
+    // core decided.
+    __attribute__((noinline)) void t3Clip(const G &g, uint32_t object, uint32_t sp, t4::ClipResult &res)
+    {
+        res.valid = false;
+        t3view::ClipPlan p;
+        if (!t3view::clipPlan(g.rdram, object, p))
+        {
+            ++t3view::g_st.clipsDeclined;
+            g.call(kClip, 0x010F5504u, sp);
+            return;
+        }
+        ++t3view::g_st.clips;
+        t3view::clipPublish(g.rdram, p);
+        res.valid = true;
+        res.level = (p.noGeo || p.out.fadedOut) ? -1.0f : p.out.levelF; // (writeBack: +0x30 -1 unless it goes on)
+        res.key = p.out.recKeys[0];                                       // (+0x20; read only when level >= 0)
+        // (round T4: the callback's v0 / f0 no longer written: the walk's only call site reads neither; the next
+        // guest call or the loop's next-object step writes v0 first)
+    }
+    // The second list's live reads: the host list when it is the only one; the PS2 list otherwise.
+    inline uint32_t t3First(const Ram m, uint32_t list)
+    {
+        if (t3view::list2Host(list))
+            return t3view::list2First();
+        return firstSortObj(m, list);
+    }
+    inline uint32_t t3Next(const Ram m, uint32_t list, uint32_t cur)
+    {
+        if (t3view::list2Host(list))
+            return t3view::list2Next(cur);
+        return nextSortObj(m, list, cur);
+    }
+
     // ---- DispDispObjGroupModel (0x10f52c8; a0 the camera object) -------------
-    A9S_HOIST(int, a9s_decomp_walk_invert79_4236, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0); // round A9 sweep (a9sweep.h)
     A9S_HOIST(bool, a9s_decomp_walk_order95_4698, std::getenv("SOTC_DRAW95_ORDER") && std::atoi(std::getenv("SOTC_DRAW95_ORDER")) != 0); // round A9 sweep (a9sweep.h)
     // Round A9 sweep (a9sweep.h): dispDispObjGroupModel's scratch vectors (cleared before use each call) at namespace scope
     // under SOTC_A9SWEEP: a function-local static with a destructor is guarded (load + dmb ish) on every call.
@@ -5101,6 +3711,26 @@ namespace decomp_walk
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x80u;
         if (!Ram::ok(sp, 0x80u))
             return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+        // Round T4b / T4c: the layout objects' class, record, geometry and flag bytes from their host records (written
+        // by their writers); when they cannot be used (SOTC_T4=0, SOTC_T4B=0, a writer's slot or hooked file missing,
+        // the records off) the recompiled walk for the whole call (no per-read guest branch below).
+        t4b::Table *const t4bt = t4bBegin(runtime);
+        if (!t4bt)
+        {
+            if (t4b::stats().fbWalk++ % 600u == 0u)
+                std::fprintf(stderr, "[t4c] fallback walk %llu (the recompiled walk for the whole call)\n", (unsigned long long)t4b::stats().fbWalk);
+            return sotc_decomp::recompiled(kWalk)(rdram, ctx, runtime);
+        }
+        const bool t4bchk = t4b::checkOn();
+        // Round T4c: the walk's geodisp nodes registered for the light pass and the draw loop (t4b::Nodes), valid until
+        // the walk ends or goes on in the recompiled code.
+        t4b::Nodes &t4cNodes = t4b::nodes();
+        t4cNodes.begin();
+        struct EndNodes
+        {
+            t4b::Nodes &n;
+            ~EndNodes() { n.end(); }
+        } endNodes{t4cNodes};
         // The prologue's saves (the recompiled code's epilogue reads them when it goes on from a label).
         uint64_t in[32];
         for (int r : {16, 17, 18, 19, 20, 21, 22, 23, 30, 31})
@@ -5127,9 +3757,41 @@ namespace decomp_walk
             SET_GPR_U32(ctx, 29, sp0);
             returnTo(ctx);
         };
+        // Round T3 (t3_display.h, SOTC_T3): the first sort list as a host DrawList (the PS2 list is neither cleared
+        // nor linked: only the walk's copy loop reads it). Any way out of the walk before the copy loop has taken it
+        // (a resume into the recompiled code below, a guest callee's thread switch unwinding this frame) writes it
+        // into the PS2 list first, as the old code would have left it: cleared, then every entry added in its order.
+        struct T3Walk
+        {
+            uint8_t *rdram = nullptr;
+            uint32_t list = 0u;
+            bool hostOnly = false; // the host list is the only one (the PS2 list not written)
+            bool consumed = false; // the copy loop took it
+            void publish()
+            {
+                if (!hostOnly || consumed)
+                    return;
+                hostOnly = false;
+                ++t3view::g_st.listPublished;
+                clearSortList(Ram{rdram}, list);
+                for (int i = 0, n = t3Lists().list1.size(); i < n; ++i)
+                    decomp_dl::addSortHost(rdram, list, t3Lists().list1.handleAt(i)); // (nodes taken only when the PS2 list takes them)
+                t3Lists().list1.end();
+            }
+            ~T3Walk()
+            {
+                publish();
+                if (rdram)
+                    t3view::list2Publish(rdram); // (nothing when the host list is not the only one or is done)
+            }
+        } t3w;
         // The recompiled code from one of its loop heads with the registers it has there.
         auto resume = [&](uint32_t label)
         {
+            t4cNodes.end(); // (round T4c: the recompiled walk registers no node: its light pass runs in the recompiled code)
+            t3w.publish();
+            if (t3w.rdram)
+                t3view::list2Publish(rdram);
             SET_GPR_U32(ctx, 29, sp);
             ctx->pc = label;
             runToReturn(rdram, ctx, runtime, sotc_decomp::recompiled(kWalk), ra0, sp0);
@@ -5140,12 +3802,43 @@ namespace decomp_walk
             return finish();
         const bool wp = wprof::on(); uint64_t wt0 = wp ? sotc_prof::ticks() : 0u;
         const uint64_t wstart = wt0;
+        // Round T3: on for this walk (the game thread only; the clip's native core with D1's clip as the old path).
+        t3view::announce();
+        const bool t3on = t3view::on() && !sotc_decomp::onWorkerLane(runtime) && d1::on();
+        const bool t3clip = t3on && t3ClipOldIsD1(runtime);
+        // Round T4 (t4_objects.h): the clip's result handed to the cull test in host memory (t4bt above: on).
+        const bool t4chk = t4::checkOn();
+        ++t4::stats().walks;
+        if (t3on)
+        {
+            t3view::walkBegin(rdram);
+            t3w.rdram = rdram;
+            t3w.list = m.u32(kSortList);
+            if (t3view::listBegin(rdram, t3w.list, t3Lists().list1))
+            {
+                ++t3view::g_st.listWalks;
+                t3w.hostOnly = true;
+            }
+            else
+                ++t3view::g_st.listDeclined;
+        }
+        // A node into the first sort list (`guest` the old add).
+        auto addList1 = [&](uint32_t node, float key, auto &&guest)
+        {
+            if (t3w.hostOnly)
+            {
+                if (t3view::nodeOk(node) && t3Lists().list1.add(node, key))
+                    return;
+                t3w.publish(); // the PS2 list from here on
+            }
+            guest();
+        };
         set(30, 0x01190000u);
         g.callRel(0x010F5310u, sp); // isysObjWaitSema
         set(19, 0u);
         g.call(kGraphFsEffectReset, 0x010F5318u, sp);
         const bool w67 = sotc_decomp::walk67On();
-        if (w67)
+        if (w67 && !t3w.hostOnly)
         {
             // Round 67: the bucket array the clear writes, asked for ahead of
             // its stores (~4 KB, one miss a line otherwise).
@@ -5156,7 +3849,8 @@ namespace decomp_walk
                 for (uint32_t a = buckets & ~31u, end = buckets + static_cast<uint32_t>(count) * 4u; a < end; a += 32u)
                     ask(m, a);
         }
-        clearSortList(m, m.u32(kSortList));
+        if (!t3w.hostOnly)
+            clearSortList(m, m.u32(kSortList));
         g.a(4, m.u32(sp + 0x20u));
         SET_GPR_U64(ctx, 5, 0u);
         g.callRel(0x010F532Cu, sp); // isysGroupForFirst
@@ -5179,14 +3873,6 @@ namespace decomp_walk
             c2::begin(m.u32(sp + 0x20u));
         c2scene::Ahead c2ahead;
         const bool c2pf = c2on && c2::pfLevel() >= 1;
-        // Round 140 (clip140): the group's layout objects' clips handed to the helper thread, ahead of the pass.
-        const bool c140 = clip140::post(m, s4, runtime, c2on ? m.u32(sp + 0x20u) : 0u);
-        int cursor140 = 0;
-        struct Finish140
-        {
-            ~Finish140() { clip140::finish(); }
-        } finish140;
-        QuatProduct qp{};
         const bool walk83 = sotc_decomp::walk83On();
         bool s6Known = false;
         uint32_t s6Class = 0u;
@@ -5199,12 +3885,11 @@ namespace decomp_walk
         }
         // A geodisp object of the group (the walk's else branch: its class's
         // update callback, the visible test, the sort list).
-        bool joined91 = false; // round 95: the job's results readable (after the walk's join)
         auto geodispObject = [&](const uint32_t s3)
         {
             const uint32_t gdc = geoDispClass(m, s3);
             set(16, gdc);
-            if (const uint32_t update = m.u32(gdc + 0xD8u); update != 0u && !(joined91 && sotc_decomp::ptcl95Clipped(s3)))
+            if (const uint32_t update = m.u32(gdc + 0xD8u); update != 0u)
             {
                 g.a(4, s3);
                 {
@@ -5214,24 +3899,22 @@ namespace decomp_walk
                 }
             }
             const float f1 = m.f32(gdc + 0x20u);
-            if (FPU_C_OLT_S(0.0f, f1))
+            if (t3::flt(0.0f, f1)) // (round T3fix: the game's float order on the host; f0 left in no register)
             {
                 const float f0 = m.f32(gdc + 0x30u);
-                ctx->f[0] = f0;
-                // Round 79: a particle system wholly outside the view is not drawn.
-                // SOTC_PTCL79_INVERT=1 (checking): only those are drawn; =2: no particle system.
-                const int invert79 = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_invert79_4236, int, std::getenv("SOTC_PTCL79_INVERT") ? std::atoi(std::getenv("SOTC_PTCL79_INVERT")) : 0);
-                const bool culled79 = sotc_decomp::ptcl79Culled(s3);
-                const bool draw79 = invert79 == 0 ? !culled79 : invert79 == 1 ? culled79 : false;
-                if (FPU_C_OLE_S(0.0f, f0) && draw79)
+                if (t3::fle(0.0f, f0))
                 {
                     m.putf(gdc + 4u, f1);
-                    r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
-                                {
-                                    g.a(5, gdc);
-                                    g.a(4, m.u32(kSortList));
-                                    g.call(kAddSortObj, 0x010F5614u, sp);
-                                });
+                    t4cNodes.add(gdc, s3); // round T4c: a geodisp node of this walk (its object)
+                    addList1(gdc, f1, [&]()
+                             {
+                                 r1sort::add(rdram, m.u32(kSortList), gdc, [&]()
+                                             {
+                                                 g.a(5, gdc);
+                                                 g.a(4, m.u32(kSortList));
+                                                 g.call(kAddSortObj, 0x010F5614u, sp);
+                                             });
+                             });
                     if (wp) ++wprof::g_cnt[3];
                 }
             }
@@ -5252,16 +3935,14 @@ namespace decomp_walk
             if (!defer91)
                 return;
             sotc_worker::join(sotc_worker::kSiteWalk);
-            joined91 = true;
             uint64_t saved[8];
             for (int r = 0; r < 8; ++r)
                 saved[r] = GPR_U64(ctx, 16 + r);
             for (const uint32_t obj : deferred91)
-                if (!sotc_decomp::ptcl91Freed(obj))
-                {
-                    set(19, obj);
-                    geodispObject(obj);
-                }
+            {
+                set(19, obj);
+                geodispObject(obj);
+            }
             deferred91.clear();
             for (int r = 0; r < 8; ++r)
                 SET_GPR_U64(ctx, 16 + r, saved[r]);
@@ -5295,7 +3976,25 @@ namespace decomp_walk
             else if (c2pf)
                 c2::groupAhead(rdram, c2ahead, s3);
             set(19, s3);
-            const uint32_t s0 = layoutClass(g, s3, 0x010F5348u, sp);
+            // Round T4b: the object's host record (its class, record, geometry and flag bytes from their writers). Round
+            // T4c: an object without one is a geodisp (its class by the type table: 0) or the walk goes on in the
+            // recompiled code from this object (a layout object whose set-up the records did not see).
+            const t4b::Obj *ob = t4bt->byObject(s3);
+            t4b::Obj cur; // (the record's fields, re-taken after each guest call that may store them)
+            uint32_t s0 = 0u;
+            if (ob)
+            {
+                cur = *ob;
+                s0 = cur.lc;
+                if (t4bchk)
+                    t4c_check::object(rdram, s3, cur);
+            }
+            else if (layoutClass(g, s3, 0x010F5348u, sp) != 0u)
+            {
+                ++t4b::stats().fbObject;
+                flush91();
+                return resume(0x010F5348u);
+            }
             set(16, s0);
             if (wp) { ++wprof::g_cnt[0]; ++wprof::g_cnt[s0 ? 1 : 2]; }
             if (s0 != 0u)
@@ -5316,105 +4015,58 @@ namespace decomp_walk
                 else
                     s1 = layoutClass(g, s6, 0x010F5360u, sp);
                 set(17, s1);
-                if (!Ram::ok(s0, 0x1C0u) || !Ram::ok(s1, 0x160u) || !Ram::ok(m.u32(s0 + 0x140u), 0x40u) || !Ram::ok(m.u32(s0 + 0x144u), 0x268u))
+                // Round T4b: the record handle from the host record (its writer tested the bounds the old code tested on
+                // the class, the record and the geometry).
+                ++t4b::stats().hostWalk;
+                const uint32_t s2 = cur.rec;
+                if (!Ram::ok(s1, 0x160u))
                 {
                     flush91();
                     return resume(0x010F5348u);
                 }
-                const uint32_t s2 = m.u32(s0 + 0x140u);
                 set(18, s2);
                 uint64_t s5 = 1u, s7 = 1u;
                 set(23, 1u);
                 bool simple = false;
-                const __m128 vf0 = ctx->vu0_vf[0];
-                if (m.s8(s0 + 0x1B6u) != 0)
+                // Round T4b: the three flag bytes from the host record (written by manager_sub_010EFD08,
+                // updateObjectGeo and the access switch setters); re-taken after each guest call that may store one.
+                if (cur.billboard != 0u)
                 {
                     // The billboard: the camera's quaternion as its z and y axes
                     // (into the frame at +0x10 and +0), the turn between them,
                     // times the object's own quaternion (+0x80) into its +0x13c.
-                    __m128 vf4 = m.q(m.u32(s1 + 0x13Cu));
-                    __m128 vf5 = PS2_VMUL(vf4, vf4);
-                    __m128 vf6 = mr32(vf4);
-                    __m128 vf7 = PS2_VMUL(vf6, vf4);
-                    vf6 = mr32(vf6);
-                    __m128 vf8 = PS2_VMUL(vf6, vf4);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<1>(vf5)), kZ);
-                    vf6 = sel(vf6, PS2_VADD(vf7, lane<3>(vf7)), kY);
-                    vf6 = sel(vf6, PS2_VSUB(vf8, lane<1>(vf8)), kX);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
-                    vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
-                    vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
-                    vf6 = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kZ);
-                    m.putq(sp + 0x10u, vf6);
-                    vf4 = m.q(m.u32(s1 + 0x13Cu));
-                    vf5 = PS2_VMUL(vf4, vf4);
-                    vf6 = mr32(vf4);
-                    vf7 = PS2_VMUL(vf6, vf4);
-                    vf6 = sel(vf6, PS2_VADD(vf0, lane<1>(vf7)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<3>(vf7)), kZ);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, lane<0>(vf5)), kY);
-                    vf6 = sel(vf6, PS2_VSUB(vf6, lane<2>(vf5)), kY);
-                    vf6 = sel(vf6, PS2_VADD(vf7, lane<2>(vf7)), kX);
-                    vf6 = sel(vf6, PS2_VSUB(vf0, vf0), kW);
-                    vf5 = sel(vf5, PS2_VADD(vf0, vf0), kW);
-                    vf6 = sel(vf6, PS2_VMUL(vf6, lane<3>(vf5)), kXyz);
-                    vf6 = sel(vf6, PS2_VADD(vf6, lane<3>(vf0)), kY);
-                    m.putq(sp, vf6);
-                    ctx->vu0_vf[4] = vf4;
-                    ctx->vu0_vf[5] = vf5;
-                    ctx->vu0_vf[6] = vf6;
-                    ctx->vu0_vf[7] = vf7;
-                    ctx->vu0_vf[8] = vf8;
+                    // Round T3fix: plain float (t3::billboardAxes / quatMul), no VU0 register written.
+                    const t3::Vec4 cq = t3q(m, m.u32(s1 + 0x13Cu));
+                    t3::Vec4 ax[2];
+                    t3::billboardAxes(cq, ax[0], ax[1]);
+                    t3putq(m, sp + 0x10u, ax[0]);
+                    t3putq(m, sp, ax[1]);
                     g.a(4, m.u32(s0 + 0x13Cu));
                     g.a(5, sp + 0x10u);
                     g.a(6, sp);
                     g.callRel(0x010F540Cu, sp); // GetQuaternionByAxisDirZY
                     const uint32_t q = m.u32(s0 + 0x13Cu);
-                    qp.vf14 = ctx->vu0_vf[14];
-                    qp.vf15 = ctx->vu0_vf[15];
-                    qp.vf16 = ctx->vu0_vf[16];
-                    qp.acc = ctx->vu0_acc;
-                    const __m128 vf11 = m.q(q), vf12 = m.q(s0 + 0x80u);
-                    quatProduct(vf11, vf12, qp);
-                    m.putq(q, qp.vf13);
-                    ctx->vu0_vf[11] = vf11;
-                    ctx->vu0_vf[12] = vf12;
-                    ctx->vu0_vf[13] = qp.vf13;
-                    ctx->vu0_vf[14] = qp.vf14;
-                    ctx->vu0_vf[15] = qp.vf15;
-                    ctx->vu0_vf[16] = qp.vf16;
-                    ctx->vu0_acc = qp.acc;
+                    const t3::Vec4 qin[2] = {t3q(m, q), t3q(m, s0 + 0x80u)};
+                    const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
+                    t3putq(m, q, qo);
                     simple = true;
                 }
-                if (m.s8(s0 + 0x1B7u) != 0)
+                if (simple)
+                    t4bRetake(ob, s3, cur); // (after GetQuaternionByAxisDirZY)
+                if (cur.camLinked != 0u)
                 {
                     // Linked to the camera object: its matrix x our point (+0x40)
                     // into +0x134, its quaternion x ours (+0x80) into +0x13c.
+                    // Round T3fix: plain float (t3::transform / quatMul), no VU0 register written.
                     const uint32_t out = m.u32(s0 + 0x134u), mat = m.u32(s1 + 0x158u);
-                    const __m128 vf8 = m.q(s0 + 0x40u);
-                    const __m128 c[4] = {m.q(mat), m.q(mat + 0x10u), m.q(mat + 0x20u), m.q(mat + 0x30u)};
-                    __m128 acc;
-                    const __m128 vf10 = apply(c, vf8, acc);
-                    m.putq(out, vf10);
+                    const t3::Vec4 in[5] = {t3q(m, mat), t3q(m, mat + 0x10u), t3q(m, mat + 0x20u), t3q(m, mat + 0x30u), t3q(m, s0 + 0x40u)};
+                    const t3::Mat4 c{{in[0], in[1], in[2], in[3]}};
+                    const t3::Vec4 p = t3::transform(c, in[4]);
+                    t3putq(m, out, p);
                     const uint32_t q = m.u32(s0 + 0x13Cu);
-                    const __m128 vf11 = m.q(m.u32(s1 + 0x13Cu)), vf12 = m.q(s0 + 0x80u);
-                    qp.vf14 = c[0];
-                    qp.vf15 = c[1];
-                    qp.vf16 = c[2];
-                    qp.acc = acc;
-                    quatProduct(vf11, vf12, qp);
-                    m.putq(q, qp.vf13);
-                    ctx->vu0_vf[8] = vf8;
-                    ctx->vu0_vf[10] = vf10;
-                    ctx->vu0_vf[11] = vf11;
-                    ctx->vu0_vf[12] = vf12;
-                    ctx->vu0_vf[13] = qp.vf13;
-                    ctx->vu0_vf[14] = qp.vf14;
-                    ctx->vu0_vf[15] = qp.vf15;
-                    ctx->vu0_vf[16] = qp.vf16;
-                    ctx->vu0_vf[17] = c[3];
-                    ctx->vu0_acc = qp.acc;
+                    const t3::Vec4 qin[2] = {t3q(m, m.u32(s1 + 0x13Cu)), t3q(m, s0 + 0x80u)};
+                    const t3::Vec4 qo = t3::quatMul(qin[0], qin[1]);
+                    t3putq(m, q, qo);
                     simple = true;
                 }
                 if (simple)
@@ -5428,35 +4080,22 @@ namespace decomp_walk
                     }
                 }
                 uint32_t c2flags = c2scene::kLayout;
-                if (m.s8(s0 + 0x1B8u) != 0)
+                t4::ClipResult t4res; // round T4: the native clip's result (valid only when nothing ran after it)
+                if (simple)
+                    t4bRetake(ob, s3, cur); // (after the simple geometry's update)
+                if (cur.access != 0u)
                 {
                     if (const uint32_t update = m.u32(s2 + 0xD8u))
                     {
                         g.a(4, s3);
                         {
                             const uint64_t t0_ = wprof::now();
-                            // Round C2: a helper list from the scene is taken only where round 140's own list would
-                            // have had the object (no clip callback either).
-                            const clip140::Result *r140 = c140 && update == kClip && !simple && (!c2::g_fromScene || m.u32(s2 + 0xDCu) == 0u)
-                                                              ? clip140::take(s3, cursor140)
-                                                              : nullptr;
-                            if (r140 && clip140::checkMode() == 0 && !(c2::g_fromScene && c2::checkOn()))
-                            {
-                                // ClipLayoutObjModel's writes and what its call leaves (callGuest's ra / sp, the
-                                // native's return: pc = ra, v0 the geometry class, f0).
-                                clip140::apply(rdram, *r140);
-                                SET_GPR_U32(ctx, 31, 0x010F550Cu);
-                                SET_GPR_U32(ctx, 29, sp);
-                                ctx->pc = 0x010F550Cu;
-                                ctx->f[0] = r140->f0;
-                                SET_GPR_S32(ctx, 2, static_cast<int32_t>(r140->geo));
-                            }
+                            // Round T3: the layout classes keep ClipLayoutObjModel in this slot (+0xd8), not in the
+                            // clip slot (+0xdc, 0 for them): the native cull / LOD core here.
+                            if (update == kClip && t3clip)
+                                t3Clip(g, s3, sp, t4res);
                             else
-                            {
                                 g.call(update, 0x010F5504u, sp);
-                                if (r140)
-                                    clip140::check(rdram, ctx, *r140);
-                            }
                             if (wp) wprof::add('U', update, sotc_prof::ticks() - t0_);
                         }
                     }
@@ -5465,6 +4104,7 @@ namespace decomp_walk
                         c2flags |= c2scene::kClipOk;
                     if (clip)
                     {
+                        t4res.valid = false; // (a callback after the clip may write the record)
                         g.a(4, s3);
                         const uint64_t t0_ = wprof::now();
                         if (clip == kClip)
@@ -5475,22 +4115,36 @@ namespace decomp_walk
                         s7 = GPR_U64(ctx, 2);
                         SET_GPR_U64(ctx, 23, s7);
                     }
-                    float f0 = m.f32(s2 + 0x20u);
-                    ctx->f[0] = f0;
-                    if (FPU_C_OLT_S(0.0f, f0))
+                    // (round T3fix: the game's float order on the host; f0 left in no register)
+                    // Round T4: the native clip's result from host memory; the record (+0x20 / +0x30) when the old
+                    // clip ran (T3's core declined, another callback: they write the guest record).
+                    if (t4res.valid)
                     {
-                        f0 = m.f32(s2 + 0x30u);
-                        ctx->f[0] = f0;
-                        if (FPU_C_OLE_S(0.0f, f0))
+                        ++t4::stats().hostClips;
+                        if (t4chk)
+                            t4c_check::clip(rdram, s2, t4res);
+                    }
+                    else
+                    {
+                        t4res.key = m.f32(s2 + 0x20u);
+                        t4res.level = m.f32(s2 + 0x30u);
+                        ++t4::stats().guestClips;
+                    }
+                    if (t3::flt(0.0f, t4res.key))
+                    {
+                        if (t3::fle(0.0f, t4res.level))
                         {
                             s5 = s7 < 1u ? 1u : 0u;
                             SET_GPR_U64(ctx, 21, s5);
                         }
                     }
                 }
-                const uint64_t shown = (m.u64(m.u32(s0 + 0x144u) + 0x260u) >> 8) & 1u;
+                // Round T4b: the geometry handle from the host record (after the update / clip callbacks).
+                t4bRetake(ob, s3, cur);
+                const uint64_t shown = (m.u64(cur.geo + 0x260u) >> 8) & 1u; // (round T4c: T4's host shown table deleted)
                 if (s5 != shown)
                 {
+                    t4res.valid = false; // (the character class's callback may write the record)
                     const uint32_t cc = characterClass(m, s3);
                     if (cc != 0u)
                         if (const uint32_t told = m.u32(cc + 0xCC0u))
@@ -5506,24 +4160,33 @@ namespace decomp_walk
                 }
                 if (s5 == 0u)
                 {
-                    const float key = m.f32(s2 + 0x20u);
-                    ctx->f[0] = key;
+                    const float key = t4res.valid ? t4res.key : m.f32(s2 + 0x20u);
                     m.putf(s2 + 4u, key);
-                    r1sort::add(rdram, m.u32(kSortList), s2, [&]()
-                                {
-                                    g.a(5, s2);
-                                    g.a(4, m.u32(kSortList));
-                                    g.call(kAddSortObj, 0x010F559Cu, sp);
-                                });
+                    addList1(s2, key, [&]()
+                             {
+                                 r1sort::add(rdram, m.u32(kSortList), s2, [&]()
+                                             {
+                                                 g.a(5, s2);
+                                                 g.a(4, m.u32(kSortList));
+                                                 g.call(kAddSortObj, 0x010F559Cu, sp);
+                                             });
+                             });
                     if (wp) ++wprof::g_cnt[3];
                 }
-                const uint32_t geo = m.u32(s0 + 0x144u);
-                m.put64(geo + 0x260u, (m.u64(geo + 0x260u) & ~0x100ull) | (s5 << 8));
+                // The guest bit: still read by PS2 code (decomp_group's / decomp_hot43b's whole-word updates, the
+                // recompiled readers; docs/decomp_t4.md section 2). The geometry read again, as the old code did (the
+                // character class's callback or the add may have changed it).
+                t4bRetake(ob, s3, cur); // (round T4b: after the told callback)
+                if (t4bchk)
+                    t4c_check::object(rdram, s3, cur);
+                const uint32_t geoNow = cur.geo;
+                m.put64(geoNow + 0x260u, (m.u64(geoNow + 0x260u) & ~0x100ull) | (s5 << 8));
                 if (c2on)
-                    c2::note(s4, s3, s0, s2, geo, c2flags);
+                    c2::note(s4, s3, s0, s2, geoNow, c2flags);
             }
             else
             {
+                ++t4b::stats().geoWalk;
                 const uint32_t gdc91 = geoDispClass(m, s3);
                 if (c2on)
                     c2::note(s4, s3, 0u, gdc91, 0u, 0u);
@@ -5551,7 +4214,6 @@ namespace decomp_walk
             s4 = next;
             set(20, s4);
         }
-        clip140::finish();
         if (c2on)
             c2::complete();
         bracketGroup.close();
@@ -5567,7 +4229,7 @@ namespace decomp_walk
         // Not after an early hand-over (early95): the job started a camera before and is
         // mostly done or waiting for its kept calls here; holding the geodisps longer only
         // costs (p5: riding, join95 + draw95 on top of early95 1.4 ms slower than without).
-        const bool early95 = sotc_decomp::early95Kicked();
+        constexpr bool early95 = false; // (round F1: early95 deleted)
         const bool late95 = defer91 && !deferred91.empty() && sotc_decomp::join95On() && !early95;
         late95::g_earlyWalks += early95 ? 1u : 0u;
         sotc_worker::noteWalk(); // round 95: a camera manager call after this in the frame makes no early hand-over
@@ -5586,9 +4248,73 @@ namespace decomp_walk
         clearSortList(m, m.u32(kSortList2));
         std::vector<uint32_t> &order = a9s ? g_a9sOrder : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
         size_t turn = 0;
-        if (w67)
+        // Round T3: the copy from the host list's order (no guest call: every entry's layout class must be one of
+        // GetLayoutClass's plain cases, else the PS2 list is written and the old loop runs).
+        bool t3copied = false;
+        if (t3w.hostOnly)
+        {
+            T3Lists &L = t3Lists();
+            const int n = L.list1.order(L.order1, L.key1, t3::DrawList::kMax);
+            const uint32_t list2 = m.u32(kSortList2);
+            // Round T4c: every entry's layout class and geometry from its host record, or a geodisp node of this walk
+            // (class 0); an entry that is neither: the PS2 list and the old loop below.
+            bool plain = t3view::list2Begin(rdram, list2);
+            for (int i = 0; i < n && plain; ++i)
+            {
+                const uint32_t node = L.order1[i];
+                uint32_t object = 0u;
+                const t4b::Obj *o = t4bt->byRec(node);
+                if (o)
+                {
+                    L.buf[i] = o->lc;
+                    L.geo1[i] = o->geo;
+                }
+                else if (t4cNodes.find(node, object))
+                    L.buf[i] = 0u;
+                else
+                    plain = false;
+                if (t4bchk && plain)
+                    t4c_check::node(rdram, node, o, object);
+            }
+            if (plain)
+            {
+                t3w.consumed = true;
+                for (int i = 0; i < n; ++i)
+                {
+                    const uint32_t s0 = L.order1[i];
+                    set(16, s0);
+                    set(17, i + 1 < n ? L.order1[i + 1] : 0u);
+                    const uint32_t lc = L.buf[i];
+                    if (lc != 0u && (m.u64(L.geo1[i] + 0x260u) & 0x10u) != 0u)
+                        continue;
+                    // Round T4: the key from the host list. The node's +4 read deleted: the walk writes +4 and adds
+                    // the entry with the same float in one statement (geodispObject / the layout branch), so the two
+                    // are one value by construction (not under SOTC_T4; SOTC_T4_CHECK still compares).
+                    const float key = L.key1[i];
+                    if (t4chk)
+                        t4c_check::key(rdram, s0, key);
+                    if (t3view::list2Host(list2) && t3view::list2Add(rdram, s0, key))
+                        continue;
+                    if (!decomp_dl::addSortHost(rdram, list2, s0))
+                    {
+                        g.a(4, list2);
+                        g.a(5, s0);
+                        g.call(kAddSortObj, lc == 0u ? 0x010F56B0u : 0x010F56A0u, sp);
+                    }
+                }
+                t3copied = true;
+            }
+            else
+            {
+                ++t3view::g_st.copyFallback;
+                t3w.publish(); // the old loop below reads the PS2 list
+                t3view::list2End();
+            }
+            L.list1.end();
+        }
+        if (w67 && !t3copied)
             sortOrder(m, m.u32(kSortList), order);
-        uint32_t s0 = firstSortObj(m, m.u32(kSortList));
+        uint32_t s0 = t3copied ? 0u : firstSortObj(m, m.u32(kSortList));
         while (s0 != 0u)
         {
             if (w67)
@@ -5625,11 +4351,11 @@ namespace decomp_walk
         // Round 95: no light pass ahead (nothing in the second list): the held
         // particle geodisps now, so the light pass below sees them as before.
         std::vector<uint32_t> nodes95;
-        if (late95 && firstSortObj(m, m.u32(kSortList2)) == 0u)
+        if (late95 && t3First(m, m.u32(kSortList2)) == 0u)
             late95::run(rdram, ctx, runtime, sp, nodes95);
         set(16, kSortList2);
         if (wp) { const uint64_t t = sotc_prof::ticks(); wprof::g_phase[2] += t - wt0; wt0 = t; }
-        if (firstSortObj(m, m.u32(kSortList2)) != 0u)
+        if (t3First(m, m.u32(kSortList2)) != 0u)
         {
             g.call(kSetEnviroment, 0x010F56D8u, sp);
             g.a(4, m.u32(kSortList2));
@@ -5642,6 +4368,10 @@ namespace decomp_walk
                 sotc_decomp::g_lightMid95 = late95::inLight;
             {
                 const sotc_p2::DirectScope bracketLight(sotc_p2::kW1LightPass); // round W1
+                // Round T3: the light pass reads the host list (decomp_light's SortList) only as its native body; any
+                // other body in the slot gets the PS2 list.
+                if (t3view::list2Host(m.u32(kSortList2)) && sotc_decomp::guestFunction(runtime, kLightPass) != &decomp_light::lightPassSw)
+                    t3view::list2Publish(rdram);
                 g.call(kLightPass, 0x010F56E8u, sp);
             }
             // A particle geodisp's light callback (the light pass's geodisp branch).
@@ -5655,39 +4385,6 @@ namespace decomp_walk
                     g.call(light, 0x010F5074u, sp);
                 }
             };
-            // SOTC_DRAW95_CHECK=1 (with draw95 off): each particle geodisp lit
-            // inside the light pass lit again after it (as draw95 does), its
-            // class's bytes compared, then put back as the pass left them.
-            if (late95::checkOn() && !late95::g_lightNodes.empty() && sotc_decomp::g_lightMid95 == nullptr)
-            {
-                for (const uint32_t node : late95::g_lightNodes)
-                {
-                    const uint32_t id = m.u32(node);
-                    if (!Ram::ok(id, 0x140u))
-                        continue;
-                    uint8_t before[0x120], after[0x120];
-                    std::memcpy(before, rdram + id + 0x20u, sizeof(before));
-                    light95(node);
-                    std::memcpy(after, rdram + id + 0x20u, sizeof(after));
-                    ++late95::g_checked;
-                    if (!A9_MEMEQ(before, after, sizeof(before)))
-                    {
-                        if (++late95::g_differ <= 8u)
-                            for (uint32_t i = 0; i < sizeof(before); i += 4)
-                                if (!A9_MEMEQ(before + i, after + i, 4))
-                                {
-                                    uint32_t b, a2;
-                                    std::memcpy(&b, before + i, 4);
-                                    std::memcpy(&a2, after + i, 4);
-                                    std::fprintf(stderr, "[draw95chk] geodisp %08x class +%03x: in the pass %08x, after it %08x\n", id, i, b, a2);
-                                }
-                        std::memcpy(rdram + id + 0x20u, before, sizeof(before));
-                    }
-                }
-                late95::g_lightNodes.clear();
-                if (late95::g_checked % 2000u < 40u)
-                    std::fprintf(stderr, "[draw95chk] %llu lit again after the light pass, %llu differ\n", (unsigned long long)late95::g_checked, (unsigned long long)late95::g_differ);
-            }
             if (!pending95 && (sotc_decomp::g_lightMid95 != nullptr || !late95::g_deferred.empty()))
             {
                 // The light pass went to the recompiled code: the held ones
@@ -5728,8 +4425,10 @@ namespace decomp_walk
                 w1::g_st.lockGuest += w1Lock;
                 g.callRel(site, sp); // iosDlLockObj
             };
-            if (w67)
+            if (w67 && !t3view::list2Host(list))
                 sortOrder(m, list, order);
+            else
+                order.clear();
             turn = 0;
             // Round 95 (draw95): a held particle geodisp's draw (the draw loop's geodisp branch).
             auto drawGeo95 = [&](uint32_t node)
@@ -5767,16 +4466,20 @@ namespace decomp_walk
                     light95(node);
                 if (nodes95.empty())
                     return;
-                const uint32_t index = m.u32(list + 16u);
+                const bool host95 = t3view::list2Host(list);
+                const uint32_t index = host95 ? static_cast<uint32_t>(t3view::list2Index()) : m.u32(list + 16u);
                 std::vector<uint32_t> &reach = a9s ? g_a9sReach : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
                 std::vector<uint32_t> &all = a9s ? g_a9sAll : []() -> std::vector<uint32_t> & { static std::vector<uint32_t> v; return v; }();
                 reach.clear();
                 all.clear();
-                for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = nextSortObj(m, list, x))
+                for (uint32_t x = next; x != 0u && reach.size() < 4096u; x = t3Next(m, list, x))
                     reach.push_back(x);
-                for (uint32_t x = firstSortObj(m, list); x != 0u && all.size() < 4096u; x = nextSortObj(m, list, x))
+                for (uint32_t x = t3First(m, list); x != 0u && all.size() < 4096u; x = t3Next(m, list, x))
                     all.push_back(x);
-                m.put32(list + 16u, index);
+                if (t3view::list2Host(list))
+                    t3view::list2SetIndex(index); // (the host cursor)
+                if (!host95)
+                    m.put32(list + 16u, index);
                 for (const uint32_t x : all)
                     if (std::find(nodes95.begin(), nodes95.end(), x) != nodes95.end() && std::find(reach.begin(), reach.end(), x) == reach.end())
                     {
@@ -5785,24 +4488,27 @@ namespace decomp_walk
                     }
                 set(18, next);
             };
-            uint32_t s2 = firstSortObj(m, list);
+            uint32_t s2 = t3First(m, list);
             set(18, s2);
+            // The recompiled draw loop from node s2 (the held particle geodisps joined first).
+            auto drawResume = [&]()
+            {
+                if (pending95)
+                {
+                    pending95 = false;
+                    nodes95.clear();
+                    late95::run(rdram, ctx, runtime, sp, nodes95);
+                    for (const uint32_t node : nodes95)
+                        light95(node);
+                    set(18, s2);
+                }
+                resume(0x010F5710u);
+            };
             while (s2 != 0u)
             {
                 if (!Ram::ok(s2, 0x10u))
-                {
-                    if (pending95)
-                    {
-                        pending95 = false;
-                        nodes95.clear();
-                        late95::run(rdram, ctx, runtime, sp, nodes95);
-                        for (const uint32_t node : nodes95)
-                            light95(node);
-                        set(18, s2);
-                    }
-                    return resume(0x010F5710u);
-                }
-                if (pending95 && (static_cast<int32_t>(m.u32(list + 16u)) >= first95 || sotc_worker::done()))
+                    return drawResume();
+                if (pending95 && ((t3view::list2Host(list) ? t3view::list2Index() : static_cast<int32_t>(m.u32(list + 16u))) >= first95 || sotc_worker::done()))
                 {
                     late95::g_forced += sotc_worker::done() ? 0u : 1u;
                     insert95(s2);
@@ -5814,14 +4520,31 @@ namespace decomp_walk
                     ++turn;
                     decomp_prefetch::aheadWalkDisp(rdram, m.u32(s2));
                 }
-                const uint32_t obj = m.u32(s2);
-                set(16, obj);
-                x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
-                const uint32_t lc = layoutClass(g, obj, 0x010F5710u, sp);
-                uint32_t cls;
-                if (lc != 0u)
+                // Round T4b / T4c: a layout record's object, class and record from its host record; a geodisp node's
+                // object from the walk's registration (its class is the node); a node that is neither: the recompiled
+                // draw loop from it.
+                const t4b::Obj *ob = t4bt->byRec(s2);
+                uint32_t obj = 0u;
+                if (ob)
                 {
-                    cls = m.u32(lc + 0x140u);
+                    obj = ob->object;
+                    ++t4b::stats().hostDraw;
+                }
+                else if (t4cNodes.find(s2, obj))
+                    ++t4b::stats().geoDraw;
+                else
+                {
+                    ++t4b::stats().fbDraw;
+                    return drawResume();
+                }
+                if (t4bchk)
+                    t4c_check::node(rdram, s2, ob, obj);
+                x3::Scope brLock(x3::bLockLayout); // round X3 (SOTC_X3_BRACKET)
+                set(16, obj);
+                uint32_t cls;
+                if (ob)
+                {
+                    cls = ob->rec;
                     set(17, cls);
                     if (obj != 0u)
                     {
@@ -5863,7 +4586,7 @@ namespace decomp_walk
                 }
                 else
                 {
-                    cls = geoDispClass(m, obj);
+                    cls = s2; // (GetGeoDispClass of the node's object: the node, as the walk registered it)
                     set(17, cls);
                     if (obj != 0u)
                     {
@@ -5882,7 +4605,7 @@ namespace decomp_walk
                         if (wp) wprof::add('d', draw, sotc_prof::ticks() - t0_);
                     }
                 }
-                s2 = nextSortObj(m, list, s2);
+                s2 = t3Next(m, list, s2);
                 set(18, s2);
             }
             if (pending95)
@@ -5898,6 +4621,13 @@ namespace decomp_walk
             w1::report();
         }
         x3::report(); // round X3
+        if (t3on)
+        {
+            t3view::list2End(); // round T3: the draw loop is done with the second list
+            t3view::report();
+        }
+        t4::report(); // round T4
+        t4b::report(); // round T4b
         g.callRel(0x010F57ACu, sp); // isysObjSignalSema
         m.put32(kStripsOff, 0u);
         finish();
@@ -5911,25 +4641,23 @@ namespace decomp_walk
 // when a merge moves the text end again (the same rule as sotc_vita_elf_room's). Round Y3: 4 KB -> 8 KB (Y3's text ended
 // 0x88c bytes below the next 64 KB boundary: the same vita-elf-create message). Round Z4: 8 -> 12 KB. Round A2-lod: 12 ->
 // 8 KB (main c6fbbf5 + A2-lod: text ended 0x119c bytes below the boundary with 12 KB, 0x19c with 16 KB; 8 KB leaves 0x219c).
-extern "C" __attribute__((used)) const unsigned char sotc_w1_elf_pad[8192] = {1};
+// Round T2d: 8 -> 4 KB (T2d's text ended 0xa70 bytes below the boundary with 8 KB; 4 KB leaves 0x1a70).
+extern "C" __attribute__((used)) const unsigned char sotc_w1_elf_pad[4096] = {1};
 #endif
 
-// Round W1 (w1_disp.h): the [w1] counts every 600 walks (SOTC_W1_LOG=0: none).
+// Round W1 (w1_disp.h): the [w1] counts every 600 walks with SOTC_W1_LOG=1 (round F1: off by default, a debug log).
 namespace w1
 {
     void report()
     {
-        static const bool log = !(std::getenv("SOTC_W1_LOG") && std::getenv("SOTC_W1_LOG")[0] == '0');
+        static const bool log = ps2_diag::env("SOTC_W1_LOG") && ps2_diag::env("SOTC_W1_LOG")[0] == '1';
         if (!log || g_st.walks % 600u != 0u)
             return;
         const double k = 1.0 / 600.0;
         std::fprintf(stderr,
-                     "[w1] %llu walks: lock host %.1f guest %.1f (checked %llu, differ %llu) | palette blocks host %.1f (%.0f B), checked %llu, differ %llu | "
-                     "light getters host %.1f guest %.1f (checked %llu, differ %llu) a walk\n",
-                     (unsigned long long)g_st.walks, g_st.lockHost * k, g_st.lockGuest * k, (unsigned long long)g_st.lockChecks,
-                     (unsigned long long)g_st.lockDiffer, g_st.palHost * k, g_st.palBytes * k, (unsigned long long)g_st.palChecks,
-                     (unsigned long long)g_st.palDiffer, g_st.lightGetters * k, g_st.lightGuest * k, (unsigned long long)g_st.lightChecks,
-                     (unsigned long long)g_st.lightDiffer);
+                     "[w1] %llu walks: lock host %.1f guest %.1f | palette blocks host %.1f (%.0f B) | light getters host %.1f guest %.1f a walk\n",
+                     (unsigned long long)g_st.walks, g_st.lockHost * k, g_st.lockGuest * k, g_st.palHost * k, g_st.palBytes * k, g_st.lightGetters * k,
+                     g_st.lightGuest * k);
         g_st.lockHost = g_st.lockGuest = g_st.palHost = g_st.palBytes = g_st.lightGetters = g_st.lightGuest = 0;
     }
 }
@@ -5939,7 +4667,6 @@ namespace decomp_walk
     // Round D1 (d1native): the dispatchers (end of file).
     void clipLayoutObjModelSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void solidDispSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void quad1142350Sw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void glVertexKickSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 }
 SOTC_DECOMP_AB_FUNCTION(0x010F52C8u, DispDispObjGroupModel, decomp_walk::dispDispObjGroupModel);
@@ -5950,8 +4677,6 @@ SOTC_DECOMP_AB_FUNCTION(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispS
 D1_ALIAS(0x010F3A08u, solidDisp_010F3A08, decomp_walk::solidDispSw, decomp_walk::solidDisp);
 SOTC_DECOMP_FLOAT_FUNCTION(0x01098840u, modelClipSolid, decomp_walk::modelClipSolid);
 SOTC_DECOMP_AB_FUNCTION(0x010F3EB8u, hazeStrips_010F3EB8, decomp_walk::strips);
-SOTC_DECOMP_FUNCTION(0x01142350u, particleQuad_01142350, decomp_walk::quad1142350Sw);
-D1_ALIAS(0x01142350u, particleQuad_01142350, decomp_walk::quad1142350Sw, decomp_walk::quad1142350);
 SOTC_DECOMP_AB_FUNCTION(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw);
 D1_ALIAS(0x0108D730u, glVertexKick_0108D730, decomp_walk::glVertexKickSw, decomp_walk::glVertexKick);
 SOTC_DECOMP_AB_FUNCTION(0x0108EBC0u, glVertex3fv, decomp_walk::glVertex3fvEntry);
@@ -5959,8 +4684,7 @@ SOTC_DECOMP_AB_FUNCTION(0x0108EBC0u, glVertex3fv, decomp_walk::glVertex3fvEntry)
 // Round C2 (c2scene.h): the scene's public face.
 namespace c2scene
 {
-    bool on() { return sotc_decomp::switchOn(sotc_decomp::kC2Scene) || w1::part(w1::kScene); } // round W1: the scene is part of SOTC_W1
-    bool checkOn() { return decomp_walk::c2::checkOn(); }
+    bool on() { return w1::part(w1::kScene); } // round W1: the scene is part of W1 (round F1 deleted C2's own switch, SOTC_C2SCENE)
     int prefetchLevel() { return decomp_walk::c2::pfLevel(); }
     const std::vector<Obj> &last() { return decomp_walk::c2::g_last; }
     uint32_t lastGroup() { return decomp_walk::c2::g_lastGroup; }
@@ -5973,16 +4697,13 @@ namespace c2scene
 // ---- Round D1 (d1native, SOTC_D1NATIVE; d1_native.h): the walk's natives as native C++ ----
 //  - ClipLayoutObjModel: the default path (walk83: clip83::clip, plain float host code) as a typed core (clipD1Core:
 //    d1::Mem, no rdram / Ram / ctx; the same float operations in the same order, lodByDistance's FPU_* as d1::); the
-//    adapter puts f0 / v0. Check mode 2, SOTC_WALK83_CLIP=0, walk83 off, or a case clip83 leaves to the code above: the
+//    adapter puts f0 / v0. SOTC_WALK83_CLIP=0, walk83 off, or a case clip83 leaves to the code above: the
 //    old function.
 //  - 0108D730 (glVertexKick): the transformed path as a typed core (glVertexKickCore: the view / screen / clip
 //    products as d1 vec4 chains, Q by ps2VuDivide as before, the CLIP history, the GIF pairs, the clip state, the Z
 //    word; the frame's scratch words are locals: they are below the final sp). The untransformed path, UV texturing
 //    (a guest call), an unknown primitive entry, the ring's wrap (glEnd / glBegin guest calls), a missing camera and
 //    the SOTC_GLV116_LOG diagnostic: the old function from the entry.
-//  - manager_sub_01142350 (partial): its VU0 block (the corners through the rotation, the world matrix and the
-//    position) as d1 vec4 math on locals, the VU0 registers written once after it; the guest calls, glColor4fv and the
-//    quad (prim128) as before.
 //  - 010F3A08 (partial): the parts' matrix products (apply) as d1 vec4 chains, the lens test as d1::eq; the rest
 //    (its guest calls) as before.
 namespace decomp_walk
@@ -5991,7 +4712,6 @@ namespace decomp_walk
     {
         D1_COUNTER(c_d1Clip, "ClipLayoutObjModel");
         D1_COUNTER(c_d1Kick, "glVertexKick_0108D730");
-        D1_COUNTER(c_d1Quad, "particleQuad_01142350");
         D1_COUNTER(c_d1Solid, "solidDisp_010F3A08");
 
         // Typed guest memory for the D1 cores (the 32 MB block as d1::Mem; no Ram, no lines67 study touch).
@@ -6266,7 +4986,7 @@ namespace decomp_walk
 
     void clipLayoutObjModelD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!g_d1ClipPart83 || !sotc_decomp::walk83On() || clip83::checkMode() == 2)
+        if (!g_d1ClipPart83 || !sotc_decomp::walk83On())
             return clipLayoutObjModel(rdram, ctx, runtime);
         ++c_d1Clip.n;
         clip83::Out o;
@@ -6594,7 +5314,7 @@ namespace decomp_walk
             ++x3::g_st.solid103;
             // SOTC_SOLID103_POISON=1 (checking): the skipped blocks filled with
             // NaNs, so any reader left would show (a model gone or broken).
-            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, std::getenv("SOTC_SOLID103_POISON") && std::atoi(std::getenv("SOTC_SOLID103_POISON")) != 0);
+            const bool poison = A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0);
             if (poison)
             {
                 const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
@@ -6611,7 +5331,7 @@ namespace decomp_walk
             // PS2's VU1 input only, as round 103's models without a shadow. The camera lookup stays (a guest call:
             // v0 and the hook's state as before) and the last part's product is made, so VU0's vf14-vf17 / vf24-vf27
             // and ACC are left as the loop leaves them (ACC depends on the last product only). The blocks are not
-            // written. SOTC_X3_CHECK=1: the old loop runs as well (its blocks are kept) and the registers are compared.
+            // written.
             const int32_t s2 = m.s16(s1 + 0x1B4u);
             SET_GPR_S32(ctx, 18, s2);
             ++x3::g_st.solidX3;
@@ -6625,31 +5345,7 @@ namespace decomp_walk
             __m128 outX3[4];
             for (int k = 0; k < 4; ++k)
                 outX3[k] = d1wApply(cc, src[k], accX3);
-            if (__builtin_expect(x3::checkOn(), 0))
-            {
-                // The old loop (as the branch below), its blocks written; its registers against X3's.
-                uint32_t a3 = m.u32(s1 + 0x15Cu);
-                __m128 accOld = acc, outOld[4], cOld[4];
-                for (int32_t i = 0; i < s2; ++i, a3 += 0x40u)
-                {
-                    const uint32_t dst = block(i);
-                    const __m128 c2[4] = {m.q(t0), m.q(t0 + 0x10u), m.q(t0 + 0x20u), m.q(t0 + 0x30u)};
-                    const __m128 sr[4] = {m.q(a3), m.q(a3 + 0x10u), m.q(a3 + 0x20u), m.q(a3 + 0x30u)};
-                    for (int k = 0; k < 4; ++k)
-                        outOld[k] = d1wApply(c2, sr[k], accOld);
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        m.putq(dst + static_cast<uint32_t>(k) * 0x10u, outOld[k]);
-                        cOld[k] = c2[k];
-                    }
-                }
-                ++x3::g_st.checks;
-                const bool same = A9_MEMEQ(outOld, outX3, sizeof(outOld)) && A9_MEMEQ(cOld, cc, sizeof(cOld)) && A9_MEMEQ(&accOld, &accX3, sizeof(accOld)) &&
-                                  x3ShadowReadsNoBlock(m, m.u32(m.u32(s1 + 0x144u) + 0xCu));
-                if (!same && x3::g_st.differ++ < 8u)
-                    std::fprintf(stderr, "[x3chk] solid %08x: the last part's registers differ from the loop's (%d parts)\n", s1, s2);
-            }
-            else if (A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, std::getenv("SOTC_SOLID103_POISON") && std::atoi(std::getenv("SOTC_SOLID103_POISON")) != 0))
+            if (A9S_VAL(::a9sweep::on(), a9s_decomp_walk_poison_2066, bool, ps2_diag::env("SOTC_SOLID103_POISON") && std::atoi(ps2_diag::env("SOTC_SOLID103_POISON")) != 0))
             {
                 // SOTC_SOLID103_POISON=1 (checking, as round 103): the blocks left out filled with NaNs.
                 const __m128 nan = _mm_set1_ps(std::numeric_limits<float>::quiet_NaN());
@@ -6848,165 +5544,4 @@ namespace decomp_walk
             solidDisp(rdram, ctx, runtime);
     }
 
-    // ---- manager_sub_01142350 (partial D1): the VU0 block on locals ----
-    void quad1142350D1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        constexpr uint32_t kSelf = 0x01142350u;
-        G g(rdram, ctx, runtime);
-        const Ram m = g.m;
-        const uint32_t s0 = GPR_U32(ctx, 4), s1in = GPR_U32(ctx, 5), s3 = GPR_U32(ctx, 6);
-        const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x130u;
-        if (!sotc_decomp::glv117On() || !Ram::ok(sp, 0x130u) || !Ram::ok(s0, 0x50u) || !Ram::ok(s1in, 8u) || !Ram::ok(s3, 0x40u) ||
-            sotc_decomp::jalTarget(rdram, 0x0114240Cu) != 0x001283D0u)
-            return fallback(rdram, ctx, runtime, kSelf);
-        const uint64_t e16 = GPR_U64(ctx, 16), e17 = GPR_U64(ctx, 17), e18 = GPR_U64(ctx, 18), e19 = GPR_U64(ctx, 19), e20 = GPR_U64(ctx, 20);
-        m.put64(sp + 0x120u, e20);
-        m.put64(sp + 0x100u, e16);
-        m.put64(sp + 0x108u, e17);
-        m.put64(sp + 0x118u, e19);
-        m.put64(sp + 0x110u, e18);
-        m.put64(sp + 0x128u, ra0);
-        const uint32_t s4 = sp + 0x80u, s2 = sp + 0xC0u;
-        SET_GPR_U32(ctx, 29, sp);
-        SET_GPR_U32(ctx, 16, s0);
-        SET_GPR_U32(ctx, 17, s1in);
-        SET_GPR_U32(ctx, 19, s3);
-        SET_GPR_U32(ctx, 20, s4);
-        for (uint32_t i = 0; i < 0x40u; i += 8u)
-            m.put64(sp + i, m.u64(0x01195900u + i));
-        std::memset(m.p(s4), 0, 0x40u); // memset (0x1283d0, checked above): the same bytes
-        {
-            const float f0 = m.f32(s1in), f1 = m.f32(s1in + 4u);
-            m.putf(sp + 0xB0u, f0);
-            m.putf(sp + 0x90u, f0);
-            m.putf(sp + 0xB4u, f1);
-            m.putf(sp + 0xA4u, f1);
-            for (uint32_t i = 0; i < 0x40u; i += 8u)
-                m.put64(sp + 0x40u + i, m.u64(sp + 0x80u + i));
-        }
-        SET_GPR_U32(ctx, 18, s2);
-        g.a(4, s2);
-        g.a(5, s0 + 0x30u);
-        g.a(6, 1u);
-        ctx->f[12] = m.f32(s0 + 0x40u);
-        g.call(0x01133748u, 0x0114247Cu, sp); // iosRotMatrixAxis
-        ++c_d1Quad.n;
-        {
-            // Round D1: the VU0 block as d1 vec4 math on locals (the same operations: vmr32 x 3 of vf0, the two
-            // axes scaled by +0xc, the three columns through the rotation (vf14..17 = s2) then the world matrix
-            // (vf14..17 = s3), the four corners through those columns + the position (vf27, w = 1)); the VU0
-            // registers written once after it, as the block leaves them.
-            const d1::Mem dm{rdram};
-            const float f0 = d1wF32(dm, s0 + 0xCu);
-            ctx->f[0] = f0;
-            uint32_t bits;
-            std::memcpy(&bits, &f0, 4);
-            SET_GPR_U32(ctx, 8, bits);
-            const __m128 vf10 = _mm_castsi128_ps(GPR_VEC(ctx, 8)); // qmtc2.ni t0, vf10 (the whole register)
-            const __m128 rot[4] = {d1wQ(dm, s2), d1wQ(dm, s2 + 16u), d1wQ(dm, s2 + 32u), d1wQ(dm, s2 + 48u)};
-            const __m128 world[4] = {d1wQ(dm, s3), d1wQ(dm, s3 + 16u), d1wQ(dm, s3 + 32u), d1wQ(dm, s3 + 48u)};
-            const __m128 vf0 = d1::vf0();
-            __m128 acc;
-            __m128 vf26 = d1::make(0.0f, 0.0f, 1.0f, 0.0f), vf25 = d1::make(0.0f, 1.0f, 0.0f, 0.0f), vf24 = d1::make(1.0f, 0.0f, 0.0f, 0.0f);
-            vf25 = d1::vsel(vf25, d1::vmul(vf25, d1::bc<0>(vf10)), d1::mask(0, 1, 0, 0));
-            vf24 = d1::vsel(vf24, d1::vmul(vf24, vf10), d1::mask(1, 0, 0, 0));
-            vf26 = d1wApply(rot, vf26, acc);
-            vf25 = d1wApply(rot, vf25, acc);
-            vf24 = d1wApply(rot, vf24, acc);
-            vf24 = d1wApply(world, vf24, acc);
-            vf25 = d1wApply(world, vf25, acc);
-            vf26 = d1wApply(world, vf26, acc);
-            const __m128 vf27 = d1::vsel(d1wQ(dm, s0), vf0, d1::mask(0, 0, 0, 1));
-            const __m128 cols[4] = {vf24, vf25, vf26, vf27};
-            // (the corners' last term: vf27 x vf0w)
-            auto corner = [&](__m128 c)
-            {
-                acc = d1::vmul(cols[0], d1::bc<0>(c));
-                acc = d1::vmadd(acc, cols[1], d1::bc<1>(c));
-                acc = d1::vmadd(acc, cols[2], d1::bc<2>(c));
-                return d1::vmadd(acc, cols[3], d1::bc<3>(vf0));
-            };
-            const __m128 vf20 = corner(d1wQ(dm, sp)), vf21 = corner(d1wQ(dm, sp + 16u)), vf22 = corner(d1wQ(dm, sp + 32u)), vf23 = corner(d1wQ(dm, sp + 48u));
-            d1wPutQ(dm, s4, vf20);
-            d1wPutQ(dm, s4 + 16u, vf21);
-            d1wPutQ(dm, s4 + 32u, vf22);
-            d1wPutQ(dm, s4 + 48u, vf23);
-            __m128 *vf = ctx->vu0_vf;
-            vf[10] = vf10;
-            for (int i = 0; i < 4; ++i)
-                vf[14 + i] = world[i];
-            vf[20] = vf20;
-            vf[21] = vf21;
-            vf[22] = vf22;
-            vf[23] = vf23;
-            vf[24] = vf24;
-            vf[25] = vf25;
-            vf[26] = vf26;
-            vf[27] = vf27;
-            ctx->vu0_acc = acc;
-        }
-
-        SET_GPR_U32(ctx, 17, 0u);
-        // (glBegin below, in prim128: it writes nothing glColor4fv or the corners read)
-        // glColor4fv(+0x10): glColor4f's words and clamp; f1 - f5 as it leaves them.
-        {
-            const uint32_t c = s0 + 0x10u;
-            glColor4f(ctx, m, m.f32(c), m.f32(c + 4u), m.f32(c + 8u), m.f32(c + 0xCu));
-            ctx->f[1] = FPU_MUL_S(m.f32(c + 8u), 255.0f);
-            ctx->f[2] = 255.0f;
-            ctx->f[3] = 128.0f;
-            ctx->f[4] = 255.0f;
-            ctx->f[5] = 0.0f;
-        }
-        const uint32_t st = sp + 0x40u;
-        Vert117 vs[4];
-        for (int i = 0; i < 4; ++i)
-        {
-            vs[i].alpha = 0.0f;
-            vs[i].u = m.f32(st + i * 16u);
-            vs[i].v = m.f32(st + i * 16u + 4u);
-            vs[i].pos = s4 + i * 16u;
-            vs[i].site = 0x011425B4u;
-            vs[i].colour = false;
-        }
-        auto calls = [&]
-        {
-            // The loop as the code has it: glTexCoord2fv(sp + 0x40 + 16 i), glVertex4fv(sp + 0x80 + 16 i) (guest calls).
-            for (uint32_t i = 0; i < 4u; ++i)
-            {
-                SET_GPR_U32(ctx, 16, i << 4);
-                SET_GPR_U32(ctx, 17, i + 1u);
-                g.a(4, st + (i << 4));
-                g.call(0x0108E9F0u, 0x011425ACu, sp);
-                g.a(4, s4 + (i << 4));
-                g.call(0x0108ECA0u, 0x011425B4u, sp);
-            }
-        };
-        // Round 128 (imm128): glBegin(5), the corners, glEnd without the GIF packet (prim128), else as the calls.
-        prim128(g, sp, vs, 4, 5u, 0x01142590u, 0x011425C8u, false,
-                [&]
-                {
-                    SET_GPR_U32(ctx, 18, st);
-                    SET_GPR_U32(ctx, 20, s4);
-                    quadRun117(g, sp, vs, 4, calls);
-                    SET_GPR_U32(ctx, 16, 0x30u);
-                    SET_GPR_U32(ctx, 17, 4u);
-                });
-        SET_GPR_U64(ctx, 16, e16);
-        SET_GPR_U64(ctx, 17, e17);
-        SET_GPR_U64(ctx, 18, e18);
-        SET_GPR_U64(ctx, 19, e19);
-        SET_GPR_U64(ctx, 20, e20);
-        SET_GPR_U32(ctx, 29, sp0);
-        SET_GPR_U32(ctx, 31, ra0);
-        returnTo(ctx);
-    }
-
-    void quad1142350Sw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (d1::on())
-            quad1142350D1(rdram, ctx, runtime);
-        else
-            quad1142350(rdram, ctx, runtime);
-    }
 }

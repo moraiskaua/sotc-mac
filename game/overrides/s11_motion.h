@@ -1,9 +1,8 @@
 #pragma once
-// Round S11 (s11rt kMotion) / round S13 (s13mot): named views of the motion data, the root track's key and the
+// Round S11 (s11rt kMotion): named views of the motion data, the root track's key and the
 // motion root's key at a float frame as host code (s11_motion.cpp: GetMotionRootFloatFrame; s13_motion.cpp: the
 // root getters built on it). See s11_motion.cpp for the data layout.
 #include "s11rt.h"
-#include "s13mot.h"
 #include "sotc_decomp.h"
 
 #include "ps2_runtime_macros.h"
@@ -75,9 +74,7 @@ namespace s11motion
         float f0;
         bool ok;
         bool packed; // a packed track while SOTC_S11RT_PACKED is off: the recompiled function
-        uint32_t data; // (packed, for the check's print)
-        bool packedHost; // round S13: a packed key computed here (s13mot kPacked or SOTC_S11RT_PACKED)
-        int16_t raw[3];  // (packed: the three int16, for the check's print)
+        bool packedHost; // a packed key computed here (SOTC_S11RT_PACKED)
         bool full;       // round S13: v0 is all 128 bits (x, y, z, 1): the kind < 6 path's lq (else its upper half is kept)
     };
     inline Key rootKey(const uint8_t *ram, uint32_t track, uint32_t frame)
@@ -119,10 +116,8 @@ namespace s11motion
         {
             // Packed keys: p3's check found ~0.2% of calls one or two units apart in z here (the cause not found yet;
             // the same FPU macros as the lifted code); by default these calls run the recompiled function (exact),
-            // SOTC_S11RT_PACKED=1 keeps the host arithmetic (with SOTC_S11RT_CHECK: its inputs printed on a difference).
-            // Round S13 (s13mot kPacked): host arithmetic again, exact (docs/motion_s13.md: the mismatches S11 saw
-            // were the float unit's rounding mode, not the arithmetic).
-            if (!s11rt::g_packed && !s13mot::on(s13mot::kPacked))
+            // SOTC_S11RT_PACKED=1 keeps the host arithmetic.
+            if (!s11rt::g_packed)
             {
                 k.packed = true;
                 return k;
@@ -130,14 +125,12 @@ namespace s11motion
             const uint32_t p = rd32(ram, data + layout::kPackedTable) + frame * 6u;
             if (!okAddr(p))
                 return k;
-            k.data = data;
             const float scale = fbits(0x38000100u); // 2^-15 (1 + 2^-15)
             float o[3];
             int16_t last = 0;
             for (int i = 0; i < 3; ++i)
             {
                 last = rd16s(ram, p + 2u * i);
-                k.raw[i] = last;
                 const float raw = FPU_CVT_S_W(static_cast<int32_t>(last));
                 o[i] = FPU_ADD_S(FPU_MUL_S(FPU_MUL_S(raw, rdf(ram, data + 4u + 8u * i)), scale), rdf(ram, data + 8u * i));
             }
@@ -211,8 +204,6 @@ namespace s11motion
         }
     }
 
-    inline bool same(__m128 a, __m128 b) { return std::memcmp(&a, &b, 16) == 0; }
-
-    // The recompiled GetMotionRootFloatFrame (the check's reference and the fallback).
+    // The recompiled GetMotionRootFloatFrame (the fallback).
     PS2Runtime::RecompiledFunction rec();
 }

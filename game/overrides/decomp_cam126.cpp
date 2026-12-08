@@ -18,26 +18,14 @@
 //   The kinds are recognised by the table's label (read from guest RAM at
 //   each call, so a module placed elsewhere falls back).
 //
-// SOTC_GEO126_CHECK=1: every 16th call of the three getters runs the
-// recompiled function too (on a copy of the output) and compares
-// ([geo126c]: the largest difference, calls compared). SOTC_CAM126_LOG=<n>:
-// [cam126] / [ctl126] lines every n game frames (calls by kind).
-//
-// ctl126 (SOTC_CTL126): the characters' control helpers that were guest code:
-//   MVHIST_Update (0x13a74e8, Wander's 90-frame movement history),
-//   AI_GetYRotQuaternion (0x13d3c68, a rotation's turn about y),
-//   manager_sub_010AD048 (a motion root track's key), and the option nodes'
-//   getters GetMotionOptionNodeParentId (0x10b63c0) /
-//   GetCharacterClassOptionNodeLocalQuaternionPos (0x10c10e0), the last two
-//   also made in place by decomp_hot47a's node passes (cam126.h).
+// SOTC_CAM126_LOG=<n>:
+// [cam126] lines every n game frames (calls by kind). (Round 126's ctl126 helpers: deleted, rounds F1 / X1.)
 //
 // The lifter tools/lift126.py (whole camera / character subtrees lifted to
 // host C++) was measured this round and is not in the build: the lifted code
 // was slower than the recompiled code in the sampler (docs/decomp.md, round 126).
-#include "cam126.h"
+#include "runtime/ps2_diag.h"
 #include "typed_a9_core.h" // round A9: the shared core (frameCore)
-#include "typed_a9_nchk.h" // a9: A9_NCHK
-#include "typed_a10_nchk.h" // a10: A10_NCHK (the slot holders round A10 takes as their typed functions)
 #include "s11rt.h"
 #include "s11_motion.h"
 #include "sotc_decomp.h"
@@ -82,7 +70,7 @@ namespace cam126
 
     int envInt(const char *name, int def)
     {
-        const char *e = std::getenv(name);
+        const char *e = ps2_diag::env(name);
         return e ? std::atoi(e) : def;
     }
     A9S_HOIST(int, a9s_decomp_cam126_n_84, envInt("SOTC_CAM126_LOG", 0)); // round A9 sweep (a9sweep.h)
@@ -95,31 +83,20 @@ namespace cam126
     {
         uint64_t pos[4] = {}, quat[4] = {}, qp[4] = {}, posFall = 0, quatFall = 0, qpFall = 0;
         uint64_t mat = 0, exch = 0, nodeQP = 0, ccNode = 0, ccNodeMotion = 0;
-        uint64_t checks = 0, bad = 0;
-        double worst = 0.0;
     };
     Counts g_counts;
-    struct CtlCounts
-    {
-        uint64_t mvhist = 0, yrot = 0, rootKey = 0, parent = 0, localQP = 0;
-    };
-    CtlCounts g_ctl;
-
-    // A [cam126] / [ctl126] line every SOTC_CAM126_LOG game frames (called from the getters: no frame hook of its own).
+    // A [cam126] line every SOTC_CAM126_LOG game frames (called from the getters: no frame hook of its own).
     __attribute__((noinline)) void logSlow(uint64_t f)
     {
         const Counts &c = g_counts;
         std::fprintf(stderr,
-                     "[cam126] frame %llu geo pos %llu/%llu/%llu/%llu fb %llu quat %llu/%llu/%llu/%llu fb %llu qp %llu/%llu/%llu/%llu fb %llu mat %llu exch %llu nodeQP %llu ccNode %llu (motion %llu) | geo126c %llu bad %llu worst %.3g\n",
+                     "[cam126] frame %llu geo pos %llu/%llu/%llu/%llu fb %llu quat %llu/%llu/%llu/%llu fb %llu qp %llu/%llu/%llu/%llu fb %llu mat %llu exch %llu nodeQP %llu ccNode %llu (motion %llu)\n",
                      (unsigned long long)f, (unsigned long long)c.pos[0], (unsigned long long)c.pos[1],
                      (unsigned long long)c.pos[2], (unsigned long long)c.pos[3], (unsigned long long)c.posFall, (unsigned long long)c.quat[0],
                      (unsigned long long)c.quat[1], (unsigned long long)c.quat[2], (unsigned long long)c.quat[3], (unsigned long long)c.quatFall,
                      (unsigned long long)c.qp[0], (unsigned long long)c.qp[1], (unsigned long long)c.qp[2], (unsigned long long)c.qp[3],
                      (unsigned long long)c.qpFall, (unsigned long long)c.mat, (unsigned long long)c.exch, (unsigned long long)c.nodeQP,
-                     (unsigned long long)c.ccNode, (unsigned long long)c.ccNodeMotion, (unsigned long long)c.checks, (unsigned long long)c.bad, c.worst);
-        std::fprintf(stderr, "[ctl126] frame %llu mvhist %llu yrot %llu rootKey %llu parent %llu localQP %llu\n", (unsigned long long)f,
-                     (unsigned long long)g_ctl.mvhist, (unsigned long long)g_ctl.yrot, (unsigned long long)g_ctl.rootKey, (unsigned long long)g_ctl.parent,
-                     (unsigned long long)g_ctl.localQP);
+                     (unsigned long long)c.ccNode, (unsigned long long)c.ccNodeMotion);
     }
     inline void logTick()
     {
@@ -219,11 +196,6 @@ namespace cam126
     constexpr uint32_t kPosTable = 0x011955C0u, kQuatTable = 0x011955F0u, kQuatPosTable = 0x01195640u;
 
     inline bool geoOn() { return sotc_decomp::switchOn(sotc_decomp::kGeo126); }
-    A9S_HOIST(int, a9s_decomp_cam126_n_210, envInt("SOTC_GEO126_CHECK", 0) > 0 ? 16 : 0); // round A9 sweep (a9sweep.h)
-    int checkEvery()
-    {
-        return A9S_VAL(::a9sweep::on(), a9s_decomp_cam126_n_210, int, envInt("SOTC_GEO126_CHECK", 0) > 0 ? 16 : 0);
-    }
 
     // The callee-saved registers around a guest call made by a native (some natives the call reaches leave them as
     // their callers' epilogues would restore them; this native has no epilogue of its own): s0-s7, gp, fp, sp, ra.
@@ -256,50 +228,6 @@ namespace cam126
         const Saved saved(ctx);
         sotc_decomp::callGuest(rdram, ctx, runtime, kNodeQuatPos, ra, sp);
         saved.restore(ctx);
-    }
-
-    // Check mode: the recompiled getter on the same input, its output read from a scratch copy.
-    template <typename F>
-    void checkAgainst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t address, uint32_t out, uint32_t bytes, F &&native)
-    {
-        static uint32_t n = 0;
-        const int every = checkEvery();
-        if (every == 0 || (++n % static_cast<uint32_t>(every)) != 0u)
-        {
-            native();
-            return;
-        }
-        uint8_t saved[32], mine[32];
-        std::memcpy(saved, at(rdram, out), bytes);
-        R5900Context keep = *ctx;
-        native();
-        std::memcpy(mine, at(rdram, out), bytes);
-        R5900Context after = *ctx;
-        std::memcpy(at(rdram, out), saved, bytes);
-        *ctx = keep;
-        sotc_decomp::recompiled(address)(rdram, ctx, runtime);
-        float a[8], b[8];
-        std::memcpy(a, mine, bytes);
-        std::memcpy(b, at(rdram, out), bytes);
-        double worst = 0.0;
-        for (uint32_t k = 0; k < bytes / 4u; ++k)
-        {
-            const double d = std::fabs(static_cast<double>(a[k]) - b[k]);
-            if (d > worst)
-                worst = d;
-        }
-        ++g_counts.checks;
-        if (worst > 1e-3)
-        {
-            ++g_counts.bad;
-            if (g_counts.bad <= 16u)
-                std::fprintf(stderr, "[geo126c] %08x out %08x differ %.4g kind %u: native %g %g %g %g old %g %g %g %g\n", address, out, worst,
-                             rd32(rdram, GPR_U32(&keep, 5) + 0x30u), a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]);
-        }
-        if (worst > g_counts.worst)
-            g_counts.worst = worst;
-        std::memcpy(at(rdram, out), mine, bytes); // the native's result stays (what the game sees without the check)
-        *ctx = after;
     }
 
     // GetGeometryPointerPosition (0x1131d80): a0 the position out, a1 the pointer.
@@ -354,7 +282,7 @@ namespace cam126
         };
         if (k >= 0)
             ++g_counts.pos[k];
-        checkAgainst(rdram, ctx, runtime, kGeoPos, out, 16u, run);
+        run();
         returnTo(ctx);
     }
 
@@ -406,7 +334,7 @@ namespace cam126
             }
         };
         ++g_counts.quat[k > 3 ? 0 : k];
-        checkAgainst(rdram, ctx, runtime, kGeoQuat, out, 16u, run);
+        run();
         returnTo(ctx);
     }
 
@@ -463,14 +391,13 @@ namespace cam126
             }
         };
         ++g_counts.qp[k];
-        checkAgainst(rdram, ctx, runtime, kGeoQuatPos, out, 32u, run);
+        run();
         returnTo(ctx);
     }
 
     // GetMatrixFromQuatPos (0x1135720): a0 the matrix out, a1 the quaternion (+0x10 the position).
     void matFromQuatPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A9_NCHK(0x01135720u); // round A9: a check build compares the typed core (typed_a9_nchk.h)
         const uint32_t out = GPR_U32(ctx, 4), qp = GPR_U32(ctx, 5);
         if (!geoOn() || !okAddr(qp) || !okAddr(out))
             return sotc_decomp::recompiled(kMatFromQuatPos)(rdram, ctx, runtime);
@@ -576,279 +503,33 @@ namespace cam126
 
 namespace cam126
 {
-    // ---- ctl126: the characters' control helpers -----------------------------
-    inline bool ctlOn() { return sotc_decomp::switchOn(sotc_decomp::kCtl126); }
-
-    // MVHIST_Update (0x13a74e8; nico_player1's movement history): a0 the history, a1 the object. The slot +0xcb8
-    // gets the frame's weight (*0x14657d0) and the class's velocity (+0x30) times it (w 1), the class's position
-    // (*(+0x134)) to +0x5a0; then the 90 slots' sum over the weights' sum (w 1) to +0xb40, the slot advanced (mod 90).
-    constexpr uint32_t kMvhist = 0x013A74E8u, kGetLayoutClass = 0x010F1A20u, kFrameWeight = 0x014657D0u;
-    void mvhist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        logTick();
-        const uint32_t h = GPR_U32(ctx, 4);
-        if (!ctlOn() || !okAddr(h) || !okAddr(h + 0xCC0u))
-            return sotc_decomp::recompiled(kMvhist)(rdram, ctx, runtime);
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        const Saved saved(ctx);
-        SET_GPR_U64(ctx, 4, GPR_U64(ctx, 5));
-        sotc_decomp::callGuest(rdram, ctx, runtime, kGetLayoutClass, 0x013A7500u, sp - 0x10u);
-        saved.restore(ctx);
-        (void)ra;
-        const uint32_t cls = GPR_U32(ctx, 2);
-        const uint32_t idx = rd32(rdram, h + 0xCB8u);
-        if (!okAddr(cls) || idx >= 90u)
-        {
-            // (not seen: the recompiled body from its start would call GetLayoutClass again, which only reads)
-            SET_GPR_U32(ctx, 4, h);
-            SET_GPR_U32(ctx, 5, GPR_U32(ctx, 5));
-            return sotc_decomp::recompiled(kMvhist)(rdram, ctx, runtime);
-        }
-        const float w = rdf(rdram, kFrameWeight);
-        wrf(rdram, h + 0xB50u + idx * 4u, w);
-        stq(rdram, h + idx * 16u, vsetq_lane_f32(1.0f, vmulq_n_f32(ldq(rdram, cls + 0x30u), w), 3));
-        cpq(rdram, h + 0x5A0u + idx * 16u, rd32(rdram, cls + 0x134u));
-        float32x4_t sum = vdupq_n_f32(0.0f);
-        float ws = 0.0f;
-        for (uint32_t k = 0; k < 90u; ++k)
-        {
-            sum = vaddq_f32(sum, ldq(rdram, h + k * 16u));
-            ws += rdf(rdram, h + 0xB50u + k * 4u);
-        }
-        const float inv = ws != 0.0f ? 1.0f / ws : 3.4028235e38f;
-        stq(rdram, h + 0xB40u, vsetq_lane_f32(1.0f, vmulq_n_f32(sum, inv), 3));
-        const uint32_t next = idx + 1u;
-        wr32(rdram, h + 0xCB8u, next < 90u ? next : 0u);
-        SET_GPR_U32(ctx, 2, next);
-        SET_GPR_U64(ctx, 3, next < 90u ? 1u : 0u);
-        ctx->f[0] = inv;
-        ctx->f[1] = ws;
-        ++g_ctl.mvhist;
-        returnTo(ctx);
-    }
-
-    // AI_GetYRotQuaternion (0x13d3c68): a0 out, a1 a quaternion. Its z axis turned by the quaternion, flattened
-    // to the xz plane and normalised; out = the turn about y (x <= 0) or the other axis (+0x1e1000) whose cosine
-    // is that vector's z (SetQuaternionByCosineAxisRotateVWithNoRegularize: axis sqrt((1 - c) / 2), w sqrt((1 + c) / 2)).
-    constexpr uint32_t kYRot = 0x013D3C68u;
-    void yRot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t out = GPR_U32(ctx, 4), q = GPR_U32(ctx, 5);
-        if (!ctlOn() || !okAddr(out) || !okAddr(q))
-            return sotc_decomp::recompiled(kYRot)(rdram, ctx, runtime);
-        const float32x4_t zero = vdupq_n_f32(0.0f);
-        const Frame f = frameOf(ldq(rdram, q), zero);
-        float z[4];
-        vst1q_f32(z, ldq(rdram, sotc_decomp::relocated(rdram, 0x013D3C6Cu, 0x013D3C78u)));
-        float32x4_t v = vmulq_n_f32(f.r[0], z[0]);
-        v = vmlaq_n_f32(v, f.r[1], z[1]);
-        v = vmlaq_n_f32(v, f.r[2], z[2]);
-        float d[4];
-        vst1q_f32(d, v);
-        d[3] = z[3]; // vf0 w-row times z.w
-        d[1] = 0.0f;
-        const float len2 = d[0] * d[0] + d[2] * d[2];
-        const float inv = len2 > 0.0f ? 1.0f / std::sqrt(len2) : 3.4028235e38f;
-        d[0] *= inv;
-        d[2] *= inv;
-        const float c = d[0] * z[0] + d[1] * z[1] + d[2] * z[2];
-        const uint32_t axis = d[0] <= 0.0f ? sotc_decomp::relocated(rdram, 0x013D3D50u, 0x013D3D68u) : sotc_decomp::relocated(rdram, 0x013D3D80u, 0x013D3D90u);
-        const float sh = std::sqrt(std::fabs((1.0f - c) * 0.5f)), ch = std::sqrt(std::fabs((c + 1.0f) * 0.5f));
-        stq(rdram, out, vmulq_n_f32(ldq(rdram, axis), sh));
-        wrf(rdram, out + 0xCu, ch);
-        ctx->f[0] = sh;
-        ctx->f[1] = ch;
-        ctx->f[12] = c;
-        ++g_ctl.yrot;
-        returnTo(ctx);
-    }
-
-    // manager_sub_010AD048 (a motion root track's key): a0 out, a1 the track, a2 the frame. Kind (+0) below 6: the
-    // frame's three floats from the table +0xc, w 1. Else w 1 and by +6's low bits: 0 the constant +0..+8, 2 three
-    // int16 from +0x18 scaled by +4 / +0xc / +0x14 (x 2^-15 (1 + 2^-15)) plus +0 / +8 / +0x10, others three floats
-    // from +0xc.
+    // manager_sub_010AD048 (a motion root track's key), GetMotionOptionNodeParentId (0x10b63c0),
+    // GetCharacterClassOptionNodeLocalQuaternionPos (0x10c10e0): the recompiled functions (round 126's host bodies for
+    // them, ctl126, and round S13's root key were turned off by round F1 and deleted by round X1). The D2 dispatchers at
+    // the end of this file come here when they decline.
     constexpr uint32_t kRootKey = 0x010AD048u;
     PS2Runtime::RecompiledFunction g_rootKeyRec = nullptr; // round S11 (s11rt kRootKey)
-    // (returns the value the original leaves in f0: the last float it loaded / made)
-    [[maybe_unused]] inline float rootKey(uint8_t *rdram, uint32_t out, uint32_t tr, uint32_t frame)
-    {
-        const int16_t kind = static_cast<int16_t>(rd32(rdram, tr) & 0xFFFFu);
-        if (kind < 6)
-        {
-            const uint32_t p = rd32(rdram, tr + 0xCu) + frame * 12u;
-            const float o[4] = {rdf(rdram, p), rdf(rdram, p + 4u), rdf(rdram, p + 8u), 1.0f};
-            stq(rdram, out, vld1q_f32(o));
-            return o[2];
-        }
-        wrf(rdram, out + 0xCu, 1.0f);
-        const uint32_t sub = (rd32(rdram, tr + 4u) >> 16) & 0xFu;
-        float o[3];
-        if (sub == 0u)
-        {
-            o[0] = rdf(rdram, tr);
-            o[1] = rdf(rdram, tr + 4u);
-            o[2] = rdf(rdram, tr + 8u);
-        }
-        else if (sub == 2u)
-        {
-            const uint32_t p = rd32(rdram, tr + 0x18u) + frame * 6u;
-            uint8_t raw[6];
-            std::memcpy(raw, at(rdram, p), 6);
-            int16_t v[3];
-            std::memcpy(v, raw, 6);
-            float k;
-            const uint32_t kb = 0x38000100u;
-            std::memcpy(&k, &kb, 4);
-            o[0] = static_cast<float>(v[0]) * rdf(rdram, tr + 4u) * k + rdf(rdram, tr);
-            o[1] = static_cast<float>(v[1]) * rdf(rdram, tr + 0xCu) * k + rdf(rdram, tr + 8u);
-            o[2] = static_cast<float>(v[2]) * rdf(rdram, tr + 0x14u) * k + rdf(rdram, tr + 0x10u);
-        }
-        else
-        {
-            const uint32_t p = rd32(rdram, tr + 0xCu) + frame * 12u;
-            o[0] = rdf(rdram, p);
-            o[1] = rdf(rdram, p + 4u);
-            o[2] = rdf(rdram, p + 8u);
-        }
-        std::memcpy(at(rdram, out), o, 12);
-        return o[2];
-    }
     void rootKeyEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const uint32_t out = GPR_U32(ctx, 4), tr = GPR_U32(ctx, 5);
-        // Round S13 (s13mot kRoot): the host key below for every caller (natives' callGuest, the recompiled callers),
-        // not only with ctl126 on.
-        if (!(ctlOn() || s13mot::on(s13mot::kRoot)) || !okAddr(out) || !okAddr(tr))
-        {
-            // Round S11 (s11rt kRootKey): the recompiled function kept in a pointer, not looked up in the hash table each call.
-            // (a plain pointer, no function-local static: its guard is a load and a barrier a call on the Vita)
-            if (s11rt::on(s11rt::kRootKey))
-            {
-                if (__builtin_expect(g_rootKeyRec == nullptr, 0))
-                    g_rootKeyRec = sotc_decomp::recompiled(kRootKey);
-                return g_rootKeyRec(rdram, ctx, runtime);
-            }
-            return sotc_decomp::recompiled(kRootKey)(rdram, ctx, runtime);
-        }
-        // Round S13: the key from S11's views (s11motion::rootKey: the constant and packed encodings' data read through
-        // *(track + 0xC) as the original does; rootKey above read them from the track itself, wrong for those tracks),
-        // the original's v0 too. A packed track while s13mot kPacked is off, or an address the views do not cover: the
-        // recompiled function. SOTC_S13MOT_CHECK=1 runs that too and compares (out, v0, f0).
-        if (__builtin_expect(s13mot::g_check, 0) && !sotc_decomp::onWorkerLane(runtime))
-            s13mot::emuSync();
-        const s11motion::Key k = s11motion::rootKey(rdram, tr, GPR_U32(ctx, 6));
-        if (!k.ok)
+        // Round S11 (s11rt kRootKey): the recompiled function kept in a pointer, not looked up in the hash table each call.
+        // (a plain pointer, no function-local static: its guard is a load and a barrier a call on the Vita)
+        if (s11rt::on(s11rt::kRootKey))
         {
             if (__builtin_expect(g_rootKeyRec == nullptr, 0))
                 g_rootKeyRec = sotc_decomp::recompiled(kRootKey);
             return g_rootKeyRec(rdram, ctx, runtime);
         }
-        if (__builtin_expect(s13mot::g_check, 0) && !sotc_decomp::onWorkerLane(runtime))
-        {
-            const uint32_t ra = GPR_U32(ctx, 31);
-            if (__builtin_expect(g_rootKeyRec == nullptr, 0))
-                g_rootKeyRec = sotc_decomp::recompiled(kRootKey);
-            g_rootKeyRec(rdram, ctx, runtime);
-            if (ctx->pc == ra)
-            {
-                float got[4];
-                std::memcpy(got, at(rdram, out), 16);
-                const bool ok = std::memcmp(got, k.v, 12) == 0 && got[3] == 1.0f && GPR_U64(ctx, 2) == k.v0 && std::memcmp(&ctx->f[0], &k.f0, 4) == 0;
-                ++s13mot::g_st.checks;
-                if (!ok && s13mot::differ(3))
-                    std::fprintf(stderr, "[s13] ctl126 root key differ: track %08x frame %u\n", tr, GPR_U32(ctx, 6));
-            }
-            else
-                ++s13mot::g_st.unwound;
-            return;
-        }
-        const float o[4] = {k.v[0], k.v[1], k.v[2], 1.0f};
-        std::memcpy(at(rdram, out), o, 16);
-        SET_GPR_U64(ctx, 2, k.v0);
-        if (k.full)
-        {
-            const uint64_t upper = s11motion::keyUpper(k.v);
-            std::memcpy(reinterpret_cast<uint8_t *>(&ctx->r[2]) + 8, &upper, 8);
-        }
-        ctx->f[0] = k.f0;
-        SET_GPR_U32(ctx, 7, out);
-        ++g_ctl.rootKey;
-        returnTo(ctx);
+        return sotc_decomp::recompiled(kRootKey)(rdram, ctx, runtime);
     }
 
-    // GetMotionOptionNodeParentId (0x10b63c0): v0 = the node table's (*(a0 + 0x24) + a1 * 64) +0x30 word.
     constexpr uint32_t kParentId = 0x010B63C0u, kLocalQP = 0x010C10E0u;
-    inline void parentIdBody(uint8_t *rdram, R5900Context *ctx)
-    {
-        const uint32_t a1 = GPR_U32(ctx, 5) << 6;
-        const uint32_t v1 = rd32(rdram, GPR_U32(ctx, 4) + 0x24u) + a1;
-        SET_GPR_S32(ctx, 5, static_cast<int32_t>(a1));
-        SET_GPR_S32(ctx, 3, static_cast<int32_t>(v1));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(rd32(rdram, v1 + 0x30u)));
-        ++g_ctl.parent;
-    }
     void parentIdEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x010B63C0u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
-        if (!ctlOn())
-        {
-            // Round S13 (s13mot kRoot): the recompiled function kept in a pointer (as S11's kRootKey), no hash lookup a call
-            static PS2Runtime::RecompiledFunction rec = nullptr;
-            if (s13mot::on(s13mot::kRoot))
-            {
-                if (__builtin_expect(rec == nullptr, 0))
-                    rec = sotc_decomp::recompiled(kParentId);
-                return rec(rdram, ctx, runtime);
-            }
-            return sotc_decomp::recompiled(kParentId)(rdram, ctx, runtime);
-        }
-        parentIdBody(rdram, ctx);
-        returnTo(ctx);
-    }
-    bool parentIdDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!ctlOn() || sotc_decomp::onWorkerLane(runtime) || sotc_decomp::guestFunction(runtime, kParentId) != parentIdEntry)
-            return false;
-        parentIdBody(rdram, ctx);
-        return true;
-    }
-    // GetCharacterClassOptionNodeLocalQuaternionPos (0x10c10e0): a0 / a1 the quaternion / position out, a2 the class,
-    // a3 the option node: the class's +0x2ec / +0x2f0 arrays' qwords.
-    inline void localQPBody(uint8_t *rdram, R5900Context *ctx)
-    {
-        const uint32_t a0 = GPR_U32(ctx, 4), a1 = GPR_U32(ctx, 5), cls = GPR_U32(ctx, 6), node = GPR_U32(ctx, 7);
-        const uint32_t t1 = node << 4;
-        const uint32_t v1 = rd32(rdram, rd32(rdram, cls + 0x358u) + 0x24u) + (node << 6);
-        cpq(rdram, a1, t1 + rd32(rdram, cls + 0x2F0u));
-        cpq(rdram, a0, t1 + rd32(rdram, cls + 0x2ECu));
-        SET_GPR_S32(ctx, 2, static_cast<int32_t>(rd32(rdram, v1 + 0x30u)));
-        SET_GPR_S32(ctx, 7, static_cast<int32_t>(node << 6));
-        ++g_ctl.localQP;
+        return sotc_decomp::recompiled(kParentId)(rdram, ctx, runtime);
     }
     void localQPEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x010C10E0u); // round A10: a check build compares the lifted function on the entry state (typed_a10_nchk.h)
-        if (!ctlOn())
-        {
-            // Round S13 (s13mot kRoot): the recompiled function kept in a pointer, no hash lookup a call
-            static PS2Runtime::RecompiledFunction rec = nullptr;
-            if (s13mot::on(s13mot::kRoot))
-            {
-                if (__builtin_expect(rec == nullptr, 0))
-                    rec = sotc_decomp::recompiled(kLocalQP);
-                return rec(rdram, ctx, runtime);
-            }
-            return sotc_decomp::recompiled(kLocalQP)(rdram, ctx, runtime);
-        }
-        localQPBody(rdram, ctx);
-        returnTo(ctx);
-    }
-    bool localQPDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        if (!ctlOn() || sotc_decomp::onWorkerLane(runtime) || sotc_decomp::guestFunction(runtime, kLocalQP) != localQPEntry)
-            return false;
-        localQPBody(rdram, ctx);
-        return true;
+        return sotc_decomp::recompiled(kLocalQP)(rdram, ctx, runtime);
     }
 }
 
@@ -879,8 +560,6 @@ D1_ALIAS(0x011357A8u, ExchangeLWQuaternion, cam126::exchangeLWSw, cam126::exchan
 SOTC_DECOMP_FUNCTION(0x010B6428u, GetMotionNodeQuaternionPos, cam126::motionNodeQPSw);
 D1_ALIAS(0x010B6428u, GetMotionNodeQuaternionPos, cam126::motionNodeQPSw, cam126::motionNodeQP);
 SOTC_DECOMP_FUNCTION(0x010C1580u, GetCharacterClassNodeQuaternionPos, cam126::ccNodeQP);
-SOTC_DECOMP_FUNCTION(0x013A74E8u, MVHIST_Update, cam126::mvhist);
-SOTC_DECOMP_FUNCTION(0x013D3C68u, AI_GetYRotQuaternion, cam126::yRot);
 SOTC_DECOMP_FUNCTION(0x010AD048u, manager_sub_010AD048, cam126::rootKeySw);
 D1_ALIAS(0x010AD048u, manager_sub_010AD048, cam126::rootKeySw, cam126::rootKeyEntry);
 SOTC_DECOMP_FUNCTION(0x010B63C0u, GetMotionOptionNodeParentId, cam126::parentIdSw);
@@ -896,7 +575,7 @@ D1_ALIAS(0x010C10E0u, GetCharacterClassOptionNodeLocalQuaternionPos, cam126::loc
 // GetMotionOptionNodeParentId / GetCharacterClassOptionNodeLocalQuaternionPos / manager_sub_010AD048 (full): with ctl126
 // off (the default) the old body runs the recompiled function, D5's lifted copy whose typed leaf (rounds A3 / A4) is what
 // runs: the cores are those leaves on d1::Mem, the adapters write back what the leaves' adapters leave (v0, the extra
-// outputs, the 128-bit halves). Any other state (ctl126 or s13mot's root on, a3typed / a4typed off, another function in the
+// outputs, the 128-bit halves). Any other state (a3typed / a4typed off, another function in the
 // recompiled slot, a check build, a misaligned sp, an address outside main RAM) runs the old body.
 namespace lift_d1
 {
@@ -916,7 +595,7 @@ namespace cam126
     D1_COUNTER(c_d2LocalQP, "GetCharacterClassOptionNodeLocalQuaternionPos");
 
     // The typed leaves' adapters run (A3_GO_LEAF / A4_GO_LEAF are the switches) only in this configuration.
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && !PS2X_A3_CHECK && !PS2X_A4_CHECK
+#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
     constexpr bool kD2TypedLeaves = true;
 #else
     constexpr bool kD2TypedLeaves = false;
@@ -954,7 +633,7 @@ namespace cam126
     }
     void geoPosD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (!geoOn() || checkEvery() != 0)
+        if (!geoOn())
             return geoPos(rdram, ctx, runtime);
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5), sp0 = GPR_U32(ctx, 29);
         if (!okAddr(gp) || !okAddr(out))
@@ -1031,8 +710,6 @@ namespace cam126
             ++c_d2GeoQuat.n;
             return returnTo(ctx);
         }
-        if (checkEvery() != 0)
-            return geoQuat(rdram, ctx, runtime);
         int k;
         switch (m.u32(kQuatTable + kind * 4u))
         {
@@ -1078,7 +755,7 @@ namespace cam126
     }
     inline bool parentIdTyped()
     {
-        return kD2TypedLeaves && !ctlOn() && g_a3Typed && sotc_decomp::recompiled(kParentId) == &lift_d1::GetMotionOptionNodeParentId;
+        return kD2TypedLeaves && g_a3Typed && sotc_decomp::recompiled(kParentId) == &lift_d1::GetMotionOptionNodeParentId;
     }
     void parentIdD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
@@ -1134,7 +811,7 @@ namespace cam126
     void localQPD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t qOut = GPR_U32(ctx, 4), pOut = GPR_U32(ctx, 5), cls = GPR_U32(ctx, 6), node = GPR_U32(ctx, 7);
-        if (!kD2TypedLeaves || ctlOn() || !g_a4Typed || sotc_decomp::recompiled(kLocalQP) != &lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos ||
+        if (!kD2TypedLeaves || !g_a4Typed || sotc_decomp::recompiled(kLocalQP) != &lift_d1::GetCharacterClassOptionNodeLocalQuaternionPos ||
             !d2Ram(cls) || !d2Ram(cls + 0x400u))
             return localQPEntry(rdram, ctx, runtime);
         LocalQPD2 o;
@@ -1247,7 +924,7 @@ namespace cam126
     void rootKeyD1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), tr = GPR_U32(ctx, 5), frame = GPR_U32(ctx, 6);
-        if (!kD2TypedLeaves || ctlOn() || s13mot::on(s13mot::kRoot) || !g_a4Typed || ctx->pc != kRootKey || (GPR_U32(ctx, 29) & 15u) != 0u ||
+        if (!kD2TypedLeaves || !g_a4Typed || ctx->pc != kRootKey || (GPR_U32(ctx, 29) & 15u) != 0u ||
             !d2Ram(tr) || !d2Ram(tr + 0xCu) || sotc_decomp::recompiled(kRootKey) != &lift_d1::manager_sub_010AD048)
             return rootKeyEntry(rdram, ctx, runtime);
         RootKeyD2 o;
@@ -1276,7 +953,7 @@ namespace cam126
 // D3 core (decomp_hot44d.cpp); that core replaces the node kinds' nodeFrame guest call in GetGeometryPointerPosition /
 // Quaternion / QuatPos (full: every geo126 kind a core) and in GetMotionNodeQuaternionPos (full). The adapters write back
 // the registers manager_sub_010AC4A0 leaves (v0 / v1 128 bits, a0-t0) and nodeFrame's t1. Any other state (a path
-// 010AC4A0's core does not take, its slot or its callees' slots held by something else, a worker lane, a check mode) runs
+// 010AC4A0's core does not take, its slot or its callees' slots held by something else, a worker lane) runs
 // the D2 body / the old body. GetCharacterClassNodeQuaternionPos itself keeps its old function in the slot (rounds A12 /
 // A13 test the slot by identity: A12_HOLDSX / A13_HOLDSX).
 namespace decomp_hot44d
@@ -1437,7 +1114,7 @@ namespace cam126
         // (a node kind 010AC4A0's core does not take). sp0: the getter's entry sp.
         int geoPosD3Plan(const PS2Runtime *runtime, const d1::Mem &m, uint32_t out, uint32_t gp, uint32_t sp0, int64_t plan[6])
         {
-            if (!geoOn() || checkEvery() != 0 || !okAddr(gp) || !okAddr(out))
+            if (!geoOn() || !okAddr(gp) || !okAddr(out))
                 return 0;
             const uint32_t kind = m.u32(gp + 0x30u);
             const uint32_t label = kind < 11u ? m.u32(kPosTable + kind * 4u) : 0x0113206Cu;
@@ -1483,8 +1160,6 @@ namespace cam126
                 plan[0] = 99;
                 return 1;
             }
-            if (checkEvery() != 0)
-                return 0;
             int k;
             switch (m.u32(kQuatTable + kind * 4u))
             {
@@ -1568,7 +1243,7 @@ namespace cam126
     void geoQuatPosD3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const uint32_t out = GPR_U32(ctx, 4), gp = GPR_U32(ctx, 5), sp0 = GPR_U32(ctx, 29);
-        if (!geoOn() || checkEvery() != 0 || !okAddr(gp) || !okAddr(out))
+        if (!geoOn() || !okAddr(gp) || !okAddr(out))
             return geoQuatPos(rdram, ctx, runtime);
         const d1::Mem m{rdram};
         const uint32_t kind = m.u32(gp + 0x30u);

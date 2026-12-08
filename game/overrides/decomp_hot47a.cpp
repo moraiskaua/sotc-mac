@@ -50,7 +50,6 @@
 // LO as the last mult leaves them. The loops' checkpoints are left out. The
 // FPU registers, the condition bit and the VU0 registers by the generator's
 // statements on the context.
-#include "cam126.h"
 #include "sotc_decomp.h"
 
 #include "ps2_runtime_macros.h"
@@ -267,7 +266,7 @@ namespace decomp_hot47a
             {
                 SET_GPR_S32(ctx, 5, i);
                 SET_GPR_U64(ctx, 4, nodes);
-                SET_GPR_U32(ctx, 31, 0x010BC360u); SET_GPR_U32(ctx, 29, sp); if (!cam126::parentIdDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kParentId, 0x010BC360u, sp);
+                SET_GPR_U32(ctx, 31, 0x010BC360u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kParentId, 0x010BC360u, sp);
                 SET_GPR_U64(ctx, 6, s0);
                 SET_GPR_S32(ctx, 4, sp);
                 SET_GPR_S32(ctx, 5, sp + 0x10u);
@@ -276,7 +275,7 @@ namespace decomp_hot47a
                 if (GPR_S32(ctx, 2) < 0)
                 {
                     // A root node: its local quaternion (sp) and position (sp + 0x10).
-                    SET_GPR_U32(ctx, 31, 0x010BC380u); SET_GPR_U32(ctx, 29, sp); if (!cam126::localQPDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC380u, sp);
+                    SET_GPR_U32(ctx, 31, 0x010BC380u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC380u, sp);
                     const uint32_t q = sp + 0x30u; // v1 / t1: the turned quaternion
                     quatMul(rdram, ctx, runtime, s2, sp, q);
                     lwc1(rdram, ctx, runtime, 0, cls + 0x724u); // the blend
@@ -412,12 +411,12 @@ namespace decomp_hot47a
             {
                 SET_GPR_U64(ctx, 4, nodes);
                 SET_GPR_U64(ctx, 5, s6);
-                SET_GPR_U32(ctx, 31, 0x010BC778u); SET_GPR_U32(ctx, 29, sp); if (!cam126::parentIdDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kParentId, 0x010BC778u, sp);
+                SET_GPR_U32(ctx, 31, 0x010BC778u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kParentId, 0x010BC778u, sp);
                 if (GPR_S32(ctx, 2) >= 0)
                 {
                     SET_GPR_U64(ctx, 4, nodes);
                     SET_GPR_U64(ctx, 5, s6);
-                    SET_GPR_U32(ctx, 31, 0x010BC788u); SET_GPR_U32(ctx, 29, sp); if (!cam126::parentIdDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kParentId, 0x010BC788u, sp);
+                    SET_GPR_U32(ctx, 31, 0x010BC788u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kParentId, 0x010BC788u, sp);
                     uint64_t s0 = GPR_U64(ctx, 2); // the parent
                     // The node's local quaternion (sp + 0x10) and position (sp).
                     SET_GPR_U64(ctx, 6, s3);
@@ -426,7 +425,7 @@ namespace decomp_hot47a
                     SET_GPR_U64(ctx, 7, s6);
                     SET_GPR_S32(ctx, 8, 1);
                     SET_GPR_U64(ctx, 16, s0);
-                    SET_GPR_U32(ctx, 31, 0x010BC7A4u); SET_GPR_U32(ctx, 29, sp); if (!cam126::localQPDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC7A4u, sp);
+                    SET_GPR_U32(ctx, 31, 0x010BC7A4u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC7A4u, sp);
                     const uint32_t s7 = static_cast<uint32_t>(s6) << 4;
                     SET_GPR_U64(ctx, 21, 0xFFFFFFFFFFFEFFFFull);
                     SET_GPR_S32(ctx, 30, 0x10000);
@@ -443,7 +442,7 @@ namespace decomp_hot47a
                         SET_GPR_U64(ctx, 6, s3);
                         SET_GPR_U64(ctx, 7, s0);
                         SET_GPR_S32(ctx, 8, 1);
-                        SET_GPR_U32(ctx, 31, 0x010BC7ECu); SET_GPR_U32(ctx, 29, sp); if (!cam126::localQPDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC7ECu, sp);
+                        SET_GPR_U32(ctx, 31, 0x010BC7ECu); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kLocalQuatPos, 0x010BC7ECu, sp);
                         // *sp = R(parent's quaternion) x *sp + parent's position (w 1).
                         ctx->vu0_vf[8] = _mm_castsi128_ps(READ128(sp));
                         ctx->vu0_vf[18] = _mm_castsi128_ps(READ128(sp + 0x20u));
@@ -454,7 +453,7 @@ namespace decomp_hot47a
                         WRITE128(sp, _mm_castps_si128(ctx->vu0_vf[10]));
                         SET_GPR_U64(ctx, 5, s0);
                         SET_GPR_U64(ctx, 4, nodes);
-                        SET_GPR_U32(ctx, 31, 0x010BC878u); SET_GPR_U32(ctx, 29, sp); if (!cam126::parentIdDirect(rdram, ctx, runtime)) callGuest(rdram, ctx, runtime, kParentId, 0x010BC878u, sp);
+                        SET_GPR_U32(ctx, 31, 0x010BC878u); SET_GPR_U32(ctx, 29, sp); callGuest(rdram, ctx, runtime, kParentId, 0x010BC878u, sp);
                         s0 = GPR_U64(ctx, 2);
                         SET_GPR_U64(ctx, 16, s0);
                     }
@@ -852,7 +851,7 @@ SOTC_DECOMP_FUNCTION(0x010BC900u, manager_sub_010BC900, decomp_hot47a::geometryS
 // keep stay the caller's), the operand clamps of the old PS2_VMUL / VADD / VSUB kept (d2c: the local positions' w lanes
 // are read, and a lane the game may not have written is not finite data); VU0 Q / status by ps2VuRsqrt as before. v0 /
 // v1 (all 128 bits), f0 / f1 and the FPU condition as the old body and its callees leave them; the other scratch GPRs
-// (a0-t1) are not reproduced (no caller reads them; the difftest does not compare them).
+// (a0-t1) are not reproduced (no caller reads them).
 namespace lift_d1
 {
     void GetMotionOptionNodeParentId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -873,7 +872,7 @@ namespace decomp_hot47a
     D1_COUNTER(c_d2RootNodes, "manager_sub_010BC2F8");
     D1_COUNTER(c_d2ChildNodes, "manager_sub_010BC718");
 
-#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE && !PS2X_A3_CHECK && !PS2X_A4_CHECK
+#if defined(PS2_N4_SP) && PS2X_N4_NATIVE && PS2X_N6_NOCHK && !PS2X_DIFFTRACE
     constexpr bool kD2TypedLeaves = true;
 #else
     constexpr bool kD2TypedLeaves = false;
@@ -1139,7 +1138,7 @@ namespace decomp_hot47a
     // D2 dispatchers) whose recompiled functions are the lifted copies running their typed leaves.
     inline bool d2PassesOn(PS2Runtime *runtime)
     {
-        if (!kD2TypedLeaves || !sotc_decomp::hotList47On() || sotc_decomp::switchOn(sotc_decomp::kCtl126) || !g_a3Typed || !g_a4Typed)
+        if (!kD2TypedLeaves || !sotc_decomp::hotList47On() || !g_a3Typed || !g_a4Typed)
             return false;
         const auto p = sotc_decomp::guestFunction(runtime, kParentId), l = sotc_decomp::guestFunction(runtime, kLocalQuatPos);
         if ((p != &cam126::parentIdEntry && p != &cam126::parentIdSw) || (l != &cam126::localQPEntry && l != &cam126::localQPSw))

@@ -73,22 +73,12 @@
 // recompiled code (before any store) for a jump table entry it does not know.
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "typed_a7_nchk.h" // a7: A7_NCHK
-#include "typed_a6_nchk.h" // a6: A6_NCHK
 #include "sotc_pf141.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
 
 #include <cstring>
-
-namespace charlod78 // decomp_charlod78.cpp (round 78)
-{
-    void afterClip(uint8_t *rdram, R5900Context *ctx, uint32_t obj, uint32_t cls);
-    bool timing();
-    uint64_t now();
-    void geoTime(uint32_t obj, uint64_t us);
-}
 
 namespace char104 // decomp_char104.cpp (round 104)
 {
@@ -266,12 +256,6 @@ namespace decomp_scriptvm3
             callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, kWorkStack); // ExecCharaGeometry
             char104::geoEnd(GPR_U32(ctx, 16));
         }
-        else if (__builtin_expect(charlod78::timing(), 0))
-        {
-            const uint64_t t0 = charlod78::now();
-            callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, kWorkStack); // ExecCharaGeometry
-            charlod78::geoTime(GPR_U32(ctx, 16), charlod78::now() - t0);
-        }
         else
             callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CFC50u), 0x013CFC58u, kWorkStack); // ExecCharaGeometry
         move(ctx, 4, 16);
@@ -353,7 +337,6 @@ namespace decomp_scriptvm3
         loadF(rdram, ctx, runtime, 12, kGlobals + 0x188u);
         move(ctx, 4, 17);
         callGuest(rdram, ctx, runtime, jalTarget(rdram, 0x013CF560u), 0x013CF568u, kWorkStack); // ViewIntervalClip
-        charlod78::afterClip(rdram, ctx, GPR_U32(ctx, 17), GPR_U32(ctx, 16)); // round 78: off-screen characters less often
         SET_GPR_S32(ctx, 2, (int8_t)READ8(GPR_U32(ctx, 16) + 0x534u));
         ctx->f[20] = FPU_MOV_S(ctx->f[0]);
         if (GPR_U64(ctx, 2) == 0u)
@@ -475,7 +458,6 @@ namespace decomp_scriptvm3
     // ---- the script class accessors -----------------------------------------
     void getScriptCharacterClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x0110CB28u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
         if (!sotc_decomp::scriptVmOn())
             return fallback(0x0110CB28u, rdram, ctx, runtime);
         move(ctx, 2, 4);
@@ -490,7 +472,6 @@ namespace decomp_scriptvm3
 
     void getScriptLayoutClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A6_NCHK(0x0110D058u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         if (!sotc_decomp::scriptVmOn())
             return fallback(0x0110D058u, rdram, ctx, runtime);
         const uint32_t entrySp = GPR_U32(ctx, 29);
@@ -525,8 +506,6 @@ namespace decomp_scriptvm3
 
     void getScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x01102438u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
-        A6_NCHK(0x01102438u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         if (!sotc_decomp::scriptVmOn())
             return fallback(0x01102438u, rdram, ctx, runtime);
         // The type's jump table entry, read before any store (an entry not
@@ -740,8 +719,6 @@ namespace decomp_scriptvm3
 
     void setScriptCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x010CC178u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
-        A6_NCHK(0x010CC178u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         if (!sotc_decomp::scriptVmOn())
             return fallback(0x010CC178u, rdram, ctx, runtime);
         scriptCtrlStatus(rdram, ctx, runtime, true, 0x010CC178u);
@@ -792,7 +769,6 @@ namespace decomp_scriptvm3
     // ---- isysGetThisSubThread -------------------------------------------------
     void getThisSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A6_NCHK(0x001CA1B0u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         if (!sotc_decomp::scriptVmOn())
             return fallback(kGetThisSubThread, rdram, ctx, runtime);
         li(ctx, 3, 0x001E0000u);
