@@ -1,4 +1,4 @@
-// Round W3 (SOTC_W3=1, off by default; docs/decomp_w3.md): the script objects' pass (manager_sub_01102638) as a
+// Round W3 (on by default since round F1, SOTC_W3=0 the kill switch; docs/decomp_w3.md): the script objects' pass (manager_sub_01102638) as a
 // native walk.
 //
 // What the pass's console "self" is (P3's brackets: 1.98 M cycles a frame, 16 passes, ~130 objects): a sub-thread
@@ -18,14 +18,13 @@
 //   entry, read live), the registers and the frame word GetScriptClass leaves; its call-out cases (the window /
 //   sprite / layout / character class getters) as before;
 // - isysGroupForNext called directly (decomp_group::nextAt, the native the table holds) with the registers its
-//   native leaves; anything else in the slot (a difftest checker, a profiler wrapper, SOTC_DECOMP_SKIP): the table;
+//   native leaves; anything else in the slot (a profiler wrapper, SOTC_DECOMP_SKIP): the table;
 // - the next object's link, object and script-class lines asked for (PLD) at the start of each object: the body
 //   of the current one runs meanwhile (on the console each object is a cold line; nothing is read for it).
 // isysGroupForFirst / ForExit (the group lock: semaphore calls), the wake, the sub-thread start / init, the
 // letters' discard, the +0x4c callback and the delete request stay calls through the table.
 //
-// SOTC_W3_CHECK=1: every inline GetScriptClass also runs the native on a copy of the context and compares v0 / v1 /
-// sp / ra / pc ("[w3c]" lines). SOTC_W3_LOG=<n>: a "[w3]" line every n frames (passes, objects, wakes, how many
+// SOTC_W3_LOG=<n>: a "[w3]" line every n frames (passes, objects, wakes, how many
 // went through each path).
 #include "sotc_decomp.h"
 #include "decomp_group.h"
@@ -40,15 +39,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-
-namespace obj96 // decomp_obj96.cpp (round 96)
-{
-    bool skipWake(uint8_t *rdram, uint32_t obj, uint32_t scriptClass);
-    bool timing();
-    uint64_t now();
-    void wakeBegin();
-    void wakeTime(uint32_t obj, uint64_t us);
-}
 
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -81,18 +71,18 @@ namespace w3
     {
         constexpr uint32_t kGetScriptClass = 0x01102438u, kForNext = 0x001C76D0u, kLinks = 0x0021B900u;
 
-        int g_on = -1, g_check = 0;
+        int g_on = -1;
         uint64_t g_logEvery = 0;
         void init()
         {
-            const char *e = ps2_diag::env("SOTC_W3");
-            g_on = e && std::atoi(e) != 0;
-            const char *c = ps2_diag::env("SOTC_W3_CHECK");
-            g_check = c && std::atoi(c) != 0;
+            // Round F1: on with no env; SOTC_W3=0 the kill switch. std::getenv, not ps2_diag::env: a release build reads it too
+            // (ps2_diag::env is nullptr there, which turned W3 off in a release build before F1).
+            const char *e = std::getenv("SOTC_W3");
+            g_on = !(e && e[0] == '0');
             const char *l = ps2_diag::env("SOTC_W3_LOG");
             g_logEvery = l ? std::strtoull(l, nullptr, 10) : 0u;
             if (g_on)
-                std::fprintf(stderr, "[w3] on: the script pass as a native walk (check %d, log every %llu)\n", g_check,
+                std::fprintf(stderr, "[w3] on: the script pass as a native walk (log every %llu)\n",
                              static_cast<unsigned long long>(g_logEvery));
         }
 
@@ -113,7 +103,7 @@ namespace w3
         // Counters (SOTC_W3_LOG).
         struct Stats
         {
-            uint64_t passes, objects, wakes, runs, classInline, classGuest, nextDirect, nextGuest, checks, bad;
+            uint64_t passes, objects, wakes, runs, classInline, classGuest, nextDirect, nextGuest;
         } g_st{};
         uint64_t g_lastLog = 0;
 
@@ -200,7 +190,6 @@ namespace w3
                     const sotc_p2::Scope s(id);
                     next(rdram, ctx, runtime);
                 }
-                runtime->checkTransfer();
             }
         }
 
@@ -224,15 +213,11 @@ namespace w3
             const double n = g_lastLog ? static_cast<double>(frame - g_lastLog) : 1.0;
             std::fprintf(stderr,
                          "[w3] frames %llu-%llu: passes/f %.1f objects/f %.1f wakes/f %.1f runs/f %.1f | class inline %llu guest %llu | next direct "
-                         "%llu guest %llu | checks %llu bad %llu\n",
+                         "%llu guest %llu\n",
                          static_cast<unsigned long long>(g_lastLog), static_cast<unsigned long long>(frame), g_st.passes / n, g_st.objects / n,
                          g_st.wakes / n, g_st.runs / n, static_cast<unsigned long long>(g_st.classInline), static_cast<unsigned long long>(g_st.classGuest),
-                         static_cast<unsigned long long>(g_st.nextDirect), static_cast<unsigned long long>(g_st.nextGuest),
-                         static_cast<unsigned long long>(g_st.checks), static_cast<unsigned long long>(g_st.bad));
-            const uint64_t checks = g_st.checks, bad = g_st.bad;
+                         static_cast<unsigned long long>(g_st.nextDirect), static_cast<unsigned long long>(g_st.nextGuest));
             g_st = Stats{};
-            g_st.checks = checks;
-            g_st.bad = bad;
             g_lastLog = frame;
         }
 
@@ -278,38 +263,6 @@ namespace w3
             SET_GPR_S32(ctx, 29, static_cast<int32_t>(sp));
             ctx->pc = ra;
             return true;
-        }
-
-        __attribute__((cold, noinline)) void checkScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, const R5900Context &before, uint32_t sp)
-        {
-            R5900Context ref = before;
-            SET_GPR_U32(&ref, 31, 0x01102678u);
-            SET_GPR_U32(&ref, 29, sp);
-            ref.pc = kGetScriptClass;
-            decomp_scriptvm3::getScriptClass(rdram, &ref, runtime);
-            ++g_st.checks;
-            const bool same = GPR_U64(&ref, 2) == GPR_U64(ctx, 2) && GPR_U64(&ref, 3) == GPR_U64(ctx, 3) && GPR_U64(&ref, 29) == GPR_U64(ctx, 29) &&
-                              GPR_U64(&ref, 31) == GPR_U64(ctx, 31) && ref.pc == ctx->pc;
-            if (!same)
-                ++g_st.bad;
-            if ((!same && g_st.bad <= 20u) || (g_st.checks % 200000u) == 0u)
-                std::fprintf(stderr, "[w3c] GetScriptClass checks %llu differ %llu%s (obj %08x: v0 %08x/%08x v1 %08x/%08x pc %08x/%08x)\n",
-                             static_cast<unsigned long long>(g_st.checks), static_cast<unsigned long long>(g_st.bad), same ? "" : " DIFFERS",
-                             GPR_U32(&before, 4), GPR_U32(ctx, 2), GPR_U32(&ref, 2), GPR_U32(ctx, 3), GPR_U32(&ref, 3), ctx->pc, ref.pc);
-        }
-
-        // SOTC_W3_CHECK: the inline answer, then the native's on a copy of the context, compared.
-        __attribute__((cold, noinline)) void scriptClassChecked(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t obj, uint32_t sp)
-        {
-            const R5900Context before = *ctx;
-            if (scriptClassInline(rdram, ctx, runtime, obj, sp))
-            {
-                ++g_st.classInline;
-                checkScriptClass(rdram, ctx, runtime, before, sp);
-                return;
-            }
-            ++g_st.classGuest;
-            callGuest(rdram, ctx, runtime, kGetScriptClass, 0x01102678u, sp);
         }
 
         // isysGroupForNext(a0, a1 = 0) from the pass (ra 0x1102730): decomp_group's native directly, its registers as
@@ -368,7 +321,6 @@ namespace w3
                 const ZoneIf z(0x6100u); // round X2: the wake's own samples (SOTC_X2_ZONE)
                 fn(rdram, ctx, runtime);
             }
-            runtime->checkTransfer(); // a thread switch below: off the stack (round 52)
             if (__builtin_expect(ctx->pc != ra || GPR_U32(ctx, 29) != sp, 1))
             {
                 ++g_st.runs;
@@ -431,9 +383,7 @@ namespace w3
                     prefetchNext(rdram, static_cast<uint32_t>(s3));
                 // 0x1102670: GetScriptClass(s2)
                 SET_GPR_U64(ctx, 4, s2);
-                if (__builtin_expect(g_check != 0, 0))
-                    scriptClassChecked(rdram, ctx, runtime, obj, sp);
-                else if (scriptClassInline(rdram, ctx, runtime, obj, sp))
+                if (scriptClassInline(rdram, ctx, runtime, obj, sp))
                     ++g_st.classInline;
                 else
                 {
@@ -460,27 +410,12 @@ namespace w3
                 SET_GPR_U32(ctx, 2, v0);
                 SET_GPR_U64(ctx, 3, 1u);
                 uint64_t s0;
-                if (v0 == 1u && obj96::skipWake(rdram, obj, c))
-                {
-                    // Round 96: an unseen small creature left asleep this frame (as a sub-thread that did not end).
-                    s0 = 0u;
-                    SET_GPR_U64(ctx, 2, 0u);
-                }
-                else if (v0 == 1u)
+                if (v0 == 1u)
                 {
                     ++g_st.wakes;
                     char104::beforeWake();
                     SET_GPR_U64(ctx, 4, s2);
-                    const bool timed = obj96::timing();
-                    uint64_t t0 = 0u;
-                    if (__builtin_expect(timed, 0))
-                    {
-                        obj96::wakeBegin();
-                        t0 = obj96::now();
-                    }
                     wake(rdram, ctx, runtime, obj, sp);
-                    if (__builtin_expect(timed, 0))
-                        obj96::wakeTime(obj, obj96::now() - t0);
                     s0 = GPR_U64(ctx, 2);
                 }
                 else

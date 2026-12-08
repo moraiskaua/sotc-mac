@@ -61,6 +61,7 @@
 // code leaves them; the FPU registers, the condition bit and the VU0
 // registers by the generator's statements on the context.
 #include "sotc_decomp.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "d1_native.h"
 #include "w2_chara.h"
 
@@ -1302,17 +1303,11 @@ namespace decomp_hot46c
                 list = base + static_cast<uint32_t>(product);
             }
             uint32_t s0 = list;
-            const bool r1 = sotc_decomp::r1charOn(); // round R1 (r1_chara.h): the next condition's lines asked for ahead
             bool all = m.u32(s0) == 1u;
             while (!all)
             {
                 const uint32_t condition = s0;
                 s0 += 0x30u;
-                if (r1)
-                {
-                    __builtin_prefetch(m.base + (s0 & PS2_RAM_MASK), 0, 3);
-                    __builtin_prefetch(m.base + ((s0 + 0x2Cu) & PS2_RAM_MASK), 0, 3);
-                }
                 bool cb = false;
                 uint32_t f0 = 0u;
                 const int r = decomp_ctrldef::d3c::condD3Core(m, obj, cls, status, condition, hotList, cb, f0);
@@ -1645,72 +1640,6 @@ namespace decomp_hot46c
                 return 0;
             return (n - 1) & ~3;
         }
-        // SOTC_W2_CHECK=1: each batched loop also runs as the D3 body's own loop first (on the same memory and registers),
-        // its results kept, the memory and registers put back, then the W2 loop; the arrays, the frame (fp .. fp + 0x200)
-        // and the VU0 registers / ACC / Q / status compared bit for bit. A [w2chk] line every 600 game frames.
-        struct W2Check
-        {
-            uint64_t loops = 0, bones = 0, bad = 0, from = 0;
-            std::vector<uint8_t> snap, after;
-        };
-        inline bool w2CheckOn()
-        {
-            static const bool c = std::getenv("SOTC_W2_CHECK") && std::atoi(std::getenv("SOTC_W2_CHECK")) != 0;
-            return c;
-        }
-        inline bool w2SameVu(const RbVu &a, const RbVu &b)
-        {
-            for (int i = 5; i <= 17; ++i)
-                if (std::memcmp(&a.vf[i], &b.vf[i], 16) != 0)
-                    return false;
-            return std::memcmp(&a.acc, &b.acc, 16) == 0 && std::memcmp(&a.q, &b.q, 4) == 0 && a.status == b.status;
-        }
-        template <class Old, class New>
-        __attribute__((noinline)) void w2Checked(const char *what, RbVu &u, const d1::Mem &m, const uint32_t (&regs)[3][2], int32_t bones, Old old, New neu)
-        {
-            if (!w2CheckOn() || bones <= 0)
-            {
-                neu();
-                return;
-            }
-            static W2Check st;
-            static thread_local RbVu u0, uOld;
-            st.snap.clear();
-            for (const auto &r : regs)
-                st.snap.insert(st.snap.end(), m.base + (r[0] & PS2_RAM_MASK), m.base + (r[0] & PS2_RAM_MASK) + r[1]);
-            u0 = u;
-            old();
-            uOld = u;
-            st.after.clear();
-            for (const auto &r : regs)
-                st.after.insert(st.after.end(), m.base + (r[0] & PS2_RAM_MASK), m.base + (r[0] & PS2_RAM_MASK) + r[1]);
-            size_t off = 0;
-            for (const auto &r : regs)
-            {
-                std::memcpy(m.base + (r[0] & PS2_RAM_MASK), st.snap.data() + off, r[1]);
-                off += r[1];
-            }
-            u = u0;
-            neu();
-            bool same = w2SameVu(u, uOld);
-            off = 0;
-            for (const auto &r : regs)
-            {
-                same = same && std::memcmp(m.base + (r[0] & PS2_RAM_MASK), st.after.data() + off, r[1]) == 0;
-                off += r[1];
-            }
-            ++st.loops;
-            st.bones += static_cast<uint64_t>(bones);
-            if (!same && st.bad++ < 8)
-                std::fprintf(stderr, "[w2chk] rootBlend %s MISMATCH (%d bones batched)\n", what, bones);
-            const uint64_t fr = sotc_decomp::g_gameFrame;
-            if (fr >= st.from + 600u)
-            {
-                std::fprintf(stderr, "[w2chk] frame %llu: rootBlend loops %llu, bones batched %llu, mismatches %llu\n", (unsigned long long)fr,
-                             (unsigned long long)st.loops, (unsigned long long)st.bones, (unsigned long long)st.bad);
-                st.from = fr;
-            }
-        }
         inline void d3rbStore(R5900Context *c, const RbVu &u)
         {
             for (int i = 5; i <= 17; ++i)
@@ -2017,14 +1946,9 @@ namespace decomp_hot46c
                         d3rbPut(m, bone, lastPrev);
                     }
                 };
-                const uint32_t regs1[3][2] = {{s2, static_cast<uint32_t>(s1) * 16u}, {dArr, static_cast<uint32_t>(s1) * 16u}, {fp, 0x200u}};
-                d3rb::w2Checked("prev blend", u, m, regs1, w2n, [&] { loop1(0); },
-                                [&]
-                                {
-                                    if (w2n > 0)
-                                        d3rb::w2Blend(u, m, s2, dArr, d1::zero4(), false, dArr, true, w2n, t1v, t0v);
-                                    loop1(w2n);
-                                });
+                if (w2n > 0)
+                    d3rb::w2Blend(u, m, s2, dArr, d1::zero4(), false, dArr, true, w2n, t1v, t0v);
+                loop1(w2n);
                 w2::c_blendBones.n += static_cast<uint64_t>(w2n);
                 std::memcpy(&f[0], &dot, 4);
                 SET_GPR_VEC(ctx, 2, _mm_castps_si128(lastPrev));
@@ -2073,14 +1997,9 @@ namespace decomp_hot46c
                     dot = d3rbBlendBone(u, m, prev, fp + 0x10u, bone, fp + 0x110u, t1v, t0v);
                 }
             };
-            const uint32_t regs2[3][2] = {{s2, static_cast<uint32_t>(s1) * 16u}, {dArr, static_cast<uint32_t>(s1) * 16u}, {fp, 0x200u}};
-            d3rb::w2Checked("rest blend", u, m, regs2, w2n, [&] { loop2(0); },
-                            [&]
-                            {
-                                if (w2n > 0)
-                                    d3rb::w2Blend(u, m, dArr, 0u, rv, true, s2, false, w2n, t1v, t0v);
-                                loop2(w2n);
-                            });
+            if (w2n > 0)
+                d3rb::w2Blend(u, m, dArr, 0u, rv, true, s2, false, w2n, t1v, t0v);
+            loop2(w2n);
             w2::c_blendBones.n += static_cast<uint64_t>(w2n);
             std::memcpy(&f[0], &dot, 4);
             v0 = 0u;
@@ -2100,14 +2019,9 @@ namespace decomp_hot46c
                     v0 = 0u;
                 }
             };
-            const uint32_t regs3[3][2] = {{s2, static_cast<uint32_t>(s1) * 16u}, {outArr, static_cast<uint32_t>(s1) * 16u}, {fp, 0x200u}};
-            d3rb::w2Checked("output product", u, m, regs3, w2n, [&] { loop3(0); },
-                            [&]
-                            {
-                                if (w2n > 0)
-                                    d3rb::w2QuatMul(m, outArr, s2, w2n);
-                                loop3(w2n);
-                            });
+            if (w2n > 0)
+                d3rb::w2QuatMul(m, outArr, s2, w2n);
+            loop3(w2n);
             w2::c_mulBones.n += static_cast<uint64_t>(w2n);
         }
         finish(v0);

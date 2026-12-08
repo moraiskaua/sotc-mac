@@ -235,6 +235,7 @@ namespace native_renderer
         Opaque,   // no blending (alpha still cuts out)
         Subtract, // Cd - Cs x As
     };
+    constexpr uint8_t kWater2 = 0x80u; // DrawState::mirrorBlur
     struct DrawState
     {
         uint64_t texture = 0; // 0: none
@@ -256,6 +257,10 @@ namespace native_renderer
         // A layer-1 draw whose GIF tag has FGE (the far scenery; the sky has
         // none): it takes the GS vertex fog like the world (round 65e).
         bool backgroundFge = false;
+        // A world draw whose GIF tag carries PRIM (PRE) without FGE: the GS
+        // leaves it unfogged, so it takes no vertex fog (round W1: most of
+        // the lake's mirrored world, layer 13).
+        bool noVertexFog = false;
         bool fogged = false;     // fades to the background image with distance (setFog)
         bool writeDepth = false; // write depth even when additive (a second pass follows)
         // No depth write at all: the GS's TEST AFAIL FB_ONLY with every pixel
@@ -301,6 +306,14 @@ namespace native_renderer
         bool fresnel = false;
         // reflectionBegin's ripple of the mirror image (t, H; H = 0: none).
         float mirrorRipple[2] = {0.0f, 0.0f};
+        // Round W1: reflectionBegin's blur of the mirror image before the
+        // ripple (the game's *0x118c000 levels: 0 none, 1 down to 128 x 128
+        // and back, 2 or more down to 64 x 64 and back): what layer 15 reads.
+        // Layer 14 reads the mirror unblurred (0). Round W2: | kWater2 (on
+        // layer 9's refraction draws too): the blur's copies keep the colour
+        // as it is and layers 9 and 15 take the vertex fog, as on the GS;
+        // without it, round W1's picture (SOTC_WATER2=0).
+        uint8_t mirrorBlur = 0;
         // A screen-copy draw (SotC's 0x10f37c8 at layer 23): its texture is
         // the picture before its layer reduced to 256 x 256, at its own UV.
         bool screenCopy = false;
@@ -320,22 +333,14 @@ namespace native_renderer
     // surface: the state made and copied once). Taps, the draw dump and the
     // held / hidden tests see each mesh as its own draw.
     void drawMulti(const uint64_t *meshes, uint32_t count, const float clip[16], const DrawState &state);
-    // Testing (SOTC_DIFFTEST_DRAWS): while a tap is set, every 3D draw (its
-    // mesh, state, matrix and lights) is hashed into it, for two runs of the
-    // same game code to be compared draw by draw (=2: 2D draws, per-frame
-    // meshes by their vertices and skin palettes by their matrices too, some
-    // made once a frame: only a first leg has them). nullptr: off.
+    // Testing: while a tap is set, every 3D draw (its mesh, state, matrix and
+    // lights) is hashed into it, for two runs of the same game code to be
+    // compared draw by draw. nullptr: off.
     void setDrawTap(std::vector<uint64_t> *tap);
     std::vector<uint64_t> *drawTap();
     // With a tap set: draws are hashed into it and not drawn (a dry run of
     // the same draws, e.g. SOTC_PLAN_VERIFY's reference leg).
     void setDrawTapOnly(bool only);
-    // Testing (round 32, SOTC_HOOK_ORDER_CHECK): called at every draw,
-    // drawMulti and screen blur before anything else (the caller's thread);
-    // nullptr: off.
-    void setDrawCheck(void (*check)());
-    // SOTC_RACE_CHECK (round 55): this thread's name in the [race] lines.
-    void setRaceLabel(const char *label);
     // The next whole frame's draws, one line each, to `path` (F8 in the runtime).
     void requestDrawDump(const std::string &path);
     // SotC's zFog: before layer `order`, every pixel blends towards the
@@ -355,6 +360,9 @@ namespace native_renderer
         bool vertexFog = false;
         float base = 255.0f, scale = 0.0f;
         float colour[3] = {0, 0, 0}; // 0..1
+        // Round W2 (the OpenGL renderer): corners nearer than this view depth
+        // (the near plane) carry F x w unclamped; -1e30: none (as before).
+        float behind = -1e30f;
         // Layer 1 (the sky, the far scenery) has a projection of its own
         // (0x1098e20's third camera packet): near = max(getZFogNear -
         // *0x118c478, 10). The world microcode clips what lies nearer (its

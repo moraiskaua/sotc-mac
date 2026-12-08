@@ -24,7 +24,7 @@
 // between). v0 as the original returns it.
 #include "sotc_decomp.h"
 #include "d1_native.h"
-#include "typed_a7_nchk.h" // a7: A7_NCHK
+#include "t1_core.h" // round T1
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -208,7 +208,6 @@ namespace decomp_heap120
 
     void insertFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x001ADBC0u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
         if (!sotc_decomp::switchOn(sotc_decomp::kHeap120))
         {
             ctx->pc = kInsert;
@@ -221,7 +220,6 @@ namespace decomp_heap120
 
     void allocFn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A7_NCHK(0x001ADDC0u); // round A7: a check build compares the typed function made from its MIPS (typed_a7_nchk.h)
         if (!sotc_decomp::switchOn(sotc_decomp::kHeap120))
         {
             ctx->pc = kAlloc;
@@ -620,6 +618,8 @@ namespace decomp_heap120
             allocD1(rdram, ctx, runtime);
         else
             allocFn(rdram, ctx, runtime);
+        if (GPR_U32(ctx, 2) == 0u)
+            ++t1::g_allocFails; // round T1: the heap pass runs for 30 frames after a failed allocation
     }
 }
 

@@ -2,6 +2,7 @@
 // controls from the Vita system libraries. See raylib.h.
 
 #include "raylib.h"
+#include "../../../include/runtime/ps2_diag.h" // round F1: the debug switches compiled out of a release build
 
 #include <SDL2/SDL.h>
 #include <vitaGL.h>
@@ -29,6 +30,7 @@
 #include <chrono>
 
 #include "../../../include/runtime/ps2_resume.h"
+#include "../../../include/runtime/ps2_hang.h"
 
 // Round 107: how long each picture stayed on screen, in display refreshes.
 // vitaGL's display queue calls this as it hands a picture to the display
@@ -160,7 +162,7 @@ namespace pace110
         g_setting = envInt("SOTC_PACE110", 1);
         g_setting132 = envInt("SOTC_PACE132", 1);
         g_setting143 = envInt("SOTC_PACE143", 1);
-        g_test143 = envInt("SOTC_PACE143_TEST", 0);
+        g_test143 = ps2_diag::kRelease ? 0 : envInt("SOTC_PACE143_TEST", 0);
         // A pull: after this many pictures in a row that were already queued when the one before
         // them went on screen (ready a whole interval early: the slots run later than needed).
         g_calmNeed = envInt("SOTC_PACE110_CALM", 6);
@@ -331,6 +333,15 @@ namespace pace110
     void show(void *)
     {
         g_shown.fetch_add(1u, std::memory_order_relaxed);
+        {
+            static bool told = false; // (the display queue's thread alone runs this)
+            if (!told)
+            {
+                told = true;
+                ps2_hang::iam(ps2_hang::kDisplay); // round HW1
+            }
+            ps2_hang::mark(ps2_hang::kDisplay, "holds a picture for its refresh");
+        }
         const int calmNeed = g_calmNeed;
         State &st = g_st;
         // Round V2: after a resume the chain starts again (its slots and the release times are from before).
@@ -456,6 +467,7 @@ namespace pace110
                 ++waited;
             }
         }
+        ps2_hang::mark(ps2_hang::kDisplay, "gave a picture to the display");
         const uint64_t S = vc64() + 1u; // shown from the next refresh
         late = pace && S > nominal;
         // A hitch (the same rule on and off: the release gap or the time on screen 12+ refreshes).
@@ -582,6 +594,14 @@ namespace pace110
 extern "C" int ps2x_vita_display_pending(void)
 {
     return static_cast<int>(g_swaps.load(std::memory_order_relaxed) - g_shown.load(std::memory_order_relaxed));
+}
+// Round HW1, the hang report: swaps, pictures the display callback took, the render thread in the swap, the game waiting for it.
+extern "C" void ps2x_vita_hang_display(uint32_t *out, int max)
+{
+    const uint32_t v[4] = {g_swaps.load(std::memory_order_relaxed), g_shown.load(std::memory_order_relaxed),
+                           static_cast<uint32_t>(pace110::g_inSwap.load(std::memory_order_relaxed)), static_cast<uint32_t>(pace110::g_gameWaits.load(std::memory_order_relaxed))};
+    for (int i = 0; i < max && i < 4; ++i)
+        out[i] = v[i];
 }
 extern "C" unsigned int ps2x_vita_vcount(void) { return static_cast<unsigned int>(sceDisplayGetVcount()); }
 // Round 110: a frame release (sotc_overrides.cpp cap20): its time, and the
@@ -936,7 +956,7 @@ void InitWindow(int, int, const char *)
     shaderCacheRoot();
     // Testing (Vita3K): SOTC_VITA_EAT_USER_MB=<n> keeps n MB of user memory taken from here on, so that Vita3K (~181 MB
     // free here) has what a console has (S4: 92 MB) and vitaGL sizes its pools as on the console.
-    if (const char *e = std::getenv("SOTC_VITA_EAT_USER_MB"))
+    if (const char *e = ps2_diag::env("SOTC_VITA_EAT_USER_MB"))
     {
         const int mb = std::atoi(e);
         if (mb > 0)
@@ -1040,7 +1060,7 @@ void InitWindow(int, int, const char *)
             std::fprintf(stderr, "[vita] vitaGL garbage collector: priority %d, cores 0x%x (SOTC_VGL_GC)\n", prio, static_cast<unsigned>(mask));
         }
     }
-    const char *pools = std::getenv("SOTC_VGL_POOLS");
+    const char *pools = ps2_diag::env("SOTC_VGL_POOLS");
     if (pools && std::strcmp(pools, "console") == 0)
     {
         std::fprintf(stderr, "[vita] SOTC_VGL_POOLS=console: vitaGL pools of RAM 16, CDRAM 96, phycont 26 MB (a console's)\n");
@@ -1199,7 +1219,7 @@ void EndDrawing(void)
         // with the "dump base" address, vglCeloMemDump's own).
         static const double dumpEvery = []
         {
-            const char *e = std::getenv("SOTC_VGL_MEMDUMP");
+            const char *e = ps2_diag::env("SOTC_VGL_MEMDUMP");
             return e ? std::atof(e) : 0.0;
         }();
         static double nextDump = 0.0;

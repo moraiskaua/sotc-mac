@@ -31,6 +31,7 @@
 #include <unistd.h>
 #endif
 #include "runtime/ps2_resume.h"
+#include "runtime/ps2_hang.h"
 #include <thread>
 #include <unordered_set>
 #if defined(__vita__)
@@ -102,13 +103,13 @@ namespace native_renderer
     // a preset: at start after SOTC_PRESET, and after a saved preset is read).
     static void presetEnv(Tuning &d)
     {
-        auto on = [](const char *name) { return std::getenv(name) != nullptr; };
-        auto number = [](const char *name, float fallback) { return std::getenv(name) ? static_cast<float>(std::atof(std::getenv(name))) : fallback; };
-        auto flag = [](const char *name) { return std::atoi(std::getenv(name)) != 0; };
+        auto on = [](const char *name) { return ps2_diag::env(name) != nullptr; };
+        auto number = [](const char *name, float fallback) { return ps2_diag::env(name) ? static_cast<float>(std::atof(ps2_diag::env(name))) : fallback; };
+        auto flag = [](const char *name) { return std::atoi(ps2_diag::env(name)) != 0; };
         d.renderScale = std::clamp(number("SOTC_RENDER_SCALE", d.renderScale), kMinRenderScale, kMaxRenderScale);
         if (on("SOTC_MSAA")) // samples: 1/2/4/8
         {
-            const int samples = std::atoi(std::getenv("SOTC_MSAA"));
+            const int samples = std::atoi(ps2_diag::env("SOTC_MSAA"));
             d.msaa = samples >= 8 ? 3.0f : samples >= 4 ? 2.0f : samples >= 2 ? 1.0f : 0.0f;
         }
         d.textureFilter = std::clamp(std::round(number("SOTC_TEXTURE_FILTER", d.textureFilter)), 0.0f, 6.0f);
@@ -141,7 +142,7 @@ namespace native_renderer
         if (on("SOTC_ALPHA_TEST"))
             d.alphaTest = flag("SOTC_ALPHA_TEST");
         if (on("SOTC_GLOW_VITA"))
-            d.glowVita = static_cast<float>(std::clamp(std::atoi(std::getenv("SOTC_GLOW_VITA")), 0, 2));
+            d.glowVita = static_cast<float>(std::clamp(std::atoi(ps2_diag::env("SOTC_GLOW_VITA")), 0, 2));
         if (on("SOTC_SACRIFICES") && !flag("SOTC_SACRIFICES"))
         {
             d.sacParticles = false;
@@ -168,13 +169,13 @@ namespace native_renderer
         static Tuning t = []
         {
             Tuning d = defaultTuning();
-            auto on = [](const char *name) { return std::getenv(name) != nullptr; };
-            auto number = [](const char *name, float fallback) { return std::getenv(name) ? static_cast<float>(std::atof(std::getenv(name))) : fallback; };
+            auto on = [](const char *name) { return ps2_diag::env(name) != nullptr; };
+            auto number = [](const char *name, float fallback) { return ps2_diag::env(name) ? static_cast<float>(std::atof(ps2_diag::env(name))) : fallback; };
             // The preset first; a variable for one of its items overrides it.
             if (on("SOTC_PRESET"))
-                applyPreset(d, std::clamp(std::atoi(std::getenv("SOTC_PRESET")), 0, static_cast<int>(kPresetMax)));
+                applyPreset(d, std::clamp(std::atoi(ps2_diag::env("SOTC_PRESET")), 0, static_cast<int>(kPresetMax)));
             presetEnv(d);
-            d.shadowAllSides = on("SOTC_SHADOW_ALLSIDES") && std::atoi(std::getenv("SOTC_SHADOW_ALLSIDES")) != 0;
+            d.shadowAllSides = on("SOTC_SHADOW_ALLSIDES") && std::atoi(ps2_diag::env("SOTC_SHADOW_ALLSIDES")) != 0;
             if (on("SOTC_BG_DEPTH"))
                 d.backgroundDepth = std::atoi(std::getenv("SOTC_BG_DEPTH")) != 0;
             d.mipmaps = !on("SOTC_NATIVE_NOMIPS");
@@ -190,7 +191,7 @@ namespace native_renderer
             d.waterSource = number("SOTC_WATER_SOURCE", d.waterSource);
             d.frameLog = on("SOTC_FRAME_LOG");
             d.frameLogAll = on("SOTC_FRAME_LOG_ALL");
-            d.perfOverlay = on("SOTC_PERF_OVERLAY") && std::atoi(std::getenv("SOTC_PERF_OVERLAY")) != 0;
+            d.perfOverlay = on("SOTC_PERF_OVERLAY") && std::atoi(ps2_diag::env("SOTC_PERF_OVERLAY")) != 0;
             d.audioLog = static_cast<float>(std::clamp(ps2x::iop::audio_stats::levelFromEnv(), 0, 2));
             if (on("SOTC_BLOOM_SAMEFRAME"))
                 d.bloomSameFrame = std::atoi(std::getenv("SOTC_BLOOM_SAMEFRAME")) != 0;
@@ -200,14 +201,12 @@ namespace native_renderer
             d.fastHooks = !on("SOTC_NATIVE_SLOWHOOKS");
             if (on("SOTC_PACKET_QUICK"))
                 d.packetQuickCheck = std::atoi(std::getenv("SOTC_PACKET_QUICK")) != 0;
-            if (on("SOTC_PS2_LISTS"))
-                d.ps2Lists = std::atoi(std::getenv("SOTC_PS2_LISTS")) != 0;
             if (on("SOTC_GPU_SKIN"))
                 d.gpuSkinning = std::atoi(std::getenv("SOTC_GPU_SKIN")) != 0;
             if (on("SOTC_CAP30"))
-                d.frameCap30 = std::atoi(std::getenv("SOTC_CAP30")) != 0;
+                d.frameCap30 = std::atoi(ps2_diag::env("SOTC_CAP30")) != 0;
             if (on("SOTC_CAP20")) // round 107: Frame rate, Steady 20 (1) or Auto (0)
-                d.frameRate = std::atoi(std::getenv("SOTC_CAP20")) != 0 ? 1.0f : 0.0f;
+                d.frameRate = std::atoi(ps2_diag::env("SOTC_CAP20")) != 0 ? 1.0f : 0.0f;
             if (on("SOTC_RENDER_THREAD"))
                 d.renderThread = std::atoi(std::getenv("SOTC_RENDER_THREAD")) != 0;
             if (on("SOTC_GL_WARM"))
@@ -230,14 +229,14 @@ namespace native_renderer
                                          {"SOTC_GL_KEEP_LAYOUT", &Tuning::glKeepLayout}, {"SOTC_RENDER_PRIO", &Tuning::renderPrio},
                                          {"SOTC_GL_SOFT_CUT", &Tuning::glSoftCut}, {"SOTC_GL_FAR_GUARD", &Tuning::glFarGuard},
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
-                                         {"SOTC_GL_SORT87", &Tuning::glSort87}, {"SOTC_GL_VOL87", &Tuning::glVol87}, {"SOTC_GL_SHMASK87", &Tuning::glShmask87}, {"SOTC_GL_INFLIGHT87", &Tuning::glInflight87},
+                                         {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_GL_INFLIGHT100", &Tuning::glInflight100}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
                 if (on(name))
-                    d.*flag = std::atoi(std::getenv(name)) != 0;
+                    d.*flag = std::atoi(ps2_diag::env(name)) != 0;
             if (on("SOTC_GL_REDRAW"))
-                d.midFrameRedraw = static_cast<float>(std::clamp(std::atoi(std::getenv("SOTC_GL_REDRAW")), 0, 2));
-            if (const char *h = std::getenv("SOTC_HIDE_LAYERS")) // n,n,n
+                d.midFrameRedraw = static_cast<float>(std::clamp(std::atoi(ps2_diag::env("SOTC_GL_REDRAW")), 0, 2));
+            if (const char *h = ps2_diag::env("SOTC_HIDE_LAYERS")) // n,n,n
                 for (const char *c = h; *c;)
                 {
                     d.hiddenLayers |= 1u << (std::atoi(c) & 31);
@@ -325,9 +324,9 @@ namespace native_renderer
                                          {"SOTC_GL_KEEP_LAYOUT", &Tuning::glKeepLayout}, {"SOTC_RENDER_PRIO", &Tuning::renderPrio},
                                          {"SOTC_GL_SOFT_CUT", &Tuning::glSoftCut}, {"SOTC_GL_FAR_GUARD", &Tuning::glFarGuard},
                                          {"SOTC_GL_PRESENT86", &Tuning::glPresent86},
-                                         {"SOTC_GL_SORT87", &Tuning::glSort87}, {"SOTC_GL_VOL87", &Tuning::glVol87}, {"SOTC_GL_SHMASK87", &Tuning::glShmask87}, {"SOTC_GL_INFLIGHT87", &Tuning::glInflight87},
+                                         {"SOTC_GL_VOL87", &Tuning::glVol87},
                                          {"SOTC_GL_BGSMALL87", &Tuning::glBgSmall87}, {"SOTC_GL_OPAQUE88", &Tuning::glOpaque88}, {"SOTC_GL_MIRROR88", &Tuning::glMirror88},
-                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_GL_INFLIGHT100", &Tuning::glInflight100}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
+                                         {"SOTC_GL_DIAG92_PX", &Tuning::glDiag92Px}, {"SOTC_GL_DIAG92_TEX", &Tuning::glDiag92Tex}, {"SOTC_GL_DIAG92_HALF", &Tuning::glDiag92Half}, {"SOTC_GL_NOSCREEN92", &Tuning::glNoScreen92}, {"SOTC_GL_MIRROR93", &Tuning::glMirror93}, {"SOTC_GL_ATOP93", &Tuning::glAtOpaque93}, {"SOTC_GL_POST93", &Tuning::glPost93}, {"SOTC_GL_BLUR93", &Tuning::glBlur93}, {"SOTC_GL_GLOW93", &Tuning::glGlow93}, {"SOTC_GL_BGCOPY94", &Tuning::glBgCopy94}, {"SOTC_GL_GLOW94", &Tuning::glGlow94}, {"SOTC_GL_FX94", &Tuning::glFx94}, {"SOTC_GL_BLOOM94", &Tuning::glBloom94}, {"SOTC_GL_DIAG98", &Tuning::glDiag98}, {"SOTC_GL_AT98", &Tuning::glAt98}, {"SOTC_GL_UNTEX98", &Tuning::glUntex98}, {"SOTC_GL_GLOW98", &Tuning::glGlow98}, {"SOTC_GL_NOFOG98", &Tuning::glNoFog98}, {"SOTC_GL_LOD0_98", &Tuning::glLod0_98}, {"SOTC_GL_PSOFT98", &Tuning::glPlainSoft98}, {"SOTC_CD_AHEAD100", &Tuning::cdAhead100}, {"SOTC_PRIO100", &Tuning::prio100}, {"SOTC_GL_FAT116", &Tuning::glFat116}})
             if (t.*flag != d.*flag)
                 add(std::string(name) + "=" + (t.*flag ? "1" : "0"));
         if (t.holdIncomplete != d.holdIncomplete)
@@ -358,8 +357,6 @@ namespace native_renderer
             add("SOTC_NATIVE_SLOWHOOKS=1");
         if (t.packetQuickCheck != d.packetQuickCheck)
             add(std::string("SOTC_PACKET_QUICK=") + (t.packetQuickCheck ? "1" : "0"));
-        if (t.ps2Lists)
-            add("SOTC_PS2_LISTS=1");
         if (t.gpuSkinning != d.gpuSkinning)
             add(std::string("SOTC_GPU_SKIN=") + (t.gpuSkinning ? "1" : "0"));
         if (t.hiddenLayers)
@@ -715,10 +712,6 @@ namespace native_renderer
                     "With fast hooks: a model packet the game never rewrote is taken as it was while drawn frame after frame (a few of its words checked after a gap, fully one frame in 16); off: the full sample every frame.",
                     "Com ganchos rápidos: um pacote de modelo que o jogo nunca reescreveu é tomado como estava enquanto desenhado quadro após quadro (algumas palavras checadas depois de uma pausa, por inteiro um quadro em 16); desligado: a amostra inteira a cada quadro.",
                     &Tuning::packetQuickCheck, "SOTC_PACKET_QUICK");
-        debugToggle("dbg_ps2_lists", "PS2 display lists", "Listas de exibição do PS2",
-                    "On: the game also builds its PS2 display lists (VIF packets of every model for the VU1, texture uploads, the screen effects' sprites), which nothing draws, as before. Off: only what the game reads back is kept (faster).",
-                    "Ligado: o jogo também monta suas listas de exibição do PS2 (pacotes VIF de cada modelo para a VU1, envios de textura, os sprites dos efeitos de tela), que nada desenha, como antes. Desligado: só o que o jogo lê de volta é mantido (mais rápido).",
-                    &Tuning::ps2Lists, "SOTC_PS2_LISTS");
         debugToggle("dbg_gpu_skin", "GPU skinning", "Skinning na GPU",
                     "OpenGL / Vita: characters posed by the GPU from their bind pose (off: posed on the CPU every frame). Metal always poses on the CPU.",
                     "OpenGL / Vita: personagens posados pela GPU a partir da pose base (desligado: posados na CPU a cada quadro). O Metal sempre posa na CPU.",
@@ -1071,11 +1064,11 @@ namespace native_renderer
 
     bool tuningFromEnv(const TuningItem &item)
     {
-        if (item.env && std::getenv(item.env))
+        if (item.env && ps2_diag::env(item.env)) // (round F1: a release build ignores the player options' variables)
             return true;
-        if (item.inPreset && std::getenv("SOTC_PRESET"))
+        if (item.inPreset && ps2_diag::env("SOTC_PRESET"))
             return true;
-        return !std::strncmp(item.key, "sac_", 4) && std::getenv("SOTC_SACRIFICES"); // (round 36: all of them set at start)
+        return !std::strncmp(item.key, "sac_", 4) && ps2_diag::env("SOTC_SACRIFICES"); // (round 36: all of them set at start)
     }
 
     int tuningChoices(const TuningItem &item) { return choicesOf(item).count; }
@@ -1308,7 +1301,7 @@ namespace
 #if defined(__vita__)
         return true;
 #else
-        const char *gl = std::getenv("SOTC_NATIVE_GL");
+        const char *gl = ps2_diag::env("SOTC_NATIVE_GL");
         return gl && (std::atoi(gl) != 0 || std::string(gl) == "check");
 #endif
     }
@@ -1327,7 +1320,7 @@ namespace
                 g_backend = native_renderer::detail::createGlBackend(g_glMakeCurrent);
                 ps2_stats::bootMark("native renderer: built");
                 std::cerr << "[native] OpenGL renderer " << (g_backend ? "up" : "failed") << std::endl;
-                const char *mode = std::getenv("SOTC_NATIVE_GL");
+                const char *mode = ps2_diag::env("SOTC_NATIVE_GL");
                 if (g_backend && mode && std::string(mode) == "check")
                 {
                     if (auto *metal = native_renderer::detail::createMetalBackend())
@@ -1506,7 +1499,7 @@ namespace native_renderer
             }
             // Round C1 (docs/decomp_c1.md): SOTC_C1MAP=<n>, the threads re-mapped over cores 1-3 (unset / 0: the layout
             // above, unchanged). Core 3 (0x80000) only when SOTC_C1CORE3's test passed (ps2x_c1_core3); without it each
-            // map falls back to the core-3-less map named below. In every map the game thread (and the EE carrier) stays
+            // map falls back to the core-3-less map named below. In every map the game thread stays
             // alone on core 0 and no helper has core 0 in its mask, so no helper can preempt it; priorities unchanged.
             //   1  render alone on core 2; every helper on core 1 (no core 3 needed)
             //   2  render alone on core 2; worker / lane / guest / build / recorder core 1; audio / log / loader / main /
@@ -1524,7 +1517,7 @@ namespace native_renderer
             // the console without the hook the kernel refuses those masks and the thread keeps its cores: logged).
             static const bool force3 = []
             {
-                const char *e = std::getenv("SOTC_C1MAP_FORCE3");
+                const char *e = ps2_diag::env("SOTC_C1MAP_FORCE3");
                 return e && e[0] && e[0] != '0';
             }();
             const bool c3 = c1map > 0 && (force3 || ps2x_c1_core3() != 0);
@@ -1960,16 +1953,28 @@ namespace native_renderer
             {
                 ThreadNaming::SetCurrentThreadName("LogWriter");
                 threads::place(threads::kLog);
+                ps2_hang::iam(ps2_hang::kLog); // round HW1
                 for (;;)
                 {
+                    ps2_hang::mark(ps2_hang::kLog, "sleeps 50 ms");
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                    ps2_hang::mark(ps2_hang::kLog, "writes the ring to err.txt");
                     write();
                 }
             }
         };
         LogRing &logRing()
         {
-            static LogRing *r = new LogRing; // never destroyed (the writer runs to the end)
+            static LogRing *r = []
+            {
+                LogRing *ring = new LogRing; // never destroyed (the writer runs to the end)
+#if defined(__vita__)
+                ps2_hang::noteMutex("log ring", &ring->mutex); // round HW1
+                ps2_hang::noteMutex("log out", &ring->outMutex);
+                ps2_hang::noteLogRing([] { return ps2_hang::LogView{logRing().data.data(), logRing().used, logRing().dropped}; });
+#endif
+                return ring;
+            }();
             return *r;
         }
         bool logAsync()
@@ -2161,48 +2166,12 @@ namespace native_renderer
             return static_cast<int>(o.n);
         }
     }
-    // SOTC_LOG105_CHECK=1 (checking): every fmt105 / logf105 text against
-    // vsnprintf's ([log105c] every 20 000 texts: compared, differ).
-    std::atomic<uint64_t> g_log105Checks{0}, g_log105Differ{0};
-    void check105(const char *mine, int n, size_t room, const char *format, va_list args)
-    {
-        char ref[2048];
-        const int m = std::vsnprintf(ref, std::min(room, sizeof(ref)), format, args);
-        const uint64_t k = g_log105Checks.fetch_add(1, std::memory_order_relaxed) + 1u;
-        if (m != n || std::strcmp(ref, mine) != 0)
-        {
-            const uint64_t d = g_log105Differ.fetch_add(1, std::memory_order_relaxed);
-            if (d < 10u)
-            {
-                char line[4300];
-                std::snprintf(line, sizeof(line), "[log105c] DIFFERS (%d / %d):\n  fmt105 %s\n  printf %s\n", n, m, mine, ref);
-                logBytes(line, std::strlen(line));
-            }
-        }
-        if (k % 20000u == 0u)
-        {
-            char line[128];
-            std::snprintf(line, sizeof(line), "[log105c] %llu texts compared, %llu differ\n", (unsigned long long)k,
-                          (unsigned long long)g_log105Differ.load(std::memory_order_relaxed));
-            logBytes(line, std::strlen(line));
-        }
-    }
-    bool check105On()
-    {
-        static const bool on = ps2_diag::env("SOTC_LOG105_CHECK") && std::atoi(ps2_diag::env("SOTC_LOG105_CHECK")) != 0;
-        return on;
-    }
     int fmt105(char *out, size_t room, const char *format, ...)
     {
         va_list args;
         va_start(args, format);
-        va_list again;
-        va_copy(again, args);
         const int n = vfmt105(out, room, format, args);
         va_end(args);
-        if (check105On() && room && room <= 2048u)
-            check105(out, n, room, format, again);
-        va_end(again);
         return n;
     }
     void logf105(const char *format, ...)
@@ -2216,13 +2185,8 @@ namespace native_renderer
             va_end(args);
             return;
         }
-        va_list again;
-        va_copy(again, args);
         int n = vfmt105(line, sizeof(line), format, args);
         va_end(args);
-        if (check105On())
-            check105(line, n, sizeof(line), format, again);
-        va_end(again);
         if (n <= 0)
             return;
         if (static_cast<size_t>(n) >= sizeof(line))
@@ -2315,7 +2279,7 @@ namespace native_renderer
             std::freopen("ux0:data/celosia/log.txt", "a", stdout);
             std::setvbuf(stdout, nullptr, _IOLBF, 0);
         };
-        const char *e = std::getenv("SOTC_LOG_STDERR");
+        const char *e = ps2_diag::env("SOTC_LOG_STDERR");
         if (!logAsync() || (e && std::atoi(e) == 0))
             return;
         std::fflush(stderr);
@@ -2395,12 +2359,14 @@ namespace native_renderer
         void loop()
         {
             ThreadNaming::SetCurrentThreadName("BuildWorker");
-            setRaceLabel("build worker");
             // Off core 0 (the game thread's); the render thread has core 2.
             threads::place(threads::kBuild);
+            ps2_hang::iam(ps2_hang::kBuild); // round HW1
+            ps2_hang::noteMutex("builds", &mutex);
             for (;;)
             {
                 Job job;
+                ps2_hang::mark(ps2_hang::kBuild, "waits for a build");
                 {
                     std::unique_lock<std::mutex> lock(mutex);
                     while (todo.empty())
@@ -2430,6 +2396,7 @@ namespace native_renderer
                     job = std::move(todo.front());
                     todo.pop_front();
                 }
+                ps2_hang::mark(ps2_hang::kBuild, "in a build");
                 if (job.w)
                     job.w->work();
                 std::lock_guard<std::mutex> lock(mutex);
@@ -2607,74 +2574,11 @@ namespace native_renderer
         return a.anyPending() && a.pending.count(id);
     }
 
-    // SOTC_RACE_CHECK=1 (debugging, round 55): the frame's recording (meshes,
-    // the vertex room, draws, uploads) used by two threads at once, or by one
-    // while another thread's frameMesh room is still open (its arena can move
-    // under it): counted and the first ones printed.
-    std::atomic<int> g_raceDepth{0};
-    std::atomic<const void *> g_raceRoomOwner{nullptr};
-    thread_local char t_raceTag = 0;
-    thread_local const char *t_raceLabel = nullptr;
-    inline const char *threadLabel() { return t_raceLabel ? t_raceLabel : "unnamed"; }
-    std::atomic<uint64_t> g_races{0};
-    std::atomic<const char *> g_raceHolder{nullptr}, g_raceRoomWhat{nullptr};
-    std::atomic<const void *> g_raceHolderThread{nullptr};
-    bool raceCheckOn()
-    {
-        static const bool on = ps2_diag::env("SOTC_RACE_CHECK") != nullptr; // (first use is after the Vita's env.txt)
-        return on;
-    }
-    thread_local int t_raceNest = 0; // this thread's own nesting (beginFrame -> uploads, drawMulti -> draw)
-    struct RaceScope
-    {
-        bool on;
-        explicit RaceScope(const char *what) : on(raceCheckOn() && t_raceNest++ == 0)
-        {
-            if (!on)
-            {
-                if (raceCheckOn() && t_raceNest == 0)
-                    ++t_raceNest; // (balanced by the destructor)
-                return;
-            }
-            const int depth = g_raceDepth.fetch_add(1, std::memory_order_acq_rel);
-            const void *owner = g_raceRoomOwner.load(std::memory_order_acquire);
-            const char *other = g_raceHolder.load(std::memory_order_relaxed);
-            const void *otherThread = g_raceHolderThread.load(std::memory_order_relaxed);
-            if (depth == 0)
-            {
-                g_raceHolder.store(what, std::memory_order_relaxed);
-                g_raceHolderThread.store(&t_raceTag, std::memory_order_relaxed);
-            }
-            if (depth != 0 || (owner && owner != &t_raceTag))
-            {
-                const uint64_t n = g_races.fetch_add(1, std::memory_order_relaxed) + 1u;
-                if (n <= 60u || (n & 1023u) == 0u)
-                    std::fprintf(stderr, "[race] %s from thread %p (%s): %s %s from %p (%llu so far)\n", what, static_cast<const void *>(&t_raceTag),
-                                 threadLabel(), depth != 0 ? "while" : "with the vertex room open by", depth != 0 ? (other ? other : "?") : g_raceRoomWhat.load(),
-                                 depth != 0 ? otherThread : owner, (unsigned long long)n);
-            }
-        }
-        ~RaceScope()
-        {
-            if (on)
-                g_raceDepth.fetch_sub(1, std::memory_order_acq_rel);
-            if (raceCheckOn())
-                --t_raceNest;
-        }
-    };
-    inline void raceRoom(bool open)
-    {
-        if (raceCheckOn())
-            g_raceRoomOwner.store(open ? &t_raceTag : nullptr, std::memory_order_release);
-    }
-    // The thread's name, for the [race] lines.
-    void setRaceLabel(const char *label) { t_raceLabel = label; }
     // While the scene recorder records, what it has not got yet is "not
     // there": the hooks build and upload it again, and it is recorded.
     inline bool recorded(uint64_t id) { return !native_recorder::active() || native_recorder::front::known(id); }
     bool hasMesh(uint64_t id)
     {
-        RaceScope race("hasMesh");
         return backend() && ((g_backend->hasMesh(id) && recorded(id)) || asyncPending(id));
     }
     bool meshKnown(uint64_t id) { return backend() && g_backend->hasMesh(id) && recorded(id); }
@@ -2687,20 +2591,10 @@ namespace native_renderer
         uint64_t frames = 0, staticMeshes = 0, staticBytes = 0, frameMeshes = 0, frameBytes = 0, textures = 0, textureBytes = 0, draws = 0;
     } g_uploads;
     std::vector<uint64_t> *g_drawTap = nullptr;
-    Vertex *g_tapFrameMesh = nullptr;
     bool g_drawTapOnly = false;
     void setDrawTap(std::vector<uint64_t> *tap) { g_drawTap = tap; }
     std::vector<uint64_t> *drawTap() { return g_drawTap; }
     void setDrawTapOnly(bool only) { g_drawTapOnly = only; }
-    void (*g_drawCheck)() = nullptr;
-    void setDrawCheck(void (*check)()) { g_drawCheck = check; }
-    // SOTC_DIFFTEST_DRAWS=2: the per-frame meshes' vertices and the skin
-    // palettes too (some are made once a frame: only the first leg has them).
-    bool tapMeshes()
-    {
-        static const bool on = ps2_diag::env("SOTC_DIFFTEST_DRAWS") && std::atoi(ps2_diag::env("SOTC_DIFFTEST_DRAWS")) >= 2;
-        return on;
-    }
     uint64_t tapHash(uint64_t h, const void *p, size_t n)
     {
         const uint8_t *b = static_cast<const uint8_t *>(p);
@@ -2710,9 +2604,6 @@ namespace native_renderer
     }
     void uploadMesh(uint64_t id, const Vertex *vertices, uint32_t count, bool perFrame)
     {
-        RaceScope race("uploadMesh");
-        if (g_drawTap && perFrame && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, vertices, static_cast<size_t>(count) * sizeof(Vertex)));
         if (g_uploads.on)
         {
             (perFrame ? g_uploads.frameMeshes : g_uploads.staticMeshes) += 1;
@@ -2736,19 +2627,13 @@ namespace native_renderer
     }
     Vertex *frameMesh(uint32_t count)
     {
-        RaceScope race("frameMesh");
         Vertex *v = backend() ? g_backend->frameMesh(count) : nullptr;
-        raceRoom(v != nullptr);
-        if (v && raceCheckOn())
-            g_raceRoomWhat.store(threadLabel(), std::memory_order_relaxed);
-        g_tapFrameMesh = v;
         if (native_recorder::active())
             native_recorder::front::frameMeshRoom(v, nullptr, 0);
         return v;
     }
     uint32_t *frameMeshIndices(uint32_t count, uint32_t &base)
     {
-        RaceScope race("frameMeshIndices");
         base = 0;
         uint32_t *indices = backend() ? g_backend->frameMeshIndices(count, base) : nullptr;
         if (native_recorder::active() && indices)
@@ -2757,10 +2642,6 @@ namespace native_renderer
     }
     void commitFrameMesh(uint64_t id, uint32_t count, uint32_t indexCount)
     {
-        RaceScope race("commitFrameMesh");
-        raceRoom(false);
-        if (g_drawTap && g_tapFrameMesh && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, g_tapFrameMesh, static_cast<size_t>(count) * sizeof(Vertex)));
         const uint64_t bytes = static_cast<uint64_t>(count) * sizeof(Vertex) + static_cast<uint64_t>(indexCount) * 4u;
         if (g_uploads.on)
         {
@@ -2782,7 +2663,6 @@ namespace native_renderer
     bool gpuSkinning() { return tuning().gpuSkinning && backend() && g_backend->canSkin(); }
     void uploadSkinnedMesh(uint64_t id, const SkinVertex *vertices, uint32_t count, const uint32_t *indices, uint32_t indexCount)
     {
-        RaceScope race("uploadSkinnedMesh");
         if (native_recorder::active())
             native_recorder::front::skinnedMesh(id, vertices, count, indices, indexCount);
         if (!backend())
@@ -2799,9 +2679,6 @@ namespace native_renderer
     }
     uint32_t framePalette(const float *qwords, uint32_t count)
     {
-        RaceScope race("framePalette");
-        if (g_drawTap && tapMeshes())
-            g_drawTap->push_back(tapHash(0xcbf29ce484222325ull, qwords, static_cast<size_t>(count) * 16u));
         const uint32_t handle = backend() ? g_backend->framePalette(qwords, count) : 0u;
         if (native_recorder::active())
             native_recorder::front::palette(handle, qwords, count, false);
@@ -2816,19 +2693,15 @@ namespace native_renderer
     }
     void cancelFrameMesh()
     {
-        RaceScope race("cancelFrameMesh");
-        raceRoom(false);
         if (backend())
             g_backend->cancelFrameMesh();
     }
     bool hasTexture(uint64_t id)
     {
-        RaceScope race("hasTexture");
         return backend() && ((g_backend->hasTexture(id) && recorded(id)) || asyncPending(id));
     }
     void uploadTexture(uint64_t id, uint32_t width, uint32_t height, const uint8_t *rgba, uint32_t levels)
     {
-        RaceScope race("uploadTexture");
         if (g_uploads.on)
         {
             ++g_uploads.textures;
@@ -2836,6 +2709,18 @@ namespace native_renderer
         }
         if (native_recorder::active())
             native_recorder::front::texture(id, width, height, rgba, levels);
+#if defined(__APPLE__)
+        // SOTC_TEX_DUMP=<dir> (debugging, round W2): every texture as <dir>/<id>.rgba, its levels one after another.
+        static const char *texDump = ps2_diag::env("SOTC_TEX_DUMP");
+        if (texDump)
+            if (FILE *f = std::fopen((std::string(texDump) + "/" + [&] { char n[24]; std::snprintf(n, sizeof(n), "%016llx", static_cast<unsigned long long>(id)); return std::string(n); }() + ".rgba").c_str(), "wb"))
+            {
+                std::fprintf(f, "%u %u\n", width, height);
+                for (uint32_t l = 0, w = width, h = height, at = 0; l < std::max(levels, 1u) && w && h; at += w * h * 4u, w /= 2u, h /= 2u, ++l)
+                    std::fwrite(rgba + at, 1, static_cast<size_t>(w) * h * 4u, f);
+                std::fclose(f);
+            }
+#endif
         if (!backend())
             return;
         if (!tuning().frameTiming())
@@ -2862,9 +2747,6 @@ namespace native_renderer
 
     void beginFrame()
     {
-        if (!t_raceLabel)
-            t_raceLabel = "game (beginFrame)";
-        RaceScope race("beginFrame");
         if (g_dumpState == 1)
         {
             g_dumpFile = std::fopen(g_dumpPath.c_str(), "w");
@@ -2892,19 +2774,19 @@ namespace native_renderer
     {
         // 2D draws are batched and flushed by the next draw of a frame, wherever
         // that falls (their content comes from guest packets, which a difftest
-        // compares itself): the 3D draws only, unless =2.
-        if (s.screen && !tapMeshes())
+        // compares itself): the 3D draws only.
+        if (s.screen)
             return;
         uint64_t h = 0xcbf29ce484222325ull;
         // A per-frame mesh's id is a family tag (top byte) and a frame counter
-        // (the skinned draws 1 << 63, the particles 1 << 58 ...): the tag only
-        // (=2: its vertices were hashed at its commit). Packet ids are hashes.
+        // (the skinned draws 1 << 63, the particles 1 << 58 ...): the tag only.
+        // Packet ids are hashes.
         const uint64_t id = (mesh & 0x00FFFFFFFF000000ull) == 0u ? (mesh & 0xFF00000000000000ull) : mesh;
         h = tapHash(h, &id, 8);
         h = tapHash(h, &s.texture, 8);
-        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
+        const uint32_t ints[] = {s.clamp, static_cast<uint32_t>(s.blend), s.order, s.background, s.noVertexFog, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay, s.screen,
                                  s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.fresnel, s.screenCopy,
-                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit};
+                                 s.previousFrame, s.skinPaletteCount, s.skinPalette != 0u, s.lit, s.mirrorBlur};
         h = tapHash(h, ints, sizeof(ints));
         const float floats[] = {s.opacity, s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.shadow, s.reflectionTint[0], s.reflectionTint[1],
                                 s.reflectionTint[2], s.reflectionTint[3], s.mirrorRipple[0], s.mirrorRipple[1]};
@@ -2913,19 +2795,6 @@ namespace native_renderer
         if (s.lit || s.fresnel)
             h = tapHash(h, s.light, sizeof(s.light));
         g_drawTap->push_back(h);
-        // SOTC_DIFFTEST_DRAWS_LOG=1: the first draws of each leg, readable (debugging the tap).
-        // =<n>: the draws from the n-th on.
-        static const long logFrom = ps2_diag::env("SOTC_DIFFTEST_DRAWS_LOG") ? std::atol(ps2_diag::env("SOTC_DIFFTEST_DRAWS_LOG")) : -1;
-        if (logFrom >= 0 && g_drawTap->size() >= static_cast<size_t>(logFrom) && g_drawTap->size() < static_cast<size_t>(logFrom) + 4u)
-        {
-            uint64_t ch = tapHash(0xcbf29ce484222325ull, clip, 64), lh = tapHash(0xcbf29ce484222325ull, s.light, sizeof(s.light));
-            std::fprintf(stderr, "[tap %p #%zu] mesh %016llx tex %016llx order %u blend %d op %08x clip %016llx light %016llx lit %d fres %d scr %d uv %g %g lod %g %g %g tint %g %g %g %g skin %u/%u flags %d%d%d%d%d%d%d%d%d%d%d%d\n",
-                         (void *)g_drawTap, g_drawTap->size(), (unsigned long long)mesh, (unsigned long long)s.texture, s.order, (int)s.blend,
-                         *reinterpret_cast<const uint32_t *>(&s.opacity), (unsigned long long)ch, (unsigned long long)lh, s.lit, s.fresnel, s.screen,
-                         s.uvOffset[0], s.uvOffset[1], s.lodK, s.lodScale, s.maxLod, s.reflectionTint[0], s.reflectionTint[1], s.reflectionTint[2],
-                         s.reflectionTint[3], s.skinPalette, s.skinPaletteCount, s.clamp, s.background, s.fogged, s.writeDepth, s.noDepthWrite, s.overlay,
-                         s.screenDepthTest, s.shadowVolume, s.reflectionSource, s.reflectionSample, s.refractionSample, s.screenCopy);
-        }
     }
 
     void dumpDraw(uint64_t mesh, const float clip[16], const DrawState &state)
@@ -2952,9 +2821,6 @@ namespace native_renderer
     inline bool heldTexture(uint64_t id) { return id && asyncPending(id) && !(native_recorder::active() && backend() && g_backend->hasTexture(id)); }
     void draw(uint64_t mesh, const float clip[16], const DrawState &state)
     {
-        RaceScope race("draw");
-        if (g_drawCheck)
-            g_drawCheck();
         if (g_drawTap)
         {
             tapDraw(mesh, clip, state);
@@ -3005,11 +2871,8 @@ namespace native_renderer
     }
     void drawMulti(const uint64_t *meshes, uint32_t count, const float clip[16], const DrawState &state)
     {
-        RaceScope race("drawMulti");
         if (count == 1u)
             return draw(meshes[0], clip, state);
-        if (g_drawCheck)
-            g_drawCheck();
         if (g_drawTap)
         {
             for (uint32_t i = 0; i < count; ++i)
@@ -3107,8 +2970,6 @@ namespace native_renderer
     }
     void addScreenBlur(const ScreenBlur &blur)
     {
-        if (g_drawCheck)
-            g_drawCheck();
         if (native_recorder::active())
             native_recorder::front::blur(blur);
         if (backend())
@@ -3130,7 +2991,6 @@ namespace native_renderer
     }
     void endFrame(uint32_t width, uint32_t height)
     {
-        RaceScope race("endFrame");
         z4br::Part z4Pre(z4br::kHoPre); // round Z4
         g_lastFrameDraws.store(g_frameDraws.exchange(0u, std::memory_order_relaxed), std::memory_order_relaxed);
         if (g_asyncBuilds)
@@ -3138,7 +2998,7 @@ namespace native_renderer
         // SOTC_QUALITY_CYCLE=N (comparing the quality settings on one scene,
         // e.g. the game paused): every N frames the next of these; the log
         // says which ([quality] lines).
-        static const int cycle = std::getenv("SOTC_QUALITY_CYCLE") ? std::atoi(std::getenv("SOTC_QUALITY_CYCLE")) : 0;
+        static const int cycle = ps2_diag::env("SOTC_QUALITY_CYCLE") ? std::atoi(ps2_diag::env("SOTC_QUALITY_CYCLE")) : 0;
         if (cycle > 0)
         {
             static uint64_t frames = 0;
@@ -3166,7 +3026,7 @@ namespace native_renderer
         // SOTC_SCALE_CYCLE=N (testing a live resolution change, round 25):
         // every N frames the next render scale of 0.5, 1, 1.5, 2 (up to
         // kMaxRenderScale), as the menu's Resolution item sets it.
-        static const int scaleCycle = std::getenv("SOTC_SCALE_CYCLE") ? std::atoi(std::getenv("SOTC_SCALE_CYCLE")) : 0;
+        static const int scaleCycle = ps2_diag::env("SOTC_SCALE_CYCLE") ? std::atoi(ps2_diag::env("SOTC_SCALE_CYCLE")) : 0;
         if (scaleCycle > 0)
         {
             static uint64_t frames = 0;

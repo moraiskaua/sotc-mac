@@ -32,8 +32,6 @@
 // - iosFTOI4Vector (0x1be700): vftoi4 of the quadword at a1 to a0 (vf5 /
 //   vf6 as the code leaves them).
 #include "sotc_decomp.h"
-#include "typed_a8_nchk.h" // a8: A8_NCHK
-#include "typed_a6_nchk.h" // a6: A6_NCHK
 #include "a9cmp.h"
 #include "s9rt.h"
 #include "d1_native.h"
@@ -78,7 +76,6 @@ namespace decomp_leaves
 
     void curCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A8_NCHK(0x01160F68u); // round A8: a check build compares the typed function made from its MIPS (typed_a8_nchk.h)
         if (!sotc_decomp::leavesOn())
             return sotc_decomp::recompiled(kCurCameraContext)(rdram, ctx, runtime);
         uint32_t v1;
@@ -90,7 +87,6 @@ namespace decomp_leaves
 
     void gluCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A6_NCHK(0x0108F518u); // round A6: a check build compares the typed function made from its MIPS (typed_a6_nchk.h)
         if (!sotc_decomp::leavesOn())
             return sotc_decomp::recompiled(kGluCameraContext)(rdram, ctx, runtime);
         WRITE64(GPR_U32(ctx, 29) - 0x10u, GPR_U64(ctx, 31)); // its frame's ra
@@ -374,11 +370,6 @@ namespace decomp_leaves
         {
             ++s9rt::g_st.copies;
             s9rt::copyBytes(rdram + to, rdram + from, kBytes);
-            if (__builtin_expect(s9rt::g_check, 0))
-            {
-                ++s9rt::g_st.checks;
-                s9rt::g_st.differ += std::memcmp(rdram + to, rdram + from, kBytes) != 0;
-            }
         }
         else
         {
@@ -519,7 +510,7 @@ namespace decomp_leaves
 // d1::add / d1::lt (FPU_ADD_S / FPU_C_OLT_S: x is finite there, |x| < 2^23, so the sum is finite) -> math 2 sites; the
 // adapter writes f0 / f1 / f12, the condition bit and v0 exactly where the old body does.
 // gamecore_sub_014274A8: the 0x654-byte camera parameter record copied (round S9's copy when s9rt kCopy is on, else
-// memcpy: the same bytes) on d1::Mem, v0 the last word. Overlapping or out-of-RAM records, SOTC_S9_CHECK, leaves off: the
+// memcpy: the same bytes) on d1::Mem, v0 the last word. Overlapping or out-of-RAM records, leaves off: the
 // old body.
 namespace decomp_leaves
 {
@@ -632,7 +623,7 @@ namespace decomp_leaves
     {
         constexpr uint32_t kBytes = 0x654u;
         const uint32_t to = GPR_U32(ctx, 4), from = GPR_U32(ctx, 5);
-        if (!sotc_decomp::leavesOn() || s9rt::g_check || to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes ||
+        if (!sotc_decomp::leavesOn() || to >= PS2_RAM_SIZE - kBytes || from >= PS2_RAM_SIZE - kBytes ||
             (to < from + kBytes && from < to + kBytes))
             return cameraParamCopy(rdram, ctx, runtime);
         ++c_d3CamParamCopy.n;

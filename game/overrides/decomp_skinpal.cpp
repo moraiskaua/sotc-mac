@@ -17,8 +17,6 @@
 #include "sotc_decomp.h"
 #include "d1_native.h"
 #include "sotc_pf141.h"
-#include "s14hook.h"
-#include "p1_chara.h"
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -74,7 +72,6 @@ namespace decomp_skinpal
             if (inRam(d, 0x10u))
             {
                 s4disp::paletteWritten(ram.u32(d + 0xCu));
-                s14hook::invalidate(ram.u32(d + 0xCu)); // round S14: valid again only once the loop below writes it
             }
         }
         if (!inRam(object, 0x1B8u) || ram.u32(object + 0x194u) != 0u)
@@ -121,42 +118,18 @@ namespace decomp_skinpal
         uint32_t i = 0u;
         if (bones)
         {
-            // Round S14 (s14hook.h kPalette): the rows into the chain's host record too, where the hook takes them.
-            s14hook::Chain *const host = s14hook::on(s14hook::kPalette) ? s14hook::begin(rdram, model, palette, static_cast<uint32_t>(bones)) : nullptr;
-            float *const hostRows = host ? host->rows.data() : nullptr;
-            const int32_t *const boneRow = host ? host->boneRow.data() : nullptr;
             const __m128 raw[4] = {ram.q(camera), ram.q(camera + 0x10u), ram.q(camera + 0x20u), ram.q(camera + 0x30u)};
             const vu::Rows rows = vu::clampRows(raw);
             __m128 r[4], acc = ctx->vu0_acc;
             uint32_t at = bonesAt;
-            // Round P1 (p1chara): the bone matrices' and the palette's lines two bones on asked ahead (prefetch only).
-            const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
-            if (p1)
-                ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
             for (; i < static_cast<uint32_t>(bones); ++i, at += 0x40u)
             {
-                if (p1 && i + 2u < static_cast<uint32_t>(bones))
-                {
-                    const uint32_t nx = at + 0x80u, po = palette + (((i + 2u) * 4u + ((i + 3u) >> 6)) << 4);
-                    __builtin_prefetch(rdram + (nx & PS2_RAM_MASK));
-                    __builtin_prefetch(rdram + ((nx + 0x20u) & PS2_RAM_MASK));
-                    __builtin_prefetch(rdram + (po & PS2_RAM_MASK), 1);
-                    __builtin_prefetch(rdram + ((po + 0x20u) & PS2_RAM_MASK), 1);
-                }
                 for (int k = 0; k < 4; ++k)
                     r[k] = vu::apply(rows, ram.q(at + k * 0x10u), &acc);
                 const uint32_t out = palette + ((i * 4u + ((i + 1u) >> 6)) << 4);
                 for (int k = 0; k < 4; ++k)
                     ram.putq(out + k * 0x10u, r[k]);
-                if (hostRows && boneRow[i] >= 0)
-                {
-                    float *const to = hostRows + boneRow[i] * 4;
-                    for (int k = 0; k < 4; ++k)
-                        _mm_storeu_ps(to + k * 4, r[k]);
-                }
             }
-            if (host)
-                s14hook::finish(rdram, host);
             for (int k = 0; k < 4; ++k)
             {
                 ctx->vu0_vf[14 + k] = raw[k];
@@ -186,10 +159,15 @@ SOTC_DECOMP_AB_FUNCTION(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw);
 D1_ALIAS(0x010F3CF0u, dispSkinned, decomp_skinpal::skinnedSw, decomp_skinpal::skinned);
 
 // ---- Round D1 (d1native, SOTC_D1NATIVE=1): the palette loop as a typed core ---------------------------------------------
-// The checks, the hooks (S4 / S14 / pf141 / P1 as before), the camera context call and the recompiled tail stay the old
+// The checks, the hooks (S4 / S14 / pf141 as before), the camera context call and the recompiled tail stay the old
 // body's; the loop (four matrix-vector products a bone: vmulax / vmadday / vmaddaz / vmaddw of the camera's rows) is
 // d1 vec4 math on d1::Mem: the operand clamps left out (finite data), each product and sum a NEON op with its result
 // clamp, as vu::apply's mulN / addN.
+namespace t2b // round T2 (t2_bridge.cpp)
+{
+    const float *palette(uint8_t *ram, int lane, uint32_t object, uint32_t bonesAt, int bones, const __m128 *camera, __m128 *lastR, __m128 &acc);
+    void publishPalette(uint8_t *ram, uint32_t palette, int bones, const float *rows);
+}
 namespace decomp_skinpal
 {
     D1_COUNTER(c_d1Skinned, "dispSkinned");
@@ -201,22 +179,13 @@ namespace decomp_skinpal
         __m128 acc;
     };
 
-    // Bones [0, bones) of bonesAt times the camera's rows into the palette (+1 qword after every 64 bones); the S14 host
-    // rows too when given; p1: the lines two bones on asked ahead.
-    void paletteCore(const d1::Mem m, D1Palette &p, uint32_t bonesAt, uint32_t palette, uint32_t bones, float *hostRows, const int32_t *boneRow, bool p1)
+    // Bones [0, bones) of bonesAt times the camera's rows into the palette (+1 qword after every 64 bones).
+    void paletteCore(const d1::Mem m, D1Palette &p, uint32_t bonesAt, uint32_t palette, uint32_t bones)
     {
         const __m128 r0 = p.rows[0], r1 = p.rows[1], r2 = p.rows[2], r3 = p.rows[3];
         uint32_t at = bonesAt;
         for (uint32_t i = 0; i < bones; ++i, at += 0x40u)
         {
-            if (p1 && i + 2u < bones)
-            {
-                const uint32_t nx = at + 0x80u, po = palette + (((i + 2u) * 4u + ((i + 3u) >> 6)) << 4);
-                __builtin_prefetch(m.at<uint8_t>(nx));
-                __builtin_prefetch(m.at<uint8_t>(nx + 0x20u));
-                __builtin_prefetch(m.at<uint8_t>(po), 1);
-                __builtin_prefetch(m.at<uint8_t>(po + 0x20u), 1);
-            }
             const uint32_t out = palette + ((i * 4u + ((i + 1u) >> 6)) << 4);
             for (uint32_t k = 0; k < 4u; ++k)
             {
@@ -229,8 +198,6 @@ namespace decomp_skinpal
             }
             for (uint32_t k = 0; k < 4u; ++k)
                 m.set<__m128>((out + k * 0x10u) & ~0xFu, p.r[k]);
-            if (hostRows && boneRow[i] >= 0)
-                std::memcpy(hostRows + boneRow[i] * 4, p.r, sizeof(p.r));
         }
     }
 
@@ -246,7 +213,6 @@ namespace decomp_skinpal
             if (inRam(d, 0x10u))
             {
                 s4disp::paletteWritten(m.get<uint32_t>(d + 0xCu));
-                s14hook::invalidate(m.get<uint32_t>(d + 0xCu)); // round S14: valid again only once the loop below writes it
             }
         }
         if (!inRam(object, 0x1B8u) || m.get<uint32_t>(object + 0x194u) != 0u)
@@ -293,22 +259,23 @@ namespace decomp_skinpal
         uint32_t i = 0u;
         if (bones)
         {
-            // Round S14 (s14hook.h kPalette): the rows into the chain's host record too, where the hook takes them.
-            s14hook::Chain *const host = s14hook::on(s14hook::kPalette) ? s14hook::begin(rdram, model, palette, static_cast<uint32_t>(bones)) : nullptr;
-            float *const hostRows = host ? host->rows.data() : nullptr;
-            const int32_t *const boneRow = host ? host->boneRow.data() : nullptr;
             D1Palette p;
             for (uint32_t k = 0; k < 4u; ++k)
                 p.rows[k] = m.q((camera + k * 0x10u) & ~0xFu);
             p.acc = ctx->vu0_acc;
-            // Round P1 (p1chara): the bone matrices' and the palette's lines two bones on asked ahead (prefetch only).
-            const bool p1 = sotc_decomp::p1charaOn() && sotc_decomp::lane(runtime) == 0;
-            if (p1)
-                ++p1chara::g_st.palettes, p1chara::g_st.paletteBones += static_cast<uint64_t>(bones);
-            paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones), hostRows, boneRow, p1);
+            // Round T2 (SOTC_T2, on; t2_chara.h): the native palette (t2::palette on the character's host skin rows) first;
+            // its rows published to the guest palette.
+            __m128 t2last[4], t2acc;
+            if (const float *t2rows = t2b::palette(rdram, sotc_decomp::lane(runtime), object, bonesAt, bones, p.rows, t2last, t2acc))
+            {
+                t2b::publishPalette(rdram, palette, bones, t2rows);
+                for (int k = 0; k < 4; ++k)
+                    p.r[k] = t2last[k];
+                p.acc = t2acc;
+            }
+            else
+                paletteCore(m, p, bonesAt, palette, static_cast<uint32_t>(bones));
             i = static_cast<uint32_t>(bones);
-            if (host)
-                s14hook::finish(rdram, host);
             for (int k = 0; k < 4; ++k)
             {
                 ctx->vu0_vf[14 + k] = p.rows[k];

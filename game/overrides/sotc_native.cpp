@@ -1,6 +1,6 @@
 #include <tuple>
+#include "t1_core.h" // round T1
 #include "sotc_replay.h"
-#include "s12_draw.h"
 #include "d1_native.h" // round D1: the D1 bodies' run counts (SOTC_D1_LOG)
 // Shadow of the Colossus: models drawn by the native renderer
 // (runtime/native_renderer.h) straight from the game's own model data, read
@@ -42,17 +42,11 @@
 #include "runtime/ps2_fast_paths.h"
 #include "ps2x/iop/audio_stats.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 #include "runtime/ee_scheduler.h"
 #include "sotc_prof.h"
 #include "sotc_decomp.h"
 #include "sotc_worker.h"
-#include "s5_particles.h"
-#include "p2_particles.h"
-#include "p3_par.h"
-#include "p4_move.h" // round P4 (PS2X_P4_CHECK: SOTC_READ_TRACK below)
-#if PS2X_P4_CHECK && !defined(SOTC_READ_TRACK)
-#define SOTC_READ_TRACK 1
-#endif
 #include "s6_coll.h"
 namespace char104 // round 104 (decomp_char104.cpp)
 {
@@ -93,11 +87,6 @@ namespace char104 // round 104 (decomp_char104.cpp)
 #include <set>
 #include <string>
 #include <sys/stat.h>
-#if !defined(__vita__)
-#include <signal.h>
-#include <sys/mman.h>
-#include <unistd.h>
-#endif
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -112,43 +101,11 @@ extern "C" void ps2x_m1_pmu_tick(unsigned long long frame); // ps2_vita_runtime.
 #include <vector>
 #include "a9sweep.h"
 #include "s9rt.h"
+namespace decomp_subthread
+{
+    int report(char *out, size_t size); // round CO1: the script sub-threads' host stack (decomp_subthread.cpp)
+}
 #include "s11rt.h"
-#include "s13mot.h"
-#include "s14hook.h"
-#include "s17iop.h"
-#include "s16plan.h"
-namespace b1sound
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B1 (b1_sound.cpp): the carrier's switch for the next frame, the log
-}
-namespace b2load
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B2 (b2_load.cpp): the loader thread's carrier switch, the log
-}
-namespace b3threads
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B3 (b3_threads.cpp): the t4 / t5 / t10 / t9 carriers' switch, the log
-}
-namespace b6sync
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B6 (b6_sync.cpp): the host message boxes / semaphore calls' switch, the log
-}
-namespace b7irq
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B7 (b7_irq.cpp): the host interrupt handlers' / checkpoint part's switch, the log
-}
-namespace b8sched
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B8 (b8_sched.cpp): the record-less deliveries' / in-place gate's switch, the log
-}
-namespace b9loop
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B9 (b9_loop.cpp): the one-turn deliveries' / ready bitmap's switch, the log
-}
-namespace b10switch
-{
-    void frame(uint64_t frame, uint8_t *rdram); // round B10 (b10_switch.cpp): the switch without the loop top, the log
-}
 // Round N5 (EeScheduler.cpp): n5sched's per-frame state and the [n5] log period (declared here, not in ee_scheduler.h,
 // so the recompiled code that includes the runtime headers is not rebuilt for them).
 extern uint32_t g_ps2xN5Sched;
@@ -161,86 +118,44 @@ Ps2N4Stats g_ps2N4Stats;
 static uint32_t g_n4Log = 0u;   // round N4b: SOTC_N4_LOG=<frames>: the [n4] line
 static uint64_t g_n4Frames[2] = {0, 0}; // frames with n4native off / on (while NOCHK is on)
 // Round A1 (typed_a1_rt.h): the switch a1typed's flag, its log (SOTC_A1_LOG=<frames>: the [a1] line) and frame counts.
-#include "typed_a1_rt.h" // g_a1Typed, PS2X_A1_CHECK
-#if PS2X_A1_CHECK
-void a1ckReport(unsigned long long frame); // a1_typed_check.cpp
-#endif
+#include "typed_a1_rt.h" // g_a1Typed
 static uint32_t g_a1Log = 0u;
 static uint64_t g_a1Frames[2] = {0, 0};
 // Round A2 (typed_a2_rt.h): the switch a2typed's flag and frame counts (its log rides on SOTC_A1_LOG: the [a2] line).
-#include "typed_a2_rt.h" // g_a2Typed, PS2X_A2_CHECK
-#if PS2X_A2_CHECK
-void a2ckReport(unsigned long long frame); // a2_typed_check.cpp
-#endif
+#include "typed_a2_rt.h" // g_a2Typed
 static uint64_t g_a2Frames[2] = {0, 0};
 // Round A3 (typed_a3_rt.h): the switch a3typed's flag and frame counts (the [a3] line, on SOTC_A1_LOG).
-#include "typed_a3_rt.h" // g_a3Typed, PS2X_A3_CHECK
-#if PS2X_A3_CHECK
-void a3ckReport(unsigned long long frame); // a3_typed_check.cpp
-#endif
+#include "typed_a3_rt.h" // g_a3Typed
 static uint64_t g_a3Frames[2] = {0, 0};
 static uint64_t g_n3Frames[2] = {0, 0}; // round A4: frames with N3's direct calls off / on (the [a2] line)
 // Round A4 (typed_a4_rt.h): the switch a4typed's flag and frame counts (the [a4] line, on SOTC_A1_LOG).
-#include "typed_a4_rt.h" // g_a4Typed, PS2X_A4_CHECK
-#if PS2X_A4_CHECK
-void a4ckReport(unsigned long long frame); // a4_typed_check.cpp
-#endif
+#include "typed_a4_rt.h" // g_a4Typed
 static uint64_t g_a4Frames[2] = {0, 0};
 // Round A5 (typed_a5_rt.h): the switch a5typed's flag and frame counts (the [a5] line, on SOTC_A1_LOG).
-#include "typed_a5_rt.h" // g_a5Typed, PS2X_A5_CHECK
-#if PS2X_A5_CHECK
-void a5ckReport(unsigned long long frame); // a5_typed_check.cpp
-#endif
+#include "typed_a5_rt.h" // g_a5Typed
 static uint64_t g_a5Frames[2] = {0, 0};
 // Round A6 (typed_a6_rt.h): the switch a6typed's flag and frame counts (the [a6] line, on SOTC_A1_LOG).
-#include "typed_a6_rt.h" // g_a6Typed, PS2X_A6_CHECK
-#if PS2X_A6_CHECK
-void a6ckReport(unsigned long long frame); // a6_typed_check.cpp
-void a6ckExtra(unsigned long long frame);  // typed_a6_check_rt.h (in a6_typed_check.cpp)
-#endif
+#include "typed_a6_rt.h" // g_a6Typed
 static uint64_t g_a6Frames[2] = {0, 0};
 // Round A7 (typed_a7_rt.h): the switch a7typed's flag and frame counts (the [a7] line, on SOTC_A1_LOG).
-#include "typed_a7_rt.h" // g_a7Typed, PS2X_A7_CHECK
-#if PS2X_A7_CHECK
-void a7ckReport(unsigned long long frame); // a7_typed_check.cpp
-void a7ckExtra(unsigned long long frame);  // typed_a7_check_rt.h (in a7_typed_check.cpp)
-#endif
+#include "typed_a7_rt.h" // g_a7Typed
 static uint64_t g_a7Frames[2] = {0, 0};
 // Round A8 (typed_a8_rt.h): the switch a8typed's flag and frame counts (the [a8] line, on SOTC_A1_LOG).
-#include "typed_a8_rt.h" // g_a8Typed, PS2X_A8_CHECK
-#if PS2X_A8_CHECK
-void a8ckReport(unsigned long long frame); // a8_typed_check.cpp
-void a8ckExtra(unsigned long long frame);  // typed_a8_check_rt.h (in a8_typed_check.cpp)
-#endif
+#include "typed_a8_rt.h" // g_a8Typed
 static uint64_t g_a8Frames[2] = {0, 0};
 // Round A9 (typed_a9_rt.h): the switch a9typed's flag (with the quat122 / geo126 default paths its cores stand for) and frame counts
 // (the [a9] line, on SOTC_A1_LOG).
-#include "typed_a9_rt.h" // g_a9Typed, PS2X_A9_CHECK
-#if PS2X_A9_CHECK
-void a9ckReport(unsigned long long frame); // a9_typed_check.cpp
-void a9ckExtra(unsigned long long frame);  // typed_a9_check_rt.h (in a9_typed_check.cpp)
-#endif
+#include "typed_a9_rt.h" // g_a9Typed
 static uint64_t g_a9Frames[2] = {0, 0};
-// a9typed's flag: the switch, and the default paths of the natives A9 types as cores (quat122 and geo126 on; quat122's own
-// check off: SOTC_CHAR122_CHECK runs the old path every 4th call, which the cores do not)
+// a9typed's flag: the switch, and the default paths of the natives A9 types as cores (quat122 and geo126 on)
 static bool a9TypedNow()
 {
-    static const bool quatCheck = [] {
-        const char *e = std::getenv("SOTC_CHAR122_CHECK");
-        return e && std::atoi(e) > 0;
-    }();
-    return sotc_decomp::switchOn(sotc_decomp::kA9Typed) && sotc_decomp::switchOn(sotc_decomp::kQuat122) && sotc_decomp::switchOn(sotc_decomp::kGeo126) &&
-           !quatCheck;
+    return sotc_decomp::switchOn(sotc_decomp::kA9Typed) && sotc_decomp::switchOn(sotc_decomp::kQuat122) && sotc_decomp::switchOn(sotc_decomp::kGeo126);
 }
 // Round A10 (typed_a10_rt.h): the switch a10typed's flag (with A9's: stage 10's functions call A9's cores), the camera hook's flag
 // (typed_a10_note.h: the hook holds iosgluGetCameraContext's slot over its native, so the typed path makes the hook's note) and
 // frame counts (the [a10] line, on SOTC_A1_LOG). SOTC_A10HOLD=<mask>: the slot holders a6Is takes (typed_a6_rt.h A10H_*).
-#include "typed_a10_rt.h"   // g_a10Typed, PS2X_A10_CHECK
-#include "typed_a10_nchk.h" // A10_NCHK (the camera hook's check)
-#if PS2X_A10_CHECK
-void a10ckReport(unsigned long long frame); // a10_typed_check.cpp
-void a10ckExtra(unsigned long long frame);  // typed_a10_check_rt.h (in a10_typed_check.cpp)
-#endif
+#include "typed_a10_rt.h"   // g_a10Typed
 static uint64_t g_a10Frames[2] = {0, 0};
 namespace decomp_leaves
 {
@@ -264,127 +179,41 @@ static void a10FlagsNow()
 }
 // Round A11 (typed_a11_rt.h): the switch a11typed's flag (with A10's: stage 11's functions call A9's cores and A10's functions) and
 // frame counts (the [a11] line, on SOTC_A1_LOG).
-#include "typed_a11_rt.h" // g_a11Typed, PS2X_A11_CHECK
-#if PS2X_A11_CHECK
-void a11ckReport(unsigned long long frame); // a11_typed_check.cpp
-void a11ckExtra(unsigned long long frame);  // typed_a11_check_rt.h (in a11_typed_check.cpp)
-namespace a11nchk
-{
-    void report(unsigned long long frame); // typed_a11_rt.cpp
-}
-#endif
+#include "typed_a11_rt.h" // g_a11Typed
 static uint64_t g_a11Frames[2] = {0, 0};
 static void a11FlagsNow() { g_a11Typed = sotc_decomp::switchOn(sotc_decomp::kA11Typed) && g_a10Typed; }
-// Round A12 (typed_a12_rt.h): the switch a12typed's flag (with A11's), the motion natives a12Is takes (SOTC_A12HOLD=<mask>, read
-// once) and GetMotionMatrix's condition: every path its native can take this frame is one A12_NCHK proved (bits of
-// SOTC_A12MMPATHS, default A12MM_PROVEN; path 1 S3's rig while s3chara is on, 2 pose82 while its switch is on, 3 the recompiled
-// MIPS (always), 4 round 49's fast native while fastnative is on, 5 the Fast walk unless SOTC_SKELETON_FAST=0).
-#include "typed_a12_rt.h" // g_a12Typed, PS2X_A12_CHECK
-#if PS2X_A12_CHECK
-void a12ckReport(unsigned long long frame);   // a12_typed_check.cpp
-void a12ckExtra(unsigned long long frame);    // typed_a12_check_rt.h (in a12_typed_check.cpp)
-void a12nchkReport(unsigned long long frame); // typed_a12_check_rt.h (in a12_typed_check.cpp)
-#endif
-#ifndef A12MM_PROVEN
-#define A12MM_PROVEN 0x08u // round A12: the paths whose A12_NCHK showed no difference: the recompiled MIPS only (S3's rig differs: docs/decomp_a12.md)
-#endif
+// Rounds A12-A14 (typed_a12-14, opt-in stages, off by default) were deleted in round Z3a (docs/decomp_z3a.md).
 namespace s3chara { bool on(); }
-static uint64_t g_a12Frames[2] = {0, 0};
-// Round A13 (typed_a13_rt.h): the switch a13typed's flag (with A12's).
-#include "typed_a13_rt.h" // g_a13Typed, PS2X_A13_CHECK
-#if PS2X_A13_CHECK
-void a13ckReport(unsigned long long frame); // a13_typed_check.cpp
-void a13ckExtra(unsigned long long frame);  // typed_a13_check_rt.h (in a13_typed_check.cpp)
-#endif
-static uint64_t g_a13Frames[2] = {0, 0};
-// Round A14 (typed_a14_rt.h): the switch a14typed's flag (with A13's, so with A12's opt-in).
-#include "typed_a14_rt.h" // g_a14Typed, PS2X_A14_CHECK
 #include "w1_disp.h" // round W1
 #include "sotc_p2.h" // round W1: the direct brackets
-#if PS2X_A14_CHECK
-void a14ckReport(unsigned long long frame); // a14_typed_check.cpp
-void a14ckExtra(unsigned long long frame);  // typed_a14_check_rt.h (in a14_typed_check.cpp)
-#endif
-static uint64_t g_a14Frames[2] = {0, 0};
-static void a12FlagsNow();
-bool g_ckSampleOff = false; // round A13 (typed_a3_check_rt.h): SOTC_CK_EVERY
-static void a13FlagsNow() { g_a13Typed = sotc_decomp::switchOn(sotc_decomp::kA13Typed) && g_a12Typed; }
-static void a14FlagsNow() { g_a14Typed = sotc_decomp::switchOn(sotc_decomp::kA14Typed) && g_a13Typed; }
-static void a12FlagsNow()
-{
-    // Off unless SOTC_A12TYPED=1 (an opt-in, read once): 3 of 9 ride7 runs with it on froze the world after mounting (the horse
-    // and Wander stop updating while frames go on; docs/decomp_a12.md section 7), cause not found. The A/B (SOTC_AB_FLAG=a12typed)
-    // flips the switch only when the opt-in is set. Round A13 keeps it opt-in (a13typed rides on it, so it is off too): the freeze
-    // also happened with a12typed off all run (docs/decomp_a13.md section 3), its cause is still open, and its A/B is -0.04 +- 0.11 ms.
-    static const bool optIn = [] {
-        const char *e = std::getenv("SOTC_A12TYPED");
-        return e && e[0] >= '1' && e[0] <= '3';
-    }();
-    g_a12Typed = optIn && sotc_decomp::switchOn(sotc_decomp::kA12Typed) && g_a11Typed && !a13diag::g_forceOff; // A13: the watchdog's step 2
-    static uint32_t proven = A12MM_PROVEN;
-    static bool fastWalk = true;
-    static const bool read = [] {
-        if (const char *e = std::getenv("SOTC_A12HOLD"))
-            g_a12HoldMask = static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
-        if (const char *e = std::getenv("SOTC_A12MMPATHS"))
-            proven = static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
-        const char *f = std::getenv("SOTC_SKELETON_FAST");
-        fastWalk = !f || std::atoi(f) != 0;
-        return true;
-    }();
-    (void)read;
-    uint32_t can = 1u << 3;
-    if (s3chara::on())
-        can |= 1u << 1;
-    if (sotc_decomp::switchOn(sotc_decomp::kPose82))
-        can |= 1u << 2;
-    if (sotc_decomp::fastNativeOn())
-        can |= 1u << 4;
-    if (fastWalk)
-        can |= 1u << 5;
-    g_a12MotionOk = (can & ~proven) == 0u;
-}
 
-namespace decomp_wind
-{
-    extern bool g_s7AbOff; // round S7 (decomp_wind.cpp): the A/B windows' `s7wind`
-    extern bool g_s7AbOn;  // round S20: the A/B's on windows of a listed s7wind
-}
 namespace native_renderer
 {
-    extern bool g_s9Evict, g_s9Check; // round S9 (native_renderer_gl.cpp): evictKept's textures-only pass, its check
-    extern uint64_t g_s9Stats[5]; // its counts: full passes, textures-only passes, checked, differ, evicted
-    extern bool g_z4Mem, g_z4Check; // round Z4 (native_renderer_gl.cpp): the [gl:mem] walks on the render thread, the empty heap pass
-    extern uint64_t g_z4Stats[5];   // passes without the walk, heap textures the check found there, lines handed over, walks compared, differ
-}
-namespace s8cloth
-{
-    extern bool g_abOff; // round S8 (s8_cloth.cpp): the A/B windows' `s8cloth`
+    extern bool g_s9Evict; // round S9 (native_renderer_gl.cpp): evictKept's textures-only pass
+    extern uint64_t g_s9Stats[5]; // its counts: full passes, textures-only passes, (2, 3 unused), evicted
+    extern bool g_z4Mem; // round Z4 (native_renderer_gl.cpp): the [gl:mem] walks on the render thread, the empty heap pass
+    extern uint64_t g_z4Stats[5];   // passes without the walk, (1 unused), lines handed over, (3, 4 unused)
 }
 
 namespace s4disp
 {
     // Round S4 part "palette" (s4_disp.cpp): skinned palettes' write serials (dispSkinned) and the worker's last copy.
     bool paletteOn();
-    bool paletteCheck();
     void paletteRead(uint32_t own);
     bool paletteUnchanged(uint32_t own);
     void paletteKeep(uint32_t own, uint32_t lo, uint32_t hi, std::vector<float> &data); // (swaps data out)
     bool paletteLast(uint32_t own, uint32_t &lo, uint32_t &hi, const std::vector<float> *&data);
-    void paletteKickStats(uint64_t elided, uint64_t read, uint64_t checked, uint64_t differ);
+    void paletteKickStats(uint64_t elided, uint64_t read);
 }
 namespace sotc_native
 {
     bool mdsTraceOn(); // round 61's SOTC_MDS_TRACE (mdstrace, below)
     bool s10LaneSkipsCache(); // round S10 (s10draw, below): the lane's jobs leave the layer cache alone
-    void s10CheckMesh(uint32_t header); // round S10's check at the cloth's draw record (meshDispHook)
     void mdsTraceModel();
     void mdsTraceFrame();
     constexpr uint32_t kModelDisp = 0x01097118u, kGetCameraContext = 0x0108F518u;
     PS2Runtime::RecompiledFunction g_modelDisp = nullptr, g_getCameraContext = nullptr;
     uint32_t g_cameraContext = 0;
-    // Round S4: host emissions (draw records, 2D writes, effect notes) counted for SOTC_S4DISP_CHECK (s4_disp.cpp).
-    uint64_t g_s4Emits = 0;
     bool g_s4SkipZFog = false; // S4: zFog's hook with the guest zFog left out (s4_disp.cpp)
     uint64_t g_frame = 0;
     // Widescreen (runtime/widescreen.h): Graphics "Widescreen" and the aspect
@@ -511,46 +340,8 @@ namespace sotc_native
     }
 
     const uint8_t *g_ram = nullptr;
-    // Round 34, -DSOTC_READ_TRACK (check builds, r34/rt): the guest words the
-    // thread reads while t_readTrack (4-byte granules, g_readBits), for
-    // SOTC_KICK_DEFER_CHECK. Nothing in other builds.
-#if defined(SOTC_READ_TRACK)
-    thread_local bool t_readTrack = false;
-    uint8_t *g_readBits = nullptr; // 32 MB / 4 bits
-    thread_local uint8_t t_readSite = 0;
-    uint8_t *g_readTag = nullptr; // a word's last reader (SOTC_READ_SITE)
-    // Round P4's check (p4_move.h, PS2X_P4_CHECK): the hook worker's reads while a move went on past its job.
-    thread_local bool t_p4Track = false;
-    thread_local uint32_t t_p4Job = 0; // the ring index of the job the hook worker runs
-    void p4NoteRead(uint32_t addr, uint32_t bytes);
-    inline void noteRead(uint32_t addr, uint32_t bytes)
-    {
-        if (t_p4Track && bytes)
-            p4NoteRead(addr, bytes);
-        if (!t_readTrack || !bytes || !g_readBits)
-            return;
-        for (uint32_t a = addr & ~3u, end = addr + bytes; a < end; a += 4u)
-        {
-            const uint32_t w = (a & 0x1FFFFFFu) >> 2;
-            g_readBits[w >> 3] |= static_cast<uint8_t>(1u << (w & 7u));
-            g_readTag[w] = t_readSite;
-        }
-    }
-    struct ReadSite
-    {
-        uint8_t prev;
-        explicit ReadSite(uint8_t site) : prev(t_readSite) { t_readSite = site; }
-        ~ReadSite() { t_readSite = prev; }
-    };
-#define SOTC_READ_SITE_CAT2(a, b) a##b
-#define SOTC_READ_SITE_CAT(a, b) SOTC_READ_SITE_CAT2(a, b)
-#define SOTC_READ_SITE(n) ::sotc_native::ReadSite SOTC_READ_SITE_CAT(readSite_, __LINE__)(n)
-    const char *const kReadSiteNames[] = {"other", "modelDispDraw", "verify", "surfaceRow/Scroll", "surface", "packetId", "texture", "palette", "skinRecord",
-                                          "mesh/shadow/ptcl/2D", "kick pass", "build copy", "lod", "draw's scroll row", "plan walk"};
-#else
     inline void noteRead(uint32_t, uint32_t) {}
 #define SOTC_READ_SITE(n)
-#endif
     // The display walk's fast paths (2026-10-22 evening), on unless
     // SOTC_NATIVE_R2=0 (no longer alternated by SOTC_AB); set once a frame
     // (syncFrame). Each part has a switch of its own too.
@@ -566,9 +357,7 @@ namespace sotc_native
     // and lights copied as blocks, the prefetch queue pumped while the draw
     // runs (it was only at the next draw's start with the plans and the
     // worker on) and the next draw's matrix, palette and plan asked for.
-    // SOTC_HOOK_LEAN_CHECK=1: both ways each draw, the jobs compared
-    // ([hook-lean] every 600 frames). Read at the first draw (the Vita's
-    // env.txt comes after static init).
+    // Read at the first draw (the Vita's env.txt comes after static init).
 #if defined(SOTC_HOOK_ASM_LEAN)
     constexpr bool g_hookLean = true;
 #else
@@ -576,8 +365,7 @@ namespace sotc_native
 #endif
     struct LeanStats
     {
-        uint64_t partChecks = 0, partDiffer = 0, paletteChecks = 0, paletteDiffer = 0;
-        // SOTC_HOOK_LEAN_STATS=1 (or the check): the game thread's part of
+        // SOTC_HOOK_LEAN_STATS=1: the game thread's part of
         // the draws, counted the same either way: draws, nodes of the hook's
         // second walk, palette bytes moved on the host (the VU picture's
         // clear and copies / the job's own), queued lines asked for / dropped.
@@ -593,33 +381,6 @@ namespace sotc_native
 #endif
     bool g_planOn = true;        // modelDispHook: draw plans kept across frames (SOTC_PLAN=0: off)
     uint32_t g_planVerify = 0;   // SOTC_PLAN_VERIFY=<n>: plan against the packet walk every n-th frame
-    // SOTC_R2_CHECK=1 (debugging): the new paths checked against the old ones
-    // at every use (the quick texture against its full sample, each surface's
-    // kept state against the reads it replaces); counts every 600 frames.
-    struct R2Check
-    {
-        bool on = ps2_diag::env("SOTC_R2_CHECK") != nullptr;
-        uint64_t texQuick = 0, texStale = 0, surfaces = 0, surfaceMismatches = 0, packetQuick = 0, packetStale = 0;
-        void note(const char *what, bool bad)
-        {
-            if (!bad)
-                return;
-            ++surfaceMismatches;
-            static int told = 0;
-            if (told++ < 40)
-                std::fprintf(stderr, "[r2-check] mismatch: %s\n", what);
-        }
-    };
-    // Made at the first use (after the environment is read), then a plain
-    // pointer: a function-local static costs a guard check with a barrier
-    // (dmb) at every call on the Vita, and this is asked twice a draw.
-    R2Check *g_r2Check = nullptr;
-    inline R2Check &r2Check()
-    {
-        if (!g_r2Check)
-            g_r2Check = new R2Check;
-        return *g_r2Check;
-    }
     inline void prefetchGuest(uint32_t addr)
     {
         lines67::pref(addr);
@@ -680,7 +441,7 @@ namespace sotc_native
                  idHashed = 0, nodes = 0, surfaces = 0, surfaceHits = 0;
         std::set<uint32_t> headers, surfaceSet, textureSet;
     };
-    HookStats *g_hookStats = nullptr; // as r2Check: no guard per call
+    HookStats *g_hookStats = nullptr; // made at the first use, then a plain pointer: no guard per call
     inline HookStats &hookStats()
     {
         if (!g_hookStats)
@@ -1135,7 +896,7 @@ namespace sotc_native
         src.height = 1u << ((format >> 20) & 0xFu);
         // Mip levels (format bits 12-15, texTransResolve): each half the last,
         // stored one after the other; byte +0x1f has a swizzle bit per level.
-        static const bool noMips = std::getenv("SOTC_NATIVE_NOMIPS") != nullptr;
+        static const bool noMips = ps2_diag::env("SOTC_NATIVE_NOMIPS") != nullptr;
         src.levels = noMips ? 1u : std::clamp((format >> 12) & 0xFu, 1u, 7u);
         noteRead(header + 0x1Fu, 1u);
         src.swizzleBits = g_ram[(header + 0x1Fu) & 0x1FFFFFFu];
@@ -1273,8 +1034,6 @@ namespace sotc_native
         return true;
     }
 
-    bool decodeTextureReference(uint32_t header, std::vector<uint8_t> &rgba, uint32_t &decodedOut);
-
     uint64_t decodedTexture(uint32_t header)
     {
         SOTC_READ_SITE(6);
@@ -1316,15 +1075,6 @@ namespace sotc_native
             {
                 key = memo.key;
                 memo.frame = g_frame;
-                if (R2Check &c = r2Check(); c.on)
-                {
-                    ++c.texQuick;
-                    if (sampleNow() != memo.sampled)
-                    {
-                        if (c.texStale++ < 20)
-                            std::fprintf(stderr, "[r2-check] texture %08x changed, kept its key (frame %llu)\n", header, (unsigned long long)g_frame);
-                    }
-                }
             }
             else if (const uint64_t sampled = sampleNow(); found && memo.sampled == sampled)
             {
@@ -1359,22 +1109,6 @@ namespace sotc_native
                         movedKey = o.key;
                         return true;
                     });
-                    static const bool moveCheck = ps2_diag::env("SOTC_MOVE_MEMO_CHECK") != nullptr;
-                    if (movedKey && moveCheck)
-                    {
-                        uint32_t bytes = 0;
-                        for (uint32_t level = 0, w = width, h = height, levels = std::clamp((format >> 12) & 0xFu, 1u, 7u); level < levels && w >= 1u && h >= 1u;
-                             ++level, w /= 2u, h /= 2u)
-                            bytes += psm == 0x00u ? w * h * 4u : (psm == 0x13u ? w * h : w * h / 2u);
-                        uint64_t h = contentHash(header + word(header + 0x14u), bytes, 0x84222325cbf29ce4ull ^ format);
-                        h = contentHash(header + word(header + 0x18u), psm == 0x00u ? 0u : (psm == 0x14u ? 64u : 1024u), h ^ (noteRead(header + 0x1Fu, 1u), g_ram[(header + 0x1Fu) & 0x1FFFFFFu]));
-                        const uint64_t fresh = (h & 0x03FFFFFFFFFFFFFFull) | (1ull << 58);
-                        static uint64_t checks = 0, bad = 0;
-                        ++checks;
-                        bad += fresh != movedKey;
-                        if ((checks & 255u) == 0u || (fresh != movedKey && bad < 10u))
-                            std::fprintf(stderr, "[move-memo] textures: %llu moved keys checked, %llu differ\n", (unsigned long long)checks, (unsigned long long)bad);
-                    }
                     if (movedKey)
                     {
                         key = movedKey;
@@ -1412,27 +1146,8 @@ namespace sotc_native
         auto src = std::make_shared<TexSource>();
         if (!texSource(header, *src))
             return 0; // no room: asked for again at the next draw
-        // SOTC_TEX_DECODE_CHECK=1 (debugging): every texture also decoded by
-        // the earlier per-pixel code, and the two compared.
-        static const bool decodeCheck = ps2_diag::env("SOTC_TEX_DECODE_CHECK") != nullptr;
-        if (decodeCheck)
-        {
-            std::vector<uint8_t> fast, slow;
-            uint32_t fastLevels = 0, slowLevels = 0;
-            const bool a = decodeTexture(*src, fast, fastLevels), b = decodeTextureReference(header, slow, slowLevels);
-            static uint64_t checked = 0, mismatched = 0;
-            ++checked;
-            if (a != b || fastLevels != slowLevels || fast != slow)
-            {
-                ++mismatched;
-                std::fprintf(stderr, "[tex-check] MISMATCH header %08x psm %02x %ux%u levels %u/%u swizzle %02x\n", header, psm, width, height, fastLevels, slowLevels,
-                             src->swizzleBits);
-            }
-            if (checked % 200u == 0u)
-                std::fprintf(stderr, "[tex-check] %llu textures, %llu mismatches\n", (unsigned long long)checked, (unsigned long long)mismatched);
-        }
         // SOTC_TEXDUMP_DIR=<dir> (debugging): level 0 of every decoded texture, raw RGBA.
-        static const char *dumpDir = std::getenv("SOTC_TEXDUMP_DIR");
+        static const char *dumpDir = ps2_diag::env("SOTC_TEXDUMP_DIR");
         if (native_recorder::active())
         {
             // The scene recorder keeps each texture's PS2 source with it (the
@@ -1497,119 +1212,6 @@ namespace sotc_native
             native_renderer::frameCounters().decodeUs += native_renderer::nowUs() - decodeStart;
         finish(rgba, shownWidth, shownHeight, decoded);
         return key;
-    }
-
-    // The earlier decoder (per pixel through the GS address functions,
-    // straight from guest memory): SOTC_TEX_DECODE_CHECK's reference.
-    bool decodeTextureReference(uint32_t header, std::vector<uint8_t> &rgba, uint32_t &decodedOut)
-    {
-        const uint32_t format = word(header + 0x1Cu), psm = format & 0x3Fu;
-        const uint32_t width = 1u << ((format >> 16) & 0xFu), height = 1u << ((format >> 20) & 0xFu);
-        const uint32_t clut = header + word(header + 0x18u);
-        const uint32_t entries = psm == 0x14u ? 16u : 256u;
-        uint32_t palette[256];
-        if (psm != 0x00u)
-            for (uint32_t i = 0; i < entries; ++i)
-            {
-                // CSM1: of every 32 entries, 8-15 and 16-23 are swapped.
-                const uint32_t from = entries == 256u ? ((i & ~0x18u) | ((i & 8u) << 1) | ((i & 16u) >> 1)) : i;
-                palette[i] = word(clut + from * 4u);
-            }
-        // Mip levels (format bits 12-15, texTransResolve): each half the last,
-        // stored one after the other; byte +0x1f has a swizzle bit per level.
-        static const bool noMips = std::getenv("SOTC_NATIVE_NOMIPS") != nullptr;
-        const uint32_t levels = noMips ? 1u : std::clamp((format >> 12) & 0xFu, 1u, 7u);
-        noteRead(header + 0x1Fu, 1u);
-        const uint8_t swizzleBits = g_ram[(header + 0x1Fu) & 0x1FFFFFFu];
-        rgba.clear();
-        std::vector<uint8_t> scratch;
-        // Room for every level at once (growing level by level copied the
-        // levels before each time); no room in the heap: no texture this time
-        // (asked for again at the next draw), rather than an abort.
-        {
-            size_t total = 0;
-            for (uint32_t level = 0, lw = width, lh = height; level < levels && lw >= 1u && lh >= 1u; ++level, lw /= 2u, lh /= 2u)
-                total += static_cast<size_t>(lw) * lh * 4u;
-            try
-            {
-                rgba.reserve(total);
-                if (psm != 0x00u)
-                    scratch.reserve(static_cast<size_t>(std::max(width, 64u)) * std::max(height, 64u) + 0x4000u);
-            }
-            catch (const std::bad_alloc &)
-            {
-                return false;
-            }
-        }
-        uint32_t pixels = header + word(header + 0x14u), w = width, h = height, decoded = 0;
-        for (uint32_t level = 0; level < levels && w >= 1u && h >= 1u; ++level)
-        {
-            const size_t base = rgba.size();
-            rgba.resize(base + static_cast<size_t>(w) * h * 4u);
-            uint8_t *out = &rgba[base];
-            const bool swizzled = ((swizzleBits >> level) & 1u) != 0u;
-            if (psm == 0x00u)
-            {
-                // PSMCT32: the pixels themselves (alpha 0x80 = opaque).
-                noteRead(pixels, w * h * 4u);
-                for (uint32_t i = 0; i < w * h; ++i)
-                    std::memcpy(out + i * 4u, g_ram + ((pixels + i * 4u) & 0x1FFFFFFu), 4);
-            }
-            else
-            {
-                if (swizzled)
-                {
-                    // Uploaded as PSMCT32 and read back as 8/4-bit: replay that.
-                    const uint32_t cw = std::max(w / 2u, 1u), ch = std::max(psm == 0x13u ? h / 2u : h / 4u, 1u);
-                    scratch.assign(static_cast<size_t>(std::max(w, 64u)) * std::max(h, 64u) + 0x4000u, 0);
-                    const uint32_t bw32 = std::max<uint32_t>(cw / 64u, 1u);
-                    for (uint32_t i = 0; i < cw * ch; ++i)
-                    {
-                        const uint32_t a = GSPSMCT32::addrPSMCT32(0, bw32, i % cw, i / cw);
-                        if (a + 4u <= scratch.size())
-                        {
-                            noteRead(pixels + i * 4u, 4u);
-                            std::memcpy(&scratch[a], g_ram + ((pixels + i * 4u) & 0x1FFFFFFu), 4);
-                        }
-                    }
-                }
-                const uint32_t tbw = std::max<uint32_t>(w / 64u, 2u);
-                for (uint32_t y = 0; y < h; ++y)
-                    for (uint32_t x = 0; x < w; ++x)
-                    {
-                        uint32_t index;
-                        if (swizzled && psm == 0x14u)
-                        {
-                            const uint32_t n = GSPSMT4::addrPSMT4(0, tbw, x, y);
-                            const uint8_t b = (n >> 1) < scratch.size() ? scratch[n >> 1] : 0;
-                            index = (n & 1u) ? (b >> 4) : (b & 15u);
-                        }
-                        else if (swizzled)
-                        {
-                            const uint32_t a = GSPSMT8::addrPSMT8(0, tbw, x, y);
-                            index = a < scratch.size() ? scratch[a] : 0u;
-                        }
-                        else if (psm == 0x14u)
-                        {
-                            noteRead(pixels + (y * w + x) / 2u, 1u);
-                            const uint8_t b = g_ram[(pixels + (y * w + x) / 2u) & 0x1FFFFFFu];
-                            index = (x & 1u) ? (b >> 4) : (b & 15u);
-                        }
-                        else
-                        {
-                            noteRead(pixels + y * w + x, 1u);
-                            index = g_ram[(pixels + y * w + x) & 0x1FFFFFFu];
-                        }
-                        std::memcpy(out + (static_cast<size_t>(y) * w + x) * 4u, &palette[index & (entries - 1u)], 4);
-                    }
-            }
-            ++decoded;
-            pixels += psm == 0x00u ? w * h * 4u : (psm == 0x13u ? w * h : w * h / 2u);
-            w /= 2u;
-            h /= 2u;
-        }
-        decodedOut = decoded;
-        return true;
     }
 
     // A model packet's id. Fast hooks: a hash of all its bytes, not of where
@@ -1839,12 +1441,6 @@ namespace sotc_native
             {
                 (memo.frame + 1u == g_frame ? hs.idPrev : hs.idQuick) += hs.on;
                 memo.frame = g_frame;
-                if (R2Check &c = r2Check(); c.on)
-                {
-                    ++c.packetQuick;
-                    if (sample(data, size, 32u) != memo.sample && c.packetStale++ < 20)
-                        std::fprintf(stderr, "[r2-check] packet %08x changed, kept its id (frame %llu)\n", data, (unsigned long long)g_frame);
-                }
                 return memo.id;
             }
         }
@@ -1858,12 +1454,6 @@ namespace sotc_native
             {
                 (memo.frame + 1u == g_frame ? hs.idPrev : hs.idQuick) += hs.on;
                 memo.frame = g_frame;
-                if (R2Check &c = r2Check(); c.on)
-                {
-                    ++c.packetQuick;
-                    if (sample(data, size, 32u) != memo.sample && c.packetStale++ < 20)
-                        std::fprintf(stderr, "[r2-check] packet %08x changed, kept its id (frame %llu)\n", data, (unsigned long long)g_frame);
-                }
                 return memo.id;
             }
         }
@@ -1872,19 +1462,7 @@ namespace sotc_native
         // Carried here by rekeyPacketMemo: its sample was taken at movedFrom.
         const bool carriedHere = found && memo.movedFrom && !memo.rewritten && sampleAt(data, memo.movedFrom, size, 32u) == memo.sample;
         if (carriedHere)
-        {
             ++g_rekeyHits;
-            static const bool moveCheck = ps2_diag::env("SOTC_MOVE_MEMO_CHECK") != nullptr;
-            if (moveCheck)
-            {
-                static uint64_t checks = 0, bad = 0;
-                const uint64_t fresh = (contentHash(data, size, 0x9E3779B97F4A7C15ull ^ size) & 0x07FFFFFFFFFFFFFFull) | (1ull << 59);
-                ++checks;
-                bad += fresh != memo.id;
-                if ((checks & 4095u) == 0u || (fresh != memo.id && bad < 10u))
-                    std::fprintf(stderr, "[move-rekey] packets: %llu carried ids checked, %llu differ\n", (unsigned long long)checks, (unsigned long long)bad);
-            }
-        }
         if (found)
             memo.movedFrom = 0u;
         if (found && (memo.sample == sampled || carriedHere))
@@ -1902,9 +1480,8 @@ namespace sotc_native
         // With the memos carried by rekeyPacketMemo the walk back over the
         // moves finds little more (moves the ring lost, chunked copies) and
         // costs ~8 us a new packet (an area change's cut frame: ~1 600 new
-        // packets, 13 ms in calibrated Vita3K): only with SOTC_MOVE_WALK=1.
-        static const bool walkToo = std::getenv("SOTC_MOVE_WALK") != nullptr;
-        if (g_moveMemo && (!found || moved) && (!g_moveRekey || walkToo))
+        // packets, 13 ms in calibrated Vita3K): only without the rekey (round F1 deleted SOTC_MOVE_WALK).
+        if (g_moveMemo && (!found || moved) && !g_moveRekey)
         {
             SOTC_PROF_SCOPE(kHookMoves);
             PacketMemo *from = nullptr;
@@ -1923,17 +1500,6 @@ namespace sotc_native
             {
                 hs.idMoved += hs.on;
                 const uint64_t id = from->id;
-                // SOTC_MOVE_MEMO_CHECK=1 (checking): the id hashed anew too, and compared.
-                static const bool moveCheck = ps2_diag::env("SOTC_MOVE_MEMO_CHECK") != nullptr;
-                if (moveCheck)
-                {
-                    static uint64_t checks = 0, bad = 0;
-                    const uint64_t fresh = (contentHash(data, size, 0x9E3779B97F4A7C15ull ^ size) & 0x07FFFFFFFFFFFFFFull) | (1ull << 59);
-                    ++checks;
-                    bad += fresh != id;
-                    if ((checks & 4095u) == 0u || (fresh != id && bad < 10u))
-                        std::fprintf(stderr, "[move-memo] packets: %llu moved ids checked, %llu differ\n", (unsigned long long)checks, (unsigned long long)bad);
-                }
                 memo.address = data;
                 memo.size = size;
                 memo.frame = g_frame;
@@ -2136,7 +1702,7 @@ namespace sotc_native
     {
         static int8_t state = -1; // game thread only
         if (state < 0)
-            state = std::getenv("SOTC_LOG_SURFACE_REGS") != nullptr;
+            state = ps2_diag::env("SOTC_LOG_SURFACE_REGS") != nullptr;
         return state != 0;
     }
     native_renderer::Blend surfaceBlend(uint32_t s, uint32_t reg = 0x42u)
@@ -2178,6 +1744,7 @@ namespace sotc_native
         uint64_t flags = 0;   // +0x18 (64 bits)
         uint32_t texMode = 0; // +0x1c
         bool full = false;    // the rest below made (at the first draw that gets that far)
+        bool noFog = false;   // round W1: its GIF tag (+0xd0) has PRIM (PRE) without FGE: the GS does not fog it
         uint8_t layer[2] = {}; // surfaceLayer, not fading / fading
         uint8_t clamp = 0, clamp2 = 0;
         native_renderer::Blend blend = native_renderer::Blend::Normal, blend2 = native_renderer::Blend::Normal;
@@ -2265,6 +1832,38 @@ namespace sotc_native
             return false;
         return !(((flags >> 26) & 1u) && word(0x1186328u) != 0u);
     }
+    // Round W1: a surface the GS draws without fog: its GIF tag (+0xd0; the
+    // high word's bit 14 PRE, PRIM from bit 15, FGE PRIM bit 5) sets PRIM
+    // without FGE. At the lake (boss4): 74 of the 110 surfaces of the
+    // mirrored world (layer 13), 4 of layer 3, 2 of layer 18 (the water
+    // itself, layer 17, has FGE). Natively every world draw took the vertex
+    // fog: the mirror image came out lighter than the GS's.
+    // SOTC_WATER=0: fogged and unblurred as before (with the mirror's blur
+    // below); SOTC_WATER_AB=<n>: as before in every other window of n frames
+    // (before / after pictures of one run).
+    // reflectionBegin's ripple clock (*0x118c030; its blur levels 0x30 before it, *0x118c000).
+    constexpr uint32_t kRippleTime = 0x0118C030u;
+    bool surfaceNoFog(uint32_t s)
+    {
+        const uint32_t tagHi = word(s + 0xD4u);
+        return ((tagHi >> 14) & 1u) != 0u && ((tagHi >> 20) & 1u) == 0u;
+    }
+    bool w1On()
+    {
+        static const bool on = !(ps2_diag::env("SOTC_WATER") && std::atoi(ps2_diag::env("SOTC_WATER")) == 0);
+        static const uint64_t ab = ps2_diag::env("SOTC_WATER_AB") ? std::strtoull(ps2_diag::env("SOTC_WATER_AB"), nullptr, 10) : 0u;
+        return on && !(ab && ((g_frame / ab) & 1u));
+    }
+    // Round W2 (docs/w1_water.md, section 9): the water as the GS draws it,
+    // checked pass by pass against its buffers. SOTC_WATER2=0: round W1's
+    // picture; SOTC_WATER2_AB=<n>: W1's in every other window of n frames
+    // (SOTC_WATER_AB_MARK=1 marks them).
+    bool w2WaterOn()
+    {
+        static const bool on = !(std::getenv("SOTC_WATER2") && std::atoi(std::getenv("SOTC_WATER2")) == 0); // (release builds too)
+        static const uint64_t ab = ps2_diag::env("SOTC_WATER2_AB") ? std::strtoull(ps2_diag::env("SOTC_WATER2_AB"), nullptr, 10) : 0u;
+        return on && !(ab && ((g_frame / ab) & 1u)) && w1On();
+    }
     // The rest, at the first draw of the surface this frame.
     const SurfaceInfo &surfaceInfoFull(SurfaceInfo &i, uint32_t surface)
     {
@@ -2272,6 +1871,7 @@ namespace sotc_native
         if (i.full)
             return i;
         i.full = true;
+        i.noFog = surfaceNoFog(i.s);
         i.texture = surfaceTexture(i.header, surface, 0x2Cu);
         i.blend = surfaceBlend(i.s, 0x42u);
         i.clamp = surfaceClamp(i.s, 0x08u);
@@ -2300,9 +1900,6 @@ namespace sotc_native
     // VU1 data memory as the palette leaves it (1024 qwords, zero where it
     // wrote nothing). Only the qwords the last palette wrote are cleared
     // again (was the whole 16 KB per skinned instance).
-    // Round P3's check (p3_par.h): the hook worker runs a kick pass with p3par on (its guest reads counted).
-    thread_local bool t_p3InKick = false;
-    std::atomic<uint64_t> g_p3Reads{0};
     struct VuPalette
     {
         std::vector<float> vu = std::vector<float>(1024u * 4u, 0.0f);
@@ -2310,100 +1907,6 @@ namespace sotc_native
         const float *data() const { return vu.data(); }
         const float &operator[](size_t i) const { return vu[i]; }
     };
-    // SOTC_STALE_CHECK=1 (debugging, round 12, the parts desync): the guest
-    // memory each model draw read (its matrix, its bone palette) is hashed
-    // when the hook reads it and again when the frame's display list goes to
-    // the VIF1 (ps2_stats::kickHook, what the PS2's DMA reads) and at the
-    // next frame's first hook: a region that changed in between was drawn
-    // with other data than the console's.
-    struct StaleRegion
-    {
-        uint32_t at, bytes, instance;
-        uint8_t kind; // 0 matrix, 1 palette, 2 cloth buffer read, 3 the cloth's other buffer
-        uint64_t hash;
-    };
-    std::vector<StaleRegion> g_staleRegions, g_stalePrevious; // this frame's, the frame before's
-    bool g_staleCheck = ps2_diag::env("SOTC_STALE_CHECK") != nullptr;
-    uint64_t staleHash(uint32_t at, uint32_t bytes)
-    {
-        uint64_t h = 1469598103934665603ull;
-        for (uint32_t i = 0; i < bytes; ++i)
-            h = (h ^ g_ram[(at + i) & 0x1FFFFFFu]) * 1099511628211ull;
-        return h;
-    }
-    void staleRecord(uint32_t at, uint32_t bytes, uint32_t instance, uint8_t kind)
-    {
-        if (g_staleRegions.size() < 4096u)
-            g_staleRegions.push_back({at, bytes, instance, kind, staleHash(at, bytes)});
-    }
-    void staleCompare(const char *when, const std::vector<StaleRegion> &regions);
-    void staleCompare(const char *when) { staleCompare(when, g_staleRegions); }
-    void staleCompare(const char *when, const std::vector<StaleRegion> &regions)
-    {
-        static const char *kinds[4] = {"matrix", "palette", "cloth", "cloth-other"};
-        const int w = when[0] == 'k' ? (when[4] == '2' ? 2 : 0) : 1;
-        static uint64_t frames[3] = {}, checked[3][4] = {}, changed[3][4] = {}, framesChanged[3] = {}, told = 0;
-        uint32_t now = 0;
-        for (const StaleRegion &r : regions)
-        {
-            ++checked[w][r.kind];
-            if (staleHash(r.at, r.bytes) != r.hash)
-            {
-                ++changed[w][r.kind], ++now;
-                if (w != 1 && r.kind != 1 && told++ < 200u)
-                    std::fprintf(stderr, "[stale] frame %llu at %s: %s %08x (%u bytes) instance %08x object %08x header %08x\n", (unsigned long long)g_frame, when,
-                                 kinds[r.kind], r.at, r.bytes, r.instance, word(r.instance), word(word(r.instance) + 0x20u));
-            }
-        }
-        if (now)
-            ++framesChanged[w];
-        if (++frames[w] % 600u == 0u)
-        {
-            std::fprintf(stderr, "[stale] %s: %llu frames, %llu with changes;", when, (unsigned long long)frames[w], (unsigned long long)framesChanged[w]);
-            for (int k = 0; k < 4; ++k)
-                std::fprintf(stderr, " %s %llu / %llu", kinds[k], (unsigned long long)changed[w][k], (unsigned long long)checked[w][k]);
-            std::fprintf(stderr, "\n");
-        }
-    }
-    // SOTC_VIEW_CHECK=1 (debugging, round 12): a draw's matrix as the
-    // native path makes it (the camera now x the model) against what the
-    // console's VU1 gets (the projection x the matrix the game put in the
-    // instance's chain, or in the cloth buffer, when it made them).
-    void viewCheck(int kind, const float *mine, const float *view)
-    {
-        static const bool on = ps2_diag::env("SOTC_VIEW_CHECK") != nullptr;
-        if (!on || !g_cameraContext)
-            return;
-        float projection[16], theirs[16];
-        for (int i = 0; i < 16; ++i)
-            projection[i] = real(g_cameraContext + 0x40u + i * 4u);
-        for (int c = 0; c < 4; ++c)
-            for (int r = 0; r < 4; ++r)
-            {
-                float sum = 0.0f;
-                for (int k = 0; k < 4; ++k)
-                    sum += projection[k * 4 + r] * view[c * 4 + k];
-                theirs[c * 4 + r] = sum;
-            }
-        float diff = 0.0f, scale = 1e-6f;
-        for (int i = 0; i < 16; ++i)
-            diff = std::max(diff, std::fabs(mine[i] - theirs[i])), scale = std::max(scale, std::fabs(theirs[i]));
-        const float rel = diff / scale;
-        static uint64_t n[2] = {}, over[2] = {}, lastFrame = 0;
-        static float worst[2] = {};
-        ++n[kind];
-        if (rel > 1e-3f)
-            ++over[kind];
-        worst[kind] = std::max(worst[kind], rel);
-        if (g_frame / 100u != lastFrame / 100u)
-        {
-            std::fprintf(stderr, "[view] frame %llu: rigid %llu (%llu differ, worst %.4f) cloth %llu (%llu differ, worst %.4f)\n", (unsigned long long)g_frame,
-                         (unsigned long long)n[0], (unsigned long long)over[0], worst[0], (unsigned long long)n[1], (unsigned long long)over[1], worst[1]);
-            n[0] = n[1] = over[0] = over[1] = 0;
-            worst[0] = worst[1] = 0.0f;
-        }
-        lastFrame = g_frame;
-    }
     bool readChainPalette(uint32_t own, VuPalette &vu);
     bool readPalette(uint32_t instance, VuPalette &vu)
     {
@@ -2412,8 +1915,6 @@ namespace sotc_native
     bool readChainPalette(uint32_t own, VuPalette &palette)
     {
         SOTC_READ_SITE(7);
-        if (__builtin_expect(t_p3InKick, false)) // round P3's check: a guest read by a kick pass a move did not wait for
-            g_p3Reads.fetch_add(1, std::memory_order_relaxed);
         if (((word(own) >> 28) & 7u) != 2u)
             return false;
         const uint32_t ret = word(own + 4u), qwc = word(ret) & 0xFFFFu;
@@ -2463,12 +1964,10 @@ namespace sotc_native
     bool readChainPaletteOld(uint32_t own, uint32_t &lo, uint32_t &hi, std::vector<float> &out, uint32_t &ret, uint32_t &bytes);
     // Round W1 (SOTC_W1=1, w1_disp.h): the same palette in one pass over its UNPACKs: each UNPACK's qwords one bulk copy
     // when the block does not wrap at the 32 MB end (the per-qword masked copy otherwise), no zero fill when the UNPACKs
-    // cover lo..hi (later UNPACKs over earlier ones, as before). SOTC_W1_CHECK=1: the old copy too, compared.
+    // cover lo..hi (later UNPACKs over earlier ones, as before).
     __attribute__((noinline)) bool readChainPaletteW1(uint32_t own, uint32_t &lo, uint32_t &hi, std::vector<float> &out, uint32_t &ret, uint32_t &bytes)
     {
         SOTC_READ_SITE(7);
-        if (__builtin_expect(t_p3InKick, false))
-            g_p3Reads.fetch_add(1, std::memory_order_relaxed);
         ret = 0;
         bytes = 0;
         if (((word(own) >> 28) & 7u) != 2u)
@@ -2559,17 +2058,6 @@ namespace sotc_native
                             t[k] = real(from + k * 4u);
                 }
         }
-        if (__builtin_expect(w1::checkOn(), 0))
-        {
-            uint32_t olo = 0, ohi = 0, oret = 0, obytes = 0;
-            std::vector<float> old;
-            readChainPaletteOld(own, olo, ohi, old, oret, obytes);
-            ++w1::g_st.palChecks;
-            if (olo != lo || ohi != hi || oret != ret || obytes != bytes || old.size() != out.size() ||
-                (!old.empty() && std::memcmp(old.data(), out.data(), old.size() * 4u) != 0))
-                if (w1::g_st.palDiffer++ < 10u)
-                    std::fprintf(stderr, "[w1] palette of %08x DIFFERS (lo %u / %u, hi %u / %u, %u unpacks)\n", own, lo, olo, hi, ohi, static_cast<unsigned>(nu));
-        }
         return true;
     }
     bool readChainPaletteLean(uint32_t own, uint32_t &lo, uint32_t &hi, std::vector<float> &out, uint32_t &ret, uint32_t &bytes)
@@ -2581,8 +2069,6 @@ namespace sotc_native
     bool readChainPaletteOld(uint32_t own, uint32_t &lo, uint32_t &hi, std::vector<float> &out, uint32_t &ret, uint32_t &bytes)
     {
         SOTC_READ_SITE(7);
-        if (__builtin_expect(t_p3InKick, false)) // round P3's check (as readChainPalette)
-            g_p3Reads.fetch_add(1, std::memory_order_relaxed);
         ret = 0;
         bytes = 0;
         if (((word(own) >> 28) & 7u) != 2u)
@@ -2647,27 +2133,6 @@ namespace sotc_native
             p += n * 16u;
         }
         return true;
-    }
-
-    // Round S14's check (SOTC_S14HOOK_CHECK=1): the chain read the old way; the record's results compared, the old way's used.
-    void s14Check(uint32_t own, uint32_t &lo, uint32_t &hi, uint32_t &ret, uint32_t &bytes, std::vector<float> &palette)
-    {
-        static std::vector<float> old;
-        uint32_t olo = lo, ohi = hi, oret = 0, obytes = 0;
-        const bool had = readChainPaletteLean(own, olo, ohi, old, oret, obytes);
-        ++s14hook::g_st.checks;
-        const bool same = had && olo == lo && ohi == hi && oret == ret && obytes == bytes && old.size() == palette.size() &&
-                          (old.empty() || std::memcmp(old.data(), palette.data(), old.size() * sizeof(float)) == 0);
-        if (!same)
-        {
-            ++s14hook::g_st.differ;
-            static uint32_t shown = 0;
-            if (shown++ < 8u)
-                std::fprintf(stderr, "[s14hook] differ: own %08x had %d lo %u/%u hi %u/%u ret %08x/%08x bytes %u/%u floats %zu/%zu\n", own, had ? 1 : 0, olo, lo,
-                             ohi, hi, oret, ret, obytes, bytes, old.size(), palette.size());
-        }
-        lo = olo, hi = ohi, ret = oret, bytes = obytes;
-        palette = old;
     }
 
     // A skinned packet's strip vertices as the posing reads them: bind pose,
@@ -2987,14 +2452,10 @@ namespace sotc_native
     // - the corner table's 24-byte memcmp as six word compares;
     // - the kick pass's palette compare (skinAtKickWith, the worker's kick
     //   job: each skinned chain's bones against the last ones drawn) in NEON too.
-    // SOTC_WORKER105_CHECK=1 (checking): both ways at every use, the
-    // differences counted ([worker105c] lines every 2 000 shadow draws; the
-    // old way's vertices used, the new way's compare answers).
     bool g_worker105 = true;       // SOTC_WORKER105 (start105)
-    bool g_worker105Check = false; // SOTC_WORKER105_CHECK
     bool envOn105(const char *name)
     {
-        const char *e = std::getenv(name);
+        const char *e = ps2_diag::env(name);
         return !e || std::atoi(e) != 0;
     }
     // Round 105's switches as env.txt sets them (the first frame: the Vita's
@@ -3002,17 +2463,12 @@ namespace sotc_native
     void start105()
     {
         g_worker105 = envOn105("SOTC_WORKER105");
-        g_worker105Check = ps2_diag::env("SOTC_WORKER105_CHECK") && std::atoi(ps2_diag::env("SOTC_WORKER105_CHECK")) != 0;
         native_renderer::g_build105 = envOn105("SOTC_BUILD105");
         native_renderer::g_log105 = envOn105("SOTC_LOG105");
         native_renderer::g_render105 = envOn105("SOTC_RENDER105");
-        std::fprintf(stderr, "[r105] worker105 %d (check %d), build105 %d, log105 %d, render105 %d\n", g_worker105 ? 1 : 0, g_worker105Check ? 1 : 0,
+        std::fprintf(stderr, "[r105] worker105 %d, build105 %d, log105 %d, render105 %d\n", g_worker105 ? 1 : 0,
                      native_renderer::g_build105 ? 1 : 0, native_renderer::g_log105 ? 1 : 0, native_renderer::g_render105 ? 1 : 0);
     }
-    struct Worker105Stats
-    {
-        std::atomic<uint64_t> bytes{0}, bytesDiffer{0}, verts{0}, vertsDiffer{0}, probes{0}, probesDiffer{0}, uses{0};
-    } g_worker105Stats;
     // a[0, n) == b[0, n) (the bytes; no alignment asked of either).
     inline bool sameBytes105(const uint8_t *a, const uint8_t *b, size_t n)
     {
@@ -3052,69 +2508,17 @@ namespace sotc_native
     // as readChainPalette leaves the VU picture). One picture for both ways
     // (zero but for the last palette's qwords).
     VuPalette g_kickNow;
-    // Round P3: the pass's outputs through a sink. KickSinkLive draws them (the renderer's frame palettes and meshes) and,
-    // with SOTC_P3PAR_CHECK, hashes what it draws; KickSinkDry (the check's second run) only hashes the same things.
-    inline uint64_t p3Mix(uint64_t h, const void *data, size_t n)
-    {
-        const uint8_t *b = static_cast<const uint8_t *>(data);
-        for (size_t i = 0; i < n; ++i)
-            h = (h ^ b[i]) * 0x100000001B3ull;
-        return h;
-    }
-    inline uint64_t p3MixMesh(uint64_t h, uint64_t mesh, const native_renderer::Vertex *out, const PosedMesh &w)
-    {
-        h = p3Mix(h, &mesh, 8);
-        h = p3Mix(h, &w.vertices, 4);
-        h = p3Mix(h, &w.indices, 4);
-        h = p3Mix(h, &w.base, 4);
-        h = p3Mix(h, out, static_cast<size_t>(w.vertices) * sizeof(native_renderer::Vertex));
-        if (w.index && w.indices)
-            h = p3Mix(h, w.index, static_cast<size_t>(w.indices) * 4u);
-        return h;
-    }
+    // Round P3: the pass's outputs through a sink. KickSinkLive draws them (the renderer's frame palettes and meshes).
     struct KickSinkLive
     {
-        bool hash = false;
-        uint64_t h = 0xCBF29CE484222325ull;
-        void palette(uint32_t handle, const float *data, uint32_t count)
-        {
-            native_renderer::rewriteFramePalette(handle, data, count);
-            if (hash)
-            {
-                h = p3Mix(h, &handle, 4);
-                h = p3Mix(h, &count, 4);
-                h = p3Mix(h, data, static_cast<size_t>(count) * 16u);
-            }
-        }
+        void palette(uint32_t handle, const float *data, uint32_t count) { native_renderer::rewriteFramePalette(handle, data, count); }
         bool mesh(uint64_t mesh, const SkinnedPacket &packet, const float *palette)
         {
             native_renderer::Vertex *out = native_renderer::frameMesh(std::max<uint32_t>(packet.maxVertices, static_cast<uint32_t>(packet.bind.size())));
             if (!out)
                 return false;
             const PosedMesh written = poseSkinned(packet, palette, out);
-            if (hash)
-                h = p3MixMesh(h, mesh, out, written);
             native_renderer::commitFrameMesh(mesh, written.vertices, written.indices);
-            return true;
-        }
-    };
-    struct KickSinkDry
-    {
-        uint64_t h = 0xCBF29CE484222325ull;
-        std::vector<native_renderer::Vertex> out;
-        void palette(uint32_t handle, const float *data, uint32_t count)
-        {
-            h = p3Mix(h, &handle, 4);
-            h = p3Mix(h, &count, 4);
-            h = p3Mix(h, data, static_cast<size_t>(count) * 16u);
-        }
-        bool mesh(uint64_t mesh, const SkinnedPacket &packet, const float *palette)
-        {
-            const size_t n = std::max<size_t>(packet.maxVertices, packet.bind.size());
-            if (out.size() < n)
-                out.resize(n);
-            const PosedMesh written = poseSkinned(packet, palette, out.data());
-            h = p3MixMesh(h, mesh, out.data(), written);
             return true;
         }
     };
@@ -3154,8 +2558,6 @@ namespace sotc_native
             }
         }
     }
-    uint64_t g_p3LiveHash = 0; // round P3's check: the last kick pass's output hash (the hook worker's, read after its join)
-    bool g_p3HashNext = false; // round P3's check: the next kick pass hashes its outputs (the worker's, set at its start)
     template <typename Fetch>
     void skinAtKickWith(Fetch &&fetch)
     {
@@ -3164,10 +2566,7 @@ namespace sotc_native
             return;
         SkinKickStats &st = g_skinKickStats;
         KickSinkLive sink;
-        sink.hash = g_p3HashNext;
         skinAtKickCore(fetch, g_skinRecords, g_kickNow, st, sink);
-        if (sink.hash)
-            g_p3LiveHash = sink.h;
         static const bool log = ps2_diag::env("SOTC_SKIN_KICK_LOG") != nullptr;
         if (log && st.kicks % 600u == 0u)
             std::fprintf(stderr, "[skin-kick] %llu kicks: %llu instance palettes, %llu changed after their draws: %llu parts posed again, %llu GPU palettes rewritten; "
@@ -3197,16 +2596,12 @@ namespace sotc_native
     // join, so the worker runs them while the game goes on with the next
     // frame's logic. The draws keep their order (one ring); what the jobs
     // read of guest memory after the kick is what the DMA read there, which
-    // the game leaves alone until its next display list (checked on the Mac:
-    // SOTC_KICK_DEFER_CHECK=1 holds the jobs from the kick to the join, runs
-    // them on a copy of guest memory taken at the kick, and compares every
-    // page they read with the memory at the join).
+    // the game leaves alone until its next display list.
     struct KickPalette
     {
         uint32_t own = 0, lo = 0, hi = 0;
         bool ok = false;
         bool fromLast = false; // round S4: unchanged since its last hook read: the worker's copy of that read (no guest read here)
-        bool checkData = false; // with SOTC_S4DISP_CHECK: data read anyway, compared with the worker's copy
         std::vector<float> data; // qwords lo..hi
     };
     struct KickJob
@@ -3232,7 +2627,7 @@ namespace sotc_native
         if (job.palettes.size() < g_kickOwns.size())
             job.palettes.resize(g_kickOwns.size());
         job.count = static_cast<uint32_t>(g_kickOwns.size());
-        const bool s4 = s4disp::paletteOn(), s4check = s4 && s4disp::paletteCheck();
+        const bool s4 = s4disp::paletteOn();
         uint64_t elided = 0;
         for (uint32_t i = 0; i < job.count; ++i)
         {
@@ -3242,32 +2637,29 @@ namespace sotc_native
             // Round S4: a skinned palette dispSkinned has not written since its last hook read is that read (the worker
             // keeps that read, s4disp::paletteKeep): no guest read here.
             k.fromLast = s4 && s4disp::paletteUnchanged(k.own);
-            k.checkData = false;
-            if (k.fromLast && !s4check)
+            if (k.fromLast)
             {
                 k.ok = true;
                 ++elided;
                 continue;
             }
             k.ok = readChainPaletteLean(k.own, k.lo, k.hi, k.data, ret, bytes);
-            k.checkData = k.fromLast;
         }
         if (s4)
-            s4disp::paletteKickStats(elided, job.count - elided, 0, 0);
+            s4disp::paletteKickStats(elided, job.count - elided);
         g_skinKickStats.copied += job.count;
         ++g_skinKickStats.deferred;
     }
     // The worker: the pass on the kick's copies (a chain not among them, which
     // the verify would show, read as before).
-    // The fetch of the kick's pass from a kick job's copies (stats: the live pass's counts; round P3's dry run passes false).
-    bool kickFetch(const KickJob &job, uint32_t own, VuPalette &now, bool stats)
+    // The fetch of the kick's pass from a kick job's copies.
+    bool kickFetch(const KickJob &job, uint32_t own, VuPalette &now)
     {
         const KickPalette *const first = job.palettes.data(), *const last = first + job.count;
         const KickPalette *k = std::lower_bound(first, last, own, [](const KickPalette &a, uint32_t o) { return a.own < o; });
         if (k == last || k->own != own)
         {
-            if (stats)
-                ++g_skinKickStats.missed;
+            ++g_skinKickStats.missed;
             return readChainPalette(own, now);
         }
         if (!k->ok)
@@ -3279,18 +2671,12 @@ namespace sotc_native
             // Round S4: the last hook read of this chain, as the worker kept it.
             const std::vector<float> *last = nullptr;
             uint32_t llo = 0, lhi = 0;
-            const bool have = s4disp::paletteLast(own, llo, lhi, last);
-            if (k->checkData && stats)
-                s4disp::paletteKickStats(0, 0, 1, (!have || llo != lo || lhi != hi || *last != k->data) ? 1u : 0u);
-            if (!have)
+            if (!s4disp::paletteLast(own, llo, lhi, last))
             {
-                if (stats)
-                    ++g_skinKickStats.missed;
-                if (!k->checkData)
-                    return readChainPalette(own, now);
+                ++g_skinKickStats.missed;
+                return readChainPalette(own, now);
             }
-            else if (!k->checkData)
-                lo = llo, hi = lhi, data = last;
+            lo = llo, hi = lhi, data = last;
         }
         // As readChainPalette leaves the picture: the last palette's
         // qwords cleared, this one's written (zero where no UNPACK wrote).
@@ -3304,32 +2690,8 @@ namespace sotc_native
     }
     void kickRun(const KickJob &job)
     {
-        skinAtKickWith([&job](uint32_t own, VuPalette &now) { return kickFetch(job, own, now, true); });
+        skinAtKickWith([&job](uint32_t own, VuPalette &now) { return kickFetch(job, own, now); });
     }
-    // Round P3 (p3_par.h): true when the kick pass on `job` reads no guest memory: every skin record's chain is among the
-    // job's copies (kickFetch's readChainPalette is for a chain that is not), and a copy that stands for S4's kept read
-    // finds it. Called by the hook worker at the job's start, when every model job before it is done (the records, the draw
-    // list and S4's kept reads are what the pass will see).
-    bool kickReadsNoGuest(const KickJob &job)
-    {
-        if (g_skinDrawList.empty())
-            return true; // (skinAtKickWith returns at once)
-        const KickPalette *const first = job.palettes.data(), *const last = first + job.count;
-        for (const SkinRecord &rec : g_skinRecords)
-        {
-            const KickPalette *k = std::lower_bound(first, last, rec.own, [](const KickPalette &a, uint32_t o) { return a.own < o; });
-            if (k == last || k->own != rec.own)
-                return false;
-            if (!k->ok || !k->fromLast || k->checkData)
-                continue;
-            uint32_t lo = 0, hi = 0;
-            const std::vector<float> *data = nullptr;
-            if (!s4disp::paletteLast(rec.own, lo, hi, data))
-                return false;
-        }
-        return true;
-    }
-
     // ---- Draw plans (round 8) --------------------------------------------
     //
     // A model's packet list (header +0x60, 32 bytes a packet, every LOD one
@@ -3372,20 +2734,6 @@ namespace sotc_native
         uint64_t listHash = 0, checked = ~0ull, used = 0, meshEpoch = 0, skinEpoch = 0;
         std::vector<PlanPacket> pk;
         std::vector<uint32_t> surfaceRecords; // round 34: the packets' surface records, each once (hookScrolls)
-        // Round S16 (s16plan.h): what last vouched for the plan: the garbage-move serial, the guest-worker epoch, the
-        // frame, and whether its header was seen initialised then.
-        uint32_t vSerial = ~0u, vEpoch = ~0u;
-        uint64_t vFrame = 0;
-        bool vInited = false;
-        // Round P4 (p4_move.h): the guest spans this plan's draws read, made by the game thread at a garbage move only (the
-        // worker never touches them): of the plan itself (list, packets, surfaces, header; made again after buildPlan) and
-        // of the frame (textures, rows, objects, owner, VU records; made again in each frame a move needs them).
-        bool p4Made = false;
-        uint64_t p4Frame = ~0ull;
-        uint32_t p4Head = 0; // the hook ring's head when the frame spans were made
-        uint64_t p4ListFrame = ~0ull; // in hookjobs::g_p4Made for this frame
-        bool p4Logged = false; // p4Log holds the words the frame spans were made of
-        std::vector<std::pair<uint32_t, uint32_t>> p4Spans, p4Dyn, p4Log;
     };
     std::unordered_map<uint64_t, ModelPlan> g_plans;
     struct PlanCache97
@@ -3439,35 +2787,6 @@ namespace sotc_native
     inline bool planStatsOn() { return g_planStatsOn; }
     inline uint64_t planMix(uint64_t h, uint32_t v) { return (h ^ v) * 0x100000001b3ull; }
     // The list's size / LOD / surface / part / data words, every packet.
-    // Round S16: stamps the plan as vouched for now (just built, or round 8's checks held in full).
-    void s16Vouch(ModelPlan &p, uint32_t header)
-    {
-        p.vSerial = s16plan::serialAt(g_frame);
-        p.vEpoch = s16plan::g_epoch.load(std::memory_order_relaxed);
-        p.vFrame = g_frame;
-        p.vInited = s16plan::inited(header);
-    }
-    void s16Mark(uint32_t header);
-    // Round S16: the guest worker lane's queued inits, marked on the game thread.
-    void s16Drain()
-    {
-        std::lock_guard<std::mutex> lock(s16plan::g_laneLock);
-        const uint32_t w = s16plan::g_laneWritten.load(std::memory_order_relaxed);
-        for (; s16plan::g_laneRead != w; ++s16plan::g_laneRead)
-        {
-            ++s16plan::g_st.initsLane;
-            s16Mark(s16plan::g_laneQueue[s16plan::g_laneRead % s16plan::kLaneQueue]);
-        }
-    }
-    // Round S16: the plan can be taken without looking at the guest list (s16plan.h).
-    inline bool s16Taken(const ModelPlan &p)
-    {
-        if (s16plan::g_laneWritten.load(std::memory_order_acquire) != s16plan::g_laneRead) [[unlikely]]
-            s16Drain();
-        const uint32_t serial = s16plan::serialAt(g_frame);
-        return p.vSerial == serial && p.vInited && p.vEpoch == s16plan::g_epoch.load(std::memory_order_relaxed) &&
-               (!s16plan::g_moves || p.vFrame >= s16plan::g_lastMoveFrame + 2u);
-    }
     uint64_t packetListHash(uint32_t packets, uint32_t &count)
     {
         uint64_t h = 0xcbf29ce484222325ull;
@@ -3522,10 +2841,6 @@ namespace sotc_native
             p.first[i] = word(p.packets + i * 4u);
         p.meshEpoch = native_renderer::meshEvictions();
         p.skinEpoch = g_skinnedEpoch;
-        s16Vouch(p, header);
-        p.p4Made = false; // round P4: its span lists made again when a move needs them
-        p.p4Frame = ~0ull;
-        p.p4Logged = false;
     }
     // The plan of (header, LOD), checked once a frame; nullptr: none (LOD out of range).
     ModelPlan *modelPlan(uint32_t header, uint32_t lod)
@@ -3584,61 +2899,18 @@ namespace sotc_native
         if (p.checked == g_frame)
             return &p;
         p.checked = g_frame;
-        // Round S16 (s16plan.h): no garbage move, no init on the header since the plan was vouched for: taken as it
-        // is (SOTC_S16PLAN_CHECK: checked in full anyway, a difference counted); otherwise round 8's checks, in full.
-        const bool s16 = s16plan::on();
-        bool taken = false;
-        if (s16)
+        // Round 8's checks (round F1 deleted round S16's vouched plans, s16plan / SOTC_S16PLAN: exact but even).
+        bool ok = p.packets == word(header + 0x60u) && p.surfaces == word(header + 0x50u);
+        for (uint32_t i = 0; ok && i < 5u; ++i)
+            ok = p.first[i] == word(p.packets + i * 4u);
+        const bool full = ((g_frame + (header >> 5)) & 15u) == 0u;
+        if (ok && full)
         {
-            ++s16plan::g_st.uses;
-            taken = s16Taken(p);
-            if (taken)
-                ++s16plan::g_st.taken;
-        }
-        bool ok = true;
-        if (!taken || s16plan::g_check)
-        {
-            ok = p.packets == word(header + 0x60u) && p.surfaces == word(header + 0x50u);
-            for (uint32_t i = 0; ok && i < 5u; ++i)
-                ok = p.first[i] == word(p.packets + i * 4u);
-            // Round S16: a plan not taken is checked in full (and stamped) only when it can be vouched for (its header
-            // seen set up; with SOTC_S16PLAN_MOVES=1 also two frames past the last move); otherwise round 8's cadence.
-            const bool vouchable = s16 && !taken && s16plan::inited(header) && (!s16plan::g_moves || g_frame >= s16plan::g_lastMoveFrame + 2u);
-            const bool full = taken || vouchable || ((g_frame + (header >> 5)) & 15u) == 0u;
-            if (!s16)
-            {
-                ++s16plan::g_st.offChecks;
-                s16plan::g_st.offHashes += ok && full;
-            }
-            if (ok && full)
-            {
-                uint32_t count = 0;
-                ok = packetListHash(p.packets, count) == p.listHash && count == p.count;
-            }
-            if (taken)
-            {
-                ++s16plan::g_st.checks;
-                if (!ok && s16plan::g_st.differ++ < 8u)
-                    std::fprintf(stderr, "[s16plan] differ: frame %llu header 0x%x lod %u: taken unchecked, the list changed (packets 0x%x -> 0x%x, surfaces 0x%x -> 0x%x, count %u); vouched at frame %llu, last move frame %llu\n",
-                                 (unsigned long long)g_frame, header, p.lod, p.packets, word(header + 0x60u), p.surfaces, word(header + 0x50u), p.count,
-                                 (unsigned long long)p.vFrame, (unsigned long long)s16plan::g_lastMoveFrame);
-            }
-            else if (s16)
-            {
-                if (!ok)
-                    ++s16plan::g_st.failed;
-                else if (vouchable)
-                {
-                    s16Vouch(p, header);
-                    ++s16plan::g_st.vouched;
-                }
-                else
-                    ++s16plan::g_st.uninited;
-            }
+            uint32_t count = 0;
+            ok = packetListHash(p.packets, count) == p.listHash && count == p.count;
         }
         if (!ok)
         {
-            p.vSerial = ~0u; // round S16: not vouched for until rebuilt
             if (g_planBudget <= 0)
             {
                 p.checked = ~0ull; // looked at again next time
@@ -3659,52 +2931,6 @@ namespace sotc_native
                 e.resolved = false;
         }
         return &p;
-    }
-    // Round S16 (s16plan.h): the game's model setup calls, each with the model's header: modelInitialize (0x1099680,
-    // a1: loadCdNmoFile's setup of a model file just read), modelReInitialize (0x1096f60, a1: garbageNmoCallBack's,
-    // after the heap's garbage pass moved the model file and relocated it) and modelInitDispModelClass (0x1096b88, a3:
-    // an instance's display class). After the call the header is noted as set up and its plans (every LOD) are no
-    // longer vouched for, so their next use checks them in full (from the guest worker lane: queued, s16Drain).
-    enum S16Init : int
-    {
-        kS16Initialize,
-        kS16ReInitialize,
-        kS16InitDisp,
-        kS16Inits
-    };
-    constexpr uint32_t kS16InitAddr[kS16Inits] = {0x01099680u, 0x01096F60u, 0x01096B88u};
-    constexpr int kS16InitReg[kS16Inits] = {5, 5, 7};
-    PS2Runtime::RecompiledFunction g_s16InitOrig[kS16Inits] = {};
-    template <int which>
-    void s16InitHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
-    {
-        const uint32_t header = GPR_U32(ctx, kS16InitReg[which]);
-        g_s16InitOrig[which](rdram, ctx, runtime);
-        s16plan::g_inited[s16plan::initSlot(header)].store(header, std::memory_order_relaxed);
-        ++s16plan::g_st.initsBy[which];
-        if (sotc_decomp::onWorkerLane(runtime))
-            s16plan::laneInit(header);
-        else
-        {
-            ++s16plan::g_st.inits;
-            s16Mark(header);
-        }
-    }
-    // The header's plans (every LOD) no longer vouched for.
-    void s16Mark(uint32_t header)
-    {
-        bool any = false;
-        for (uint32_t lod = 0; lod < 8u; ++lod)
-        {
-            const auto it = g_plans.find((static_cast<uint64_t>(header) << 3) | lod);
-            if (it != g_plans.end())
-            {
-                it->second.vSerial = ~0u;
-                ++s16plan::g_st.plansMarked;
-                any = true;
-            }
-        }
-        s16plan::g_st.initsUnused += !any;
     }
     // Plans no draw used for 10 s go (every 256 frames).
     void sweepPlans()
@@ -3728,6 +2954,9 @@ namespace sotc_native
     constexpr uint32_t kZFog = 0x010AC0A8u;
     PS2Runtime::RecompiledFunction g_zFog = nullptr;
     native_renderer::Fog g_fog;
+    // Round W2: the view depth at which the vertex fog's F = base + scale / w reaches 255 (nearer: no fog), as the last
+    // frame's end found it; 0: no fog.
+    float g_fogClear = 0.0f;
 
     // The bloom chain (0x109e2a0, layer 0x14; it runs in pieces, so it is
     // seen through gsReg): a mask of what lies beyond GS Z 0x118c094 (0:
@@ -3781,8 +3010,7 @@ namespace sotc_native
 
     void zFogHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
-        // Round 32: no wait here (SOTC_ZFOG_JOIN=1: as before). The hook's own
+        // Round 32: no wait here. The hook's own
         // part (g_fog) is the game thread's alone; whatever zFog draws comes
         // through gsReg's 2D path, which keeps the jobs' order itself. With
         // the textured 2D draws no longer waiting, this was the frame's one
@@ -3790,11 +3018,8 @@ namespace sotc_native
         // game thread waited here for nearly all of the frame's model jobs.
         // Checked on the Mac route with each job held 150 us
         // (SOTC_HOOK_WORKER_DELAY_US): no game-thread draw while jobs were
-        // pending (SOTC_HOOK_ORDER_CHECK) and nothing the jobs read changed
-        // under them (SOTC_HOOK_ASYNC_VERIFY).
-        static const bool join = std::getenv("SOTC_ZFOG_JOIN") && std::atoi(std::getenv("SOTC_ZFOG_JOIN")) != 0;
-        if (join)
-            hookJoin(hookjobs::k_zfog);
+        // pending and nothing the jobs read changed under them
+        // (SOTC_HOOK_ASYNC_VERIFY).
         g_ram = rdram;
         const int32_t slices = static_cast<int32_t>(word(0x118C46Cu));
         const float width = real(0x118C470u), margin = real(0x118C474u), farDistance = real(0x118C480u);
@@ -3817,7 +3042,7 @@ namespace sotc_native
             g_fog.steps = slices;
         }
         // SOTC_SKIP_ZFOG=1 (debugging): the game's own zFog does not run.
-        static const bool skip = std::getenv("SOTC_SKIP_ZFOG") != nullptr;
+        static const bool skip = ps2_diag::env("SOTC_SKIP_ZFOG") != nullptr;
         if (!skip && !g_s4SkipZFog)
             g_zFog(rdram, ctx, runtime);
     }
@@ -4008,11 +3233,7 @@ namespace sotc_native
             {"soft75", &native_renderer::Tuning::glSoftCut},         // round 75
             {"guard75", &native_renderer::Tuning::glFarGuard},       // round 75
             {"present86", &native_renderer::Tuning::glPresent86},    // round 86
-            {"sort87", &native_renderer::Tuning::glSort87},          // round 87
             {"vol87", &native_renderer::Tuning::glVol87},            // round 87 (GPU candidate: its windows flip it)
-            {"shmask87", &native_renderer::Tuning::glShmask87},      // round 87 (GPU candidate: its windows flip it)
-            {"inflight87", &native_renderer::Tuning::glInflight87},  // round 87 (GPU candidate: its windows flip it)
-            {"inflight100", &native_renderer::Tuning::glInflight100}, // round 100 (r100all too)
             {"cdahead100", &native_renderer::Tuning::cdAhead100},     // round 100 (r100all too)
             {"prio100", &native_renderer::Tuning::prio100},           // round 100 (r100all too)
             {"fat116", &native_renderer::Tuning::glFat116},           // round 116
@@ -4053,13 +3274,12 @@ namespace sotc_native
         constexpr size_t kTuningCount = sizeof(kTuningFlags) / sizeof(kTuningFlags[0]);
         static int tuningAt[kTuningCount];
         // The decomp rounds' subsystem switches (sotc_decomp.h's table).
-        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "ptcl62", "coll63", "tex64", "walk67", "pref69", "coll71", "charlod78", "ptcl79", "seg80", "pose82", "walk83", "ptcl83", "probe84", "find84", "ground85", "ptcl89", "ptcl91", "join95", "draw95", "early95", "obj96", "sel96", "sel97", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "ptcl103", "solid103", "grp106", "oan106", "ai106", "coll115", "pkt117", "glv117", "draw117", "leaf117", "sym120", "heap120", "flush119", "walk119", "part119", "view119", "ptcl123", "blend123", "seg123", "gaze122", "cloth122", "quat122", "keys122", "fin125", "obj125", "scroll127", "geo126", "ctl126", "imm128", "texr128", "pf134", "clip134", "pose136", "key136", "euler136", "pf135", "fin138", "sub139", "rnd139", "gc139", "sort140", "quad140", "clip140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s1ptcl", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s5ptcl", "s6coll", "s9rt", "s10draw", "s11rt", "s12draw", "s13mot", "s14hook", "s17iop", "s16plan", "s19amb", "s21light", "s22ptcl", "s23light", "n2snd", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "c2scene", "c1keys", "c1rig", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "p1chara", "a5typed", "p2ptcl", "a6typed", "dc2chara", "p3par", "p4move", "a7typed", "b1sound", "b2load", "a8typed", "b3threads", "a9typed", "b4fast", "a10typed", "a11typed", "b6sync", "a12typed", "b7irq", "b8sched", "a13typed", "b9loop", "a14typed", "b10switch", "d1native", "r1char", "w2"};
+        static const char *const switchNames[sotc_decomp::kSwitchCount] = {"camcoll", "collprobe", "motion", "leaves", "hotlist", "hotlist44", "hotlist46", "hotlist47", "scriptvm", "isys", "hotlist48", "fastnative", "fastnative2", "fastnative3", "coll63", "tex64", "walk67", "pref69", "coll71", "seg80", "pose82", "walk83", "probe84", "join95", "draw95", "links97", "path97", "plan97", "walk101", "skin101", "leaf101", "obj101", "sw102", "solid103", "grp106", "ai106", "coll115", "glv117", "sym120", "heap120", "cloth122", "quat122", "keys122", "obj125", "scroll127", "geo126", "imm128", "pf134", "clip134", "key136", "euler136", "pf135", "sub139", "rnd139", "gc139", "sort140", "quad140", "pf141", "pfc141", "liftd1", "liftd2", "liftd3", "liftd4", "liftd5", "liftd6", "liftd7", "liftd8", "liftd9", "liftd10", "liftd11", "liftd12", "liftd13", "liftd14", "liftd15", "liftd16", "liftd17", "liftd18", "liftd20", "liftalt", "s2coll", "s3chara", "a9cmp", "s4disp", "a9sweep", "s6coll", "s9rt", "s10draw", "s11rt", "s21light", "n5sched", "n3direct", "r1sort", "n6nochk", "n4native", "dc1mot", "a1typed", "a2typed", "a3typed", "a4typed", "a5typed", "a6typed", "a7typed", "a8typed", "a9typed", "a10typed", "a11typed", "d1native", "w2"};
         static int switchAt[sotc_decomp::kSwitchCount];
         static bool switchStart[sotc_decomp::kSwitchCount];
         static int layerAt[32];
-        static int xferAt = -1, sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r79AllAt = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r85AllAt = -1, r86AllAt = -1, r87AllAt = -1, r89AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r96AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
+        static int sblurLazyAt = -1, dmaAsyncAt = -1, mdsLaneAt = -1, lazySnapAt = -1, sacAllAt = -1, laneHelpAt = -1, r74AllAt = -1, log76At = -1, r80AllAt = -1, r82AllAt = -1, r83AllAt = -1, r84AllAt = -1, r86AllAt = -1, r87AllAt = -1, newDirAt = -1, aud90vAt = -1, aud90cAt = -1, r90AllAt = -1, chunk90At = -1, flush90At = -1, r91AllAt = -1, r92AllAt = -1, r93AllAt = -1, r94AllAt = -1, r94OnAt = -1, r95AllAt = -1, r98AllAt = -1, keep99At = -1, r97AllAt = -1, sblur100At = -1, r100AllAt = -1, r101AllAt = -1, fmt102At = -1, r102AllAt = -1, r103AllAt = -1, char104At = -1, r104AllAt = -1, r106AllAt = -1, r120AllAt = -1, r117AllAt = -1;
         static int r119AllAt = -1; // round 119
-        static int r123AllAt = -1; // round 123
         static int r122AllAt = -1; // round 122
         static int r125AllAt = -1; // round 125
         static int r127AllAt = -1; // round 127
@@ -4091,7 +3311,6 @@ namespace sotc_native
             }
             for (uint32_t layer = 0; layer < 32u; ++layer) // L<n>: display list layer n hidden
                 layerAt[layer] = indexOf("L" + std::to_string(layer));
-            xferAt = indexOf("xferreturn");
             sblurLazyAt = indexOf("sblurlazy");
             dmaAsyncAt = indexOf("dmaasync");
             mdsLaneAt = indexOf("mdslane");
@@ -4099,15 +3318,12 @@ namespace sotc_native
             lazySnapAt = indexOf("lazysnap");
             sacAllAt = indexOf("sacall");
             r74AllAt = indexOf("r74all");
-            r79AllAt = indexOf("r79all");
             r80AllAt = indexOf("r80all");
             r82AllAt = indexOf("r82all");
             r83AllAt = indexOf("r83all");
             r84AllAt = indexOf("r84all");
-            r85AllAt = indexOf("r85all");
             r86AllAt = indexOf("r86all");
             r87AllAt = indexOf("r87all");
-            r89AllAt = indexOf("r89all");
             aud90vAt = indexOf("aud90v"); // round 90: the mixer's paths (ps2x::iop::audio_stats::mix90*)
             aud90cAt = indexOf("aud90c");
             r90AllAt = indexOf("r90all");
@@ -4124,7 +3340,6 @@ namespace sotc_native
             newDirAt = indexOf("newdir");
             r91AllAt = indexOf("r91all"); // round 91: the guest worker's job (ptcl91)
             r95AllAt = indexOf("r95all"); // round 95: the round's switches (join95, ...) off together
-            r96AllAt = indexOf("r96all"); // round 96: the round's game-thread cuts (obj96, ...) off together
             r97AllAt = indexOf("r97all"); // round 97: the round's game-thread cuts off together
             r101AllAt = indexOf("r101all"); // round 101: the collision rewrites off together
             r103AllAt = indexOf("r103all"); // round 103: the display path's PS2-only layers back on together
@@ -4135,7 +3350,6 @@ namespace sotc_native
             r125AllAt = indexOf("r125all"); // round 125: the native collision object system's switches off together
             r127AllAt = indexOf("r127all"); // round 127: the display path's switches off together
             r128AllAt = indexOf("r128all"); // round 128: the immediate quads / texreset switches off together
-            r123AllAt = indexOf("r123all"); // round 123: the particle step / blend in host floats and the validated segment memo off together
             r122AllAt = indexOf("r122all"); // round 122: the characters' host rewrites off together
             r126AllAt = indexOf("r126all"); // round 126: the camera / control rewrites off together
             r98AllAt = indexOf("r98all"); // round 98: the round's GPU switches (at98, ...) off together
@@ -4156,63 +3370,42 @@ namespace sotc_native
         for (int i = 0; i < sotc_decomp::kSwitchCount; ++i)
             if (switchAt[i] >= 0)
                 sotc_decomp::setSwitch(i, isOffAt(switchAt[i]) ? false : switchStart[i]);
-        if (r79AllAt >= 0) // round 79: the round's switches off together
-            for (int i : {static_cast<int>(sotc_decomp::kPtcl79)})
-                if (isOffAt(r79AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r79AllAt) ? false : switchStart[i]);
         // Round 80: `r80all` the round's switches off together; `newdir` every
-        // switch of the port's new direction (rounds 78-80: charlod78, ptcl79
-        // and round 80's) off together.
+        // switch of the port's new direction (round 80's and later) off together.
         {
             // Round 82: `r82all` the round's switches (pose82) off together;
             // `newdir` takes them in too.
             static const int r80Switches[] = {static_cast<int>(sotc_decomp::kSeg80)};
             // Round 83: `r83all` (walk83, ptcl83) likewise, in `newdir` too.
             static const int r82Switches[] = {static_cast<int>(sotc_decomp::kPose82)};
-            static const int r83Switches[] = {static_cast<int>(sotc_decomp::kWalk83), static_cast<int>(sotc_decomp::kPtcl83)};
+            static const int r83Switches[] = {static_cast<int>(sotc_decomp::kWalk83)};
             // Round 84: `r84all` (probe84) likewise, in `newdir` too.
             static const int r84Switches[] = {static_cast<int>(sotc_decomp::kProbe84)};
-            // Round 85: `r85all` (ground85) likewise, in `newdir` too.
-            static const int r85Switches[] = {static_cast<int>(sotc_decomp::kGround85)};
-            // Round 89: `r89all` (ptcl89, and ptcl83, on by default since round 89) likewise, in `newdir` too.
-            static const int r89Switches[] = {static_cast<int>(sotc_decomp::kPtcl89), static_cast<int>(sotc_decomp::kPtcl83)};
-            static const int newDirSwitches[] = {static_cast<int>(sotc_decomp::kCharLod78), static_cast<int>(sotc_decomp::kPtcl79), static_cast<int>(sotc_decomp::kSeg80),
-                                                 static_cast<int>(sotc_decomp::kPose82), static_cast<int>(sotc_decomp::kWalk83), static_cast<int>(sotc_decomp::kPtcl83),
-                                                 static_cast<int>(sotc_decomp::kProbe84), static_cast<int>(sotc_decomp::kGround85), static_cast<int>(sotc_decomp::kPtcl89),
-                                                 static_cast<int>(sotc_decomp::kPtcl83)};
-            if (r80AllAt >= 0 || r82AllAt >= 0 || r83AllAt >= 0 || r84AllAt >= 0 || r85AllAt >= 0 || r89AllAt >= 0 || newDirAt >= 0)
+            static const int newDirSwitches[] = {static_cast<int>(sotc_decomp::kSeg80),
+                                                 static_cast<int>(sotc_decomp::kPose82), static_cast<int>(sotc_decomp::kWalk83),
+                                                 static_cast<int>(sotc_decomp::kProbe84)};
+            if (r80AllAt >= 0 || r82AllAt >= 0 || r83AllAt >= 0 || r84AllAt >= 0 || newDirAt >= 0)
                 for (int i : newDirSwitches)
                 {
                     const bool groupOff = (newDirAt >= 0 && isOffAt(newDirAt)) ||
                                           (r80AllAt >= 0 && isOffAt(r80AllAt) && std::find(std::begin(r80Switches), std::end(r80Switches), i) != std::end(r80Switches)) ||
                                           (r82AllAt >= 0 && isOffAt(r82AllAt) && std::find(std::begin(r82Switches), std::end(r82Switches), i) != std::end(r82Switches)) ||
                                           (r83AllAt >= 0 && isOffAt(r83AllAt) && std::find(std::begin(r83Switches), std::end(r83Switches), i) != std::end(r83Switches)) ||
-                                          (r84AllAt >= 0 && isOffAt(r84AllAt) && std::find(std::begin(r84Switches), std::end(r84Switches), i) != std::end(r84Switches)) ||
-                                          (r85AllAt >= 0 && isOffAt(r85AllAt) && std::find(std::begin(r85Switches), std::end(r85Switches), i) != std::end(r85Switches)) ||
-                                          (r89AllAt >= 0 && isOffAt(r89AllAt) && std::find(std::begin(r89Switches), std::end(r89Switches), i) != std::end(r89Switches)) ||
-                                          (i == static_cast<int>(sotc_decomp::kPtcl79) && r79AllAt >= 0 && isOffAt(r79AllAt));
+                                          (r84AllAt >= 0 && isOffAt(r84AllAt) && std::find(std::begin(r84Switches), std::end(r84Switches), i) != std::end(r84Switches));
                     if (groupOff)
                         sotc_decomp::setSwitch(i, false);
                     else if (switchAt[i] < 0)
                         sotc_decomp::setSwitch(i, switchStart[i]);
                 }
         }
-        // Round 91: `r91all` the round's switch (ptcl91) off in its windows.
-        if (r91AllAt >= 0)
-            sotc_decomp::setSwitch(sotc_decomp::kPtcl91, isOffAt(r91AllAt) ? false : switchStart[sotc_decomp::kPtcl91]);
         // Round 95: `r95all` the round's switches off in its windows.
         if (r95AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kJoin95), static_cast<int>(sotc_decomp::kDraw95), static_cast<int>(sotc_decomp::kEarly95)})
+            for (int i : {static_cast<int>(sotc_decomp::kJoin95), static_cast<int>(sotc_decomp::kDraw95)})
                 if (isOffAt(r95AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r95AllAt) ? false : switchStart[i]);
-        // Round 96: `r96all` the round's switches off in its windows.
-        if (r96AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kObj96), static_cast<int>(sotc_decomp::kSel96)})
-                if (isOffAt(r96AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r96AllAt) ? false : switchStart[i]);
         // Round 97: `r97all` the round's switches off in its windows.
         if (r97AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kSel97), static_cast<int>(sotc_decomp::kPlan97), static_cast<int>(sotc_decomp::kPath97), static_cast<int>(sotc_decomp::kLinks97)})
+            for (int i : {static_cast<int>(sotc_decomp::kPlan97), static_cast<int>(sotc_decomp::kPath97), static_cast<int>(sotc_decomp::kLinks97)})
                 if (isOffAt(r97AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r97AllAt) ? false : switchStart[i]);
         // Round 101: `r101all` the round's collision rewrites off in its windows.
@@ -4222,28 +3415,17 @@ namespace sotc_native
                     sotc_decomp::setSwitch(i, isOffAt(r101AllAt) ? false : switchStart[i]);
         // Round 103: `r103all` the round's switches off in its windows.
         if (r103AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPtcl103), static_cast<int>(sotc_decomp::kSolid103)})
+            for (int i : {static_cast<int>(sotc_decomp::kSolid103)})
                 if (isOffAt(r103AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r103AllAt) ? false : switchStart[i]);
-        // Round 119: `r119all` the round's switches (flush119, walk119, part119, view119) off in its windows.
-        if (r119AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kFlush119), static_cast<int>(sotc_decomp::kWalk119), static_cast<int>(sotc_decomp::kPart119), static_cast<int>(sotc_decomp::kView119)})
-                if (isOffAt(r119AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r119AllAt) ? false : switchStart[i]);
-        // Round 123: `r123all` the round's switches (ptcl123, blend123, seg123) off in its windows.
-        if (r123AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPtcl123), static_cast<int>(sotc_decomp::kBlend123), static_cast<int>(sotc_decomp::kSeg123)})
-                if (isOffAt(r123AllAt) || switchAt[i] < 0)
-                    sotc_decomp::setSwitch(i, isOffAt(r123AllAt) ? false : switchStart[i]);
         // Round 122: `r122all` the round's switches (gaze122, cloth122, quat122, keys122) off in its windows.
         if (r122AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kGaze122), static_cast<int>(sotc_decomp::kCloth122), static_cast<int>(sotc_decomp::kQuat122),
-                          static_cast<int>(sotc_decomp::kKeys122)})
+            for (int i : {static_cast<int>(sotc_decomp::kCloth122), static_cast<int>(sotc_decomp::kQuat122), static_cast<int>(sotc_decomp::kKeys122)})
                 if (isOffAt(r122AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r122AllAt) ? false : switchStart[i]);
-        // Round 125: `r125all` the round's switches (fin125, obj125) off in its windows.
+        // Round 125: `r125all` the round's switches (obj125) off in its windows.
         if (r125AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kFin125), static_cast<int>(sotc_decomp::kObj125)})
+            for (int i : {static_cast<int>(sotc_decomp::kObj125)})
                 if (isOffAt(r125AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r125AllAt) ? false : switchStart[i]);
         // Round 127: `r127all` the round's switches (scroll127) off in its windows.
@@ -4253,23 +3435,22 @@ namespace sotc_native
                     sotc_decomp::setSwitch(i, isOffAt(r127AllAt) ? false : switchStart[i]);
         // Round 126: `r126all` the round's switches (geo126, ctl126) off in its windows.
         if (r126AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kGeo126), static_cast<int>(sotc_decomp::kCtl126)})
+            for (int i : {static_cast<int>(sotc_decomp::kGeo126)})
                 if (isOffAt(r126AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r126AllAt) ? false : switchStart[i]);
         // Round 128: `r128all` the round's switches (imm128, texr128) off in its windows.
         if (r128AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kImm128), static_cast<int>(sotc_decomp::kTexr128)})
+            for (int i : {static_cast<int>(sotc_decomp::kImm128)})
                 if (isOffAt(r128AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r128AllAt) ? false : switchStart[i]);
         // Round 106: `r106all` the round's switches (grp106, oan106, ai106) off in its windows.
         if (r106AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kGrp106), static_cast<int>(sotc_decomp::kOan106), static_cast<int>(sotc_decomp::kAi106)})
+            for (int i : {static_cast<int>(sotc_decomp::kGrp106), static_cast<int>(sotc_decomp::kAi106)})
                 if (isOffAt(r106AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r106AllAt) ? false : switchStart[i]);
         // Round 117: `r117all` the round's switches (pkt117, glv117, draw117, leaf117) off in its windows.
         if (r117AllAt >= 0)
-            for (int i : {static_cast<int>(sotc_decomp::kPkt117), static_cast<int>(sotc_decomp::kGlv117), static_cast<int>(sotc_decomp::kDraw117),
-                          static_cast<int>(sotc_decomp::kLeaf117)})
+            for (int i : {static_cast<int>(sotc_decomp::kGlv117)})
                 if (isOffAt(r117AllAt) || switchAt[i] < 0)
                     sotc_decomp::setSwitch(i, isOffAt(r117AllAt) ? false : switchStart[i]);
         // Round 120: `r120all` the round's switches (sym120, heap120) off in its windows.
@@ -4321,7 +3502,7 @@ namespace sotc_native
         {
             namespace as = ps2x::iop::audio_stats;
             // (the start values from the environment: the single switches' blocks above may have set them already)
-            auto envOn = [](const char *name) { const char *e = std::getenv(name); return !(e && e[0] == '0'); };
+            auto envOn = [](const char *name) { const char *e = ps2_diag::env(name); return !(e && e[0] == '0'); };
             static const bool sg2Start = envOn("SOTC_SG2Q139"), rpcStart = envOn("SOTC_RPC139"), semStart = envOn("SOTC_SEM139");
             const bool off = isOffAt(r139AllAt);
             for (int i : {static_cast<int>(sotc_decomp::kSub139), static_cast<int>(sotc_decomp::kRnd139), static_cast<int>(sotc_decomp::kGc139)})
@@ -4333,12 +3514,6 @@ namespace sotc_native
                 stat139::g_rpc139.set(off ? false : rpcStart);
             if (off || sem139At < 0)
                 stat139::g_sem139.set(off ? false : semStart);
-        }
-        // Round 52: the thread switch by returning (PS2X_XFER_RETURN).
-        if (g_runtimeForLog && xferAt >= 0)
-        {
-            static const bool xferStart = g_runtimeForLog->eeScheduler().xferReturn();
-            g_runtimeForLog->eeScheduler().setXferReturn(isOffAt(xferAt) ? false : xferStart);
         }
         if (sblurLazyAt >= 0) // round 59
             g_sblurLazyJoin = !isOffAt(sblurLazyAt);
@@ -4355,27 +3530,6 @@ namespace sotc_native
         if (keep99At >= 0) // round mem99
             g_jobTrimOff = isOffAt(keep99At);
         {
-            // Round S7: `s7wind` (decomp_wind.cpp's wind-zone query; not a sotc_decomp switch).
-            static const int s7windAt = indexOf("s7wind");
-            if (s7windAt >= 0)
-            {
-                // Round S20: listed, its on windows turn it on even without SOTC_S7WIND=1 (SOTC_AB_FORCE_ON=0: the old rule).
-                static const bool s7On = []
-                {
-                    const bool force = !(ps2_diag::env("SOTC_AB_FORCE_ON") && ps2_diag::env("SOTC_AB_FORCE_ON")[0] == '0');
-                    const char *e = std::getenv("SOTC_S7WIND");
-                    if (e && std::atoi(e) == 0) // on by default since S20; off only with SOTC_S7WIND=0
-                        std::fprintf(stderr, "[ab] WARNING: s7wind (SOTC_S7WIND) is off at the start: its on windows turn it %s\n",
-                                     force ? "ON (S20 rule)" : "OFF too (SOTC_AB_FORCE_ON=0: an A/A)");
-                    return force;
-                }();
-                decomp_wind::g_s7AbOff = isOffAt(s7windAt);
-                decomp_wind::g_s7AbOn = s7On && !decomp_wind::g_s7AbOff;
-            }
-            // Round S8: `s8cloth` (s8_cloth.cpp's cloth jobs on the guest worker).
-            static const int s8clothAt = indexOf("s8cloth");
-            if (s8clothAt >= 0)
-                s8cloth::g_abOff = isOffAt(s8clothAt);
         }
         if (sblur100At >= 0 || r100AllAt >= 0) // round 100
             g_sblur100 = !((sblur100At >= 0 && isOffAt(sblur100At)) || (r100AllAt >= 0 && isOffAt(r100AllAt)));
@@ -4505,8 +3659,8 @@ namespace sotc_native
         // windows turn them off. opaque88 / mirror88 (round 88's GPU
         // candidates) start off and their windows turn them on, likewise.
         for (size_t i = 0; i < kTuningCount; ++i)
-            if (tuningAt[i] >= 0 && (!std::strcmp(kTuningFlags[i].name, "vol87") || !std::strcmp(kTuningFlags[i].name, "shmask87") ||
-                                     !std::strcmp(kTuningFlags[i].name, "inflight87") || !std::strcmp(kTuningFlags[i].name, "bgsmall87") ||
+            if (tuningAt[i] >= 0 && (!std::strcmp(kTuningFlags[i].name, "vol87") ||
+                                     !std::strcmp(kTuningFlags[i].name, "bgsmall87") ||
                                      !std::strcmp(kTuningFlags[i].name, "opaque88") || !std::strcmp(kTuningFlags[i].name, "mirror88") ||
                                      !std::strncmp(kTuningFlags[i].name, "diag92", 6) || !std::strcmp(kTuningFlags[i].name, "blur93") ||
                                      !std::strcmp(kTuningFlags[i].name, "glow93") || !std::strcmp(kTuningFlags[i].name, "bgcopy94") ||
@@ -4560,21 +3714,20 @@ namespace sotc_native
         {
             const bool off = isOffAt(r100AllAt);
             for (size_t i = 0; i < kTuningCount; ++i)
-                if ((!std::strcmp(kTuningFlags[i].name, "inflight100") || !std::strcmp(kTuningFlags[i].name, "cdahead100") || !std::strcmp(kTuningFlags[i].name, "prio100")) &&
+                if ((!std::strcmp(kTuningFlags[i].name, "cdahead100") || !std::strcmp(kTuningFlags[i].name, "prio100")) &&
                     (off || tuningAt[i] < 0))
                     t.*(kTuningFlags[i].field) = off ? false : start.*(kTuningFlags[i].field);
         }
         if (r87AllAt >= 0 || newDirAt >= 0)
         {
-            const bool r87Off = r87AllAt >= 0 && isOffAt(r87AllAt), dirOff = newDirAt >= 0 && isOffAt(newDirAt);
+            // (Round F1: sort87, shmask87 and inflight87 deleted; newdir took only sort87 here.)
+            const bool r87Off = r87AllAt >= 0 && isOffAt(r87AllAt);
             for (size_t i = 0; i < kTuningCount; ++i)
             {
-                const bool sort = !std::strcmp(kTuningFlags[i].name, "sort87");
-                const bool gpu = !std::strcmp(kTuningFlags[i].name, "vol87") || !std::strcmp(kTuningFlags[i].name, "shmask87") ||
-                                 !std::strcmp(kTuningFlags[i].name, "inflight87") || !std::strcmp(kTuningFlags[i].name, "bgsmall87");
-                if (!sort && !gpu)
+                const bool gpu = !std::strcmp(kTuningFlags[i].name, "vol87") || !std::strcmp(kTuningFlags[i].name, "bgsmall87");
+                if (!gpu)
                     continue;
-                const bool off = r87Off || (sort && dirOff);
+                const bool off = r87Off;
                 if (off)
                     t.*(kTuningFlags[i].field) = false;
                 else if (tuningAt[i] < 0)
@@ -4674,6 +3827,18 @@ namespace sotc_native
         applied = want;
         at = g_frame;
     }
+    // Round CO1 (SOTC_CO1_LOG=<frames>, a debug line): the guest threads' host stacks (the deepest use of each) and the scheduler's counts.
+    void coLog()
+    {
+        static const uint64_t every = [] { const char *e = ps2_diag::env("SOTC_CO1_LOG"); return e ? std::strtoull(e, nullptr, 0) : 0ull; }();
+        if (!every || !g_runtimeForLog || g_frame % every != 0u)
+            return;
+        char line[1400];
+        int n = g_runtimeForLog->eeScheduler().coReport(line, sizeof(line));
+        decomp_subthread::report(line + n, sizeof(line) - static_cast<size_t>(n));
+        std::fprintf(stderr, "%s\n", line);
+    }
+
     void endFrame()
     {
         if (g_frame == 0)
@@ -4695,34 +3860,18 @@ namespace sotc_native
         abSwitches();
         // Round S11 (s11rt kIop): the IOP's batch for the next frame, in the state abSwitches() just chose for it.
         g_ps2xIopBatchEeCycles = s11rt::on(s11rt::kIop) ? s11rt::g_iopBatch : 2048u;
-        // Round S13 (s13mot kSlice): the time slice's stretch for the next frame, likewise.
-        g_ps2xSliceStretch = s13mot::on(s13mot::kSlice) ? s13mot::g_stretch : 1u;
-        g_ps2xFpuZeroFast = s13mot::on(s13mot::kZeroDiv);
-        // Round S17 (s17iop): the dispatch nested at the checkpoint for the next frame, likewise.
-        s17iop::apply(g_runtimeForLog ? g_runtimeForLog->eeScheduler().currentThreadId() : 0);
+        // Round CO1: the game thread (the frame release asks for the threads below it: sotc_overrides.cpp, h1turn).
+        if (g_runtimeForLog)
+            g_runtimeForLog->eeScheduler().setGameThread(g_runtimeForLog->eeScheduler().currentThreadId());
+        coLog();
         // Round N5 (n5sched): the EE kernel's equal-priority rule for the next frame, likewise. Round N5b: only once
         // GAMECORE runs: the boot before it keeps the time slice, since the order of its heap allocations (which the
         // slice's turns between the loader t6 and the main thread, both priority 45, decide) places the XFF modules,
         // and the recompiled modules were captured with that order (with n5sched from the start a module landed
         // elsewhere and its entry, 0x124a448, had no code: the loader thread died and the boot never ended).
         g_ps2xN5Sched = sotc_decomp::switchOn(sotc_decomp::kN5Sched) && sotc_decomp::gamecoreEntered() ? 1u : 0u;
-        // Round B1 (b1sound): the VBlank / sound thread's carrier for the next frame (likewise only once GAMECORE runs), and
-        // its log.
-        b1sound::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B2 (b2load): the loader / CD streaming thread's carrier for the next frame (likewise only once GAMECORE runs).
-        b2load::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B3 (b3threads): t4 / t5 / t10 / t9's carriers and the in-place syscalls for the next frame (once GAMECORE runs).
-        b3threads::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B6 (b6sync): the message boxes / semaphore calls of the carriers as host primitives for the next frame.
-        b6sync::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B7 (b7irq): the interrupt handlers as host functions and the carriers' checkpoint gate for the next frame.
-        b7irq::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B8 (b8sched): host-form interrupts without invocation records, the gate re-set at timer reads (after b7irq's frame).
-        b8sched::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B9 (b9loop): a delivery in one turn of the dispatcher's loop, the ready bitmap (after b8sched's frame).
-        b9loop::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
-        // Round B10 (b10switch): the thread switch without the dispatcher's loop top (after b9loop's frame).
-        b10switch::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
+        // Round T1 (SOTC_T1): the frozen function table (verify / freeze / check) and the heap pass's frame count.
+        t1::frame(g_frame, g_runtimeForLog ? g_runtimeForLog->memory().getRDRAM() : nullptr);
         // Round N6 (n6nochk): the NOCHK calls skip the dispatch checkpoint's test only while n5sched is in effect (with the
         // time slice a slice's end could be due at the call).
         if (g_runtimeForLog)
@@ -4791,30 +3940,12 @@ namespace sotc_native
         // Round A11 (a11typed): stage 11's typed functions (the matrix stack on VU0's data memory, the MMI hi / lo uses; typed_a11.h).
         a11FlagsNow();
         ++g_a11Frames[g_a11Typed ? 1 : 0];
-        // Round A12 (a12typed): stage 12's typed functions (the motion natives typed from their MIPS, the list walk; typed_a12.h).
-        a12FlagsNow();
-        ++g_a12Frames[g_a12Typed ? 1 : 0];
-        a13diag::noteFrame(g_a12Typed); // round A13: the flag's history for the ride watchdog
-        {
-            // Round A13: SOTC_CK_EVERY=<n> (a check build): the in-run checks on one frame in n, so a long ride runs fast enough to mount.
-            static const uint64_t ckEvery = [] {
-                const char *e = std::getenv("SOTC_CK_EVERY");
-                return e ? static_cast<uint64_t>(std::strtoull(e, nullptr, 10)) : 0ull;
-            }();
-            g_ckSampleOff = ckEvery > 1u && (g_frame % ckEvery) != 0u;
-        }
-        // Round A13 (a13typed): stage 13's typed functions (hi / lo as extra outputs; typed_a13.h).
-        a13FlagsNow();
-        ++g_a13Frames[g_a13Typed ? 1 : 0];
-        // Round A14 (a14typed): stage 14's typed functions (runtime state as VU0-interface slots, break slots; typed_a14.h).
-        a14FlagsNow();
-        ++g_a14Frames[g_a14Typed ? 1 : 0];
         z4EfA.close();
         z4sync::Part z4EfB(z4sync::id(z4sync::bEfB));
         {
             // Round D1 (d1native): SOTC_D1_LOG=<n>: the D1 bodies' run counts every n frames (d1_native.cpp).
             static const uint64_t d1Log = [] {
-                const char *e = std::getenv("SOTC_D1_LOG");
+                const char *e = ps2_diag::env("SOTC_D1_LOG");
                 return e ? static_cast<uint64_t>(std::strtoull(e, nullptr, 10)) : 0ull;
             }();
             if (d1Log && g_frame % d1Log == 0u)
@@ -4826,397 +3957,41 @@ namespace sotc_native
         }
         if (g_a1Log && g_frame % g_a1Log == 0u)
         {
-            std::fprintf(stderr, "[a1] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a1Typed ? 1 : 0,
-                         (unsigned long long)g_a1Frames[0], (unsigned long long)g_a1Frames[1], PS2X_A1_CHECK);
-#if PS2X_A1_CHECK
-            a1ckReport((unsigned long long)g_frame);
-#endif
-            std::fprintf(stderr, "[a2] frame %llu: typed %d; frames off %llu on %llu; check build %d; nochk %d direct %d (frames off %llu on %llu) floor %p\n", (unsigned long long)g_frame, g_a2Typed ? 1 : 0,
-                         (unsigned long long)g_a2Frames[0], (unsigned long long)g_a2Frames[1], PS2X_A2_CHECK,
+            std::fprintf(stderr, "[a1] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a1Typed ? 1 : 0,
+                         (unsigned long long)g_a1Frames[0], (unsigned long long)g_a1Frames[1]);
+            std::fprintf(stderr, "[a2] frame %llu: typed %d; frames off %llu on %llu; nochk %d direct %d (frames off %llu on %llu) floor %p\n", (unsigned long long)g_frame, g_a2Typed ? 1 : 0,
+                         (unsigned long long)g_a2Frames[0], (unsigned long long)g_a2Frames[1],
                          (g_runtimeForLog && g_runtimeForLog->noCheckOn()) ? 1 : 0, g_ps2DirectCalls ? 1 : 0,
                          (unsigned long long)g_n3Frames[0], (unsigned long long)g_n3Frames[1],
                          g_runtimeForLog ? reinterpret_cast<void *>(g_runtimeForLog->m_noCheckFloor) : nullptr);
-#if PS2X_A2_CHECK
-            a2ckReport((unsigned long long)g_frame);
-            std::fprintf(stderr, "[a2] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, leaves go %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)g_a2Go.entered, (unsigned long long)g_a2Go.off,
-                         (unsigned long long)g_a2Go.floor, (unsigned long long)g_a2Go.slot, (unsigned long long)g_a2Go.go);
-#endif
             {
                 // the game thread's FPU control word (round A3: whether the default-NaN mode is on; the offline harness's A3H_DN)
                 unsigned fpscr = 0u;
 #if defined(__arm__)
                 __asm__ volatile("vmrs %0, fpscr" : "=r"(fpscr));
 #endif
-                std::fprintf(stderr, "[a3] frame %llu: typed %d; frames off %llu on %llu; check build %d; fpscr %08x\n", (unsigned long long)g_frame, g_a3Typed ? 1 : 0,
-                             (unsigned long long)g_a3Frames[0], (unsigned long long)g_a3Frames[1], PS2X_A3_CHECK, fpscr);
+                std::fprintf(stderr, "[a3] frame %llu: typed %d; frames off %llu on %llu; fpscr %08x\n", (unsigned long long)g_frame, g_a3Typed ? 1 : 0,
+                             (unsigned long long)g_a3Frames[0], (unsigned long long)g_a3Frames[1], fpscr);
             }
-#if PS2X_A3_CHECK
-            a3ckReport((unsigned long long)g_frame);
-            std::fprintf(stderr, "[a3] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                 "loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), due (would have tested) %llu (at calls %llu), "
-                                 "calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)g_a3.entered, (unsigned long long)g_a3.off, (unsigned long long)g_a3.floor,
-                         (unsigned long long)g_a3.slot, (unsigned long long)g_a3.leaves, (unsigned long long)g_a3.calls, (unsigned long long)g_a3.backs,
-                         (unsigned long long)g_a3.maxBacks, (unsigned long long)g_a3.dues, (unsigned long long)g_a3.callDues,
-                         (unsigned long long)g_a3.deferred, g_a3.deferred ? (double)g_a3.defSum / (double)g_a3.deferred : 0.0,
-                         (unsigned long long)g_a3.defMax);
-            {
-                // the functions with the longest deferral (index in docs/a3_typed.txt's order: max deferral, deferred calls, max back edges)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g_a3.fnMaxDef[i])
-                        continue;
-                    int k;
-                    if (n < 8)
-                        k = n++;
-                    else if (g_a3.fnMaxDef[i] > g_a3.fnMaxDef[top[7]])
-                        k = 7;
-                    else
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g_a3.fnMaxDef[top[k]] > g_a3.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a3] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g_a3.fnMaxDef[top[k]],
-                                       g_a3.fnDeferred[top[k]], g_a3.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a4] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a4Typed ? 1 : 0,
-                         (unsigned long long)g_a4Frames[0], (unsigned long long)g_a4Frames[1], PS2X_A4_CHECK);
-#if PS2X_A4_CHECK
-            a4ckReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a4s;
-                std::fprintf(stderr, "[a4] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), due (would have tested) %llu "
-                                     "(at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves, (unsigned long long)g.calls,
-                             (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues, (unsigned long long)g.callDues,
-                             (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0, (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a4_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a4] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a5] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a5Typed ? 1 : 0,
-                         (unsigned long long)g_a5Frames[0], (unsigned long long)g_a5Frames[1], PS2X_A5_CHECK);
-#if PS2X_A5_CHECK
-            a5ckReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a5s;
-                std::fprintf(stderr, "[a5] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "a relocated word changed %llu, sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g_a5Reloc, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a5_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a5] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a6] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a6Typed ? 1 : 0,
-                         (unsigned long long)g_a6Frames[0], (unsigned long long)g_a6Frames[1], PS2X_A6_CHECK);
-#if PS2X_A6_CHECK
-            a6ckReport((unsigned long long)g_frame);
-            a6ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a6s;
-                std::fprintf(stderr, "[a6] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a6_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a6] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a7] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a7Typed ? 1 : 0,
-                         (unsigned long long)g_a7Frames[0], (unsigned long long)g_a7Frames[1], PS2X_A7_CHECK);
-#if PS2X_A7_CHECK
-            a7ckReport((unsigned long long)g_frame);
-            a7ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a7s;
-                std::fprintf(stderr, "[a7] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a7_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a7] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a8] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a8Typed ? 1 : 0,
-                         (unsigned long long)g_a8Frames[0], (unsigned long long)g_a8Frames[1], PS2X_A8_CHECK);
-#if PS2X_A8_CHECK
-            a8ckReport((unsigned long long)g_frame);
-            a8ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a8s;
-                std::fprintf(stderr, "[a8] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-                // the longest deferrals (index in docs/a8_typed.txt's order)
-                uint32_t top[8] = {};
-                int n = 0;
-                for (uint32_t i = 0; i < A3Stats::kFns; ++i)
-                {
-                    if (!g.fnMaxDef[i])
-                        continue;
-                    int k = n < 8 ? n++ : (g.fnMaxDef[i] > g.fnMaxDef[top[7]] ? 7 : -1);
-                    if (k < 0)
-                        continue;
-                    top[k] = i;
-                    for (; k > 0 && g.fnMaxDef[top[k]] > g.fnMaxDef[top[k - 1]]; --k)
-                    {
-                        const uint32_t t = top[k];
-                        top[k] = top[k - 1];
-                        top[k - 1] = t;
-                    }
-                }
-                char buf[640];
-                int o = std::snprintf(buf, sizeof(buf), "[a8] frame %llu: longest deferrals (fn: max cycles / deferred calls / max back edges):", (unsigned long long)g_frame);
-                for (int k = 0; k < n && o > 0 && o < (int)sizeof(buf) - 48; ++k)
-                    o += std::snprintf(buf + o, sizeof(buf) - o, " %u: %llu / %u / %u;", top[k], (unsigned long long)g.fnMaxDef[top[k]], g.fnDeferred[top[k]],
-                                       g.fnMaxBacks[top[k]]);
-                std::fprintf(stderr, "%s\n", buf);
-            }
-#endif
-            std::fprintf(stderr, "[a9] frame %llu: typed %d; frames off %llu on %llu; check build %d; core calls outside the default path %llu/%llu/%llu/%llu/%llu/%llu/%llu\n",
-                         (unsigned long long)g_frame, g_a9Typed ? 1 : 0, (unsigned long long)g_a9Frames[0], (unsigned long long)g_a9Frames[1], PS2X_A9_CHECK,
+            std::fprintf(stderr, "[a4] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a4Typed ? 1 : 0,
+                         (unsigned long long)g_a4Frames[0], (unsigned long long)g_a4Frames[1]);
+            std::fprintf(stderr, "[a5] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a5Typed ? 1 : 0,
+                         (unsigned long long)g_a5Frames[0], (unsigned long long)g_a5Frames[1]);
+            std::fprintf(stderr, "[a6] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a6Typed ? 1 : 0,
+                         (unsigned long long)g_a6Frames[0], (unsigned long long)g_a6Frames[1]);
+            std::fprintf(stderr, "[a7] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a7Typed ? 1 : 0,
+                         (unsigned long long)g_a7Frames[0], (unsigned long long)g_a7Frames[1]);
+            std::fprintf(stderr, "[a8] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a8Typed ? 1 : 0,
+                         (unsigned long long)g_a8Frames[0], (unsigned long long)g_a8Frames[1]);
+            std::fprintf(stderr, "[a9] frame %llu: typed %d; frames off %llu on %llu; core calls outside the default path %llu/%llu/%llu/%llu/%llu/%llu/%llu\n",
+                         (unsigned long long)g_frame, g_a9Typed ? 1 : 0, (unsigned long long)g_a9Frames[0], (unsigned long long)g_a9Frames[1],
                          (unsigned long long)g_a9Outside[0], (unsigned long long)g_a9Outside[1], (unsigned long long)g_a9Outside[2], (unsigned long long)g_a9Outside[3],
                          (unsigned long long)g_a9Outside[4], (unsigned long long)g_a9Outside[5], (unsigned long long)g_a9Outside[6]);
-#if PS2X_A9_CHECK
-            a9ckReport((unsigned long long)g_frame);
-            a9ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a9s;
-                std::fprintf(stderr, "[a9] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-            }
-#endif
-            std::fprintf(stderr, "[a12] frame %llu: typed %d; frames off %llu on %llu; check build %d; motion natives taken 0x%x, GetMotionMatrix's paths proven %d\n",
-                         (unsigned long long)g_frame, g_a12Typed ? 1 : 0, (unsigned long long)g_a12Frames[0], (unsigned long long)g_a12Frames[1], PS2X_A12_CHECK,
-                         g_a12HoldMask, g_a12MotionOk ? 1 : 0);
-            a13diag::report(g_frame); // round A13: A12's adapters reached on a worker shell
-            std::fprintf(stderr, "[a13] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a13Typed ? 1 : 0,
-                         (unsigned long long)g_a13Frames[0], (unsigned long long)g_a13Frames[1], PS2X_A13_CHECK);
-#if PS2X_A13_CHECK
-            a13ckReport((unsigned long long)g_frame);
-            a13ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a13s;
-                std::fprintf(stderr, "[a13] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor or on a worker shell %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a14] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a14Typed ? 1 : 0,
-                         (unsigned long long)g_a14Frames[0], (unsigned long long)g_a14Frames[1], PS2X_A14_CHECK);
-#if PS2X_A14_CHECK
-            a14ckReport((unsigned long long)g_frame);
-            a14ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a14s;
-                std::fprintf(stderr, "[a14] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor or on a worker shell %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-#if PS2X_A12_CHECK
-            a12ckReport((unsigned long long)g_frame);
-            a12ckExtra((unsigned long long)g_frame);
-            a12nchkReport((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a12s;
-                std::fprintf(stderr, "[a12] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a11] frame %llu: typed %d; frames off %llu on %llu; check build %d\n", (unsigned long long)g_frame, g_a11Typed ? 1 : 0,
-                         (unsigned long long)g_a11Frames[0], (unsigned long long)g_a11Frames[1], PS2X_A11_CHECK);
-#if PS2X_A11_CHECK
-            a11ckReport((unsigned long long)g_frame);
-            a11ckExtra((unsigned long long)g_frame);
-            a11nchk::report((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a11s;
-                std::fprintf(stderr, "[a11] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "calls %llu, back edges %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.calls, (unsigned long long)g.backs);
-            }
-#endif
-            std::fprintf(stderr, "[a10] frame %llu: typed %d; frames off %llu on %llu; check build %d; camera hook taken %d; slot holders taken 0x%x\n",
-                         (unsigned long long)g_frame, g_a10Typed ? 1 : 0, (unsigned long long)g_a10Frames[0], (unsigned long long)g_a10Frames[1], PS2X_A10_CHECK,
+            std::fprintf(stderr, "[a11] frame %llu: typed %d; frames off %llu on %llu\n", (unsigned long long)g_frame, g_a11Typed ? 1 : 0,
+                         (unsigned long long)g_a11Frames[0], (unsigned long long)g_a11Frames[1]);
+            std::fprintf(stderr, "[a10] frame %llu: typed %d; frames off %llu on %llu; camera hook taken %d; slot holders taken 0x%x\n",
+                         (unsigned long long)g_frame, g_a10Typed ? 1 : 0, (unsigned long long)g_a10Frames[0], (unsigned long long)g_a10Frames[1],
                          g_a10CamHook ? 1 : 0, g_a10HoldMask);
-#if PS2X_A10_CHECK
-            a10ckReport((unsigned long long)g_frame);
-            a10ckExtra((unsigned long long)g_frame);
-            {
-                const A3Stats &g = g_a10s;
-                std::fprintf(stderr, "[a10] frame %llu: adapters entered %llu: typed off %llu, below the NOCHK floor %llu, a callee slot held by another function %llu, "
-                                     "sp not 16-aligned %llu, loop-free leaves %llu; calls %llu, back edges %llu (max %llu in one call), "
-                                     "due (would have tested) %llu (at calls %llu), calls with a deferred checkpoint %llu, deferral EE cycles mean %.1f max %llu\n",
-                             (unsigned long long)g_frame, (unsigned long long)g.entered, (unsigned long long)g.off, (unsigned long long)g.floor,
-                             (unsigned long long)g.slot, (unsigned long long)g.sp16, (unsigned long long)g.leaves,
-                             (unsigned long long)g.calls, (unsigned long long)g.backs, (unsigned long long)g.maxBacks, (unsigned long long)g.dues,
-                             (unsigned long long)g.callDues, (unsigned long long)g.deferred, g.deferred ? (double)g.defSum / (double)g.deferred : 0.0,
-                             (unsigned long long)g.defMax);
-            }
-#endif
-#if PS2X_A3_CHECK
-            {
-                // round A9: the slots the failed adapter tests met (the first failing test of an entry), the most entries first
-                int idx[40];
-                int n = 0;
-                for (int i = 0; i < 2048; ++i)
-                {
-                    if (!g_a3Miss[i].n)
-                        continue;
-                    int k = n < 40 ? n++ : (g_a3Miss[i].n > g_a3Miss[idx[39]].n ? 39 : -1);
-                    if (k < 0)
-                        continue;
-                    idx[k] = i;
-                    for (; k > 0 && g_a3Miss[idx[k]].n > g_a3Miss[idx[k - 1]].n; --k)
-                    {
-                        const int t = idx[k];
-                        idx[k] = idx[k - 1];
-                        idx[k - 1] = t;
-                    }
-                }
-                for (int k = 0; k < n; ++k)
-                {
-                    const A3Miss &m = g_a3Miss[idx[k]];
-                    std::fprintf(stderr, "[a9miss] frame %llu: round a%u slot 0x%x held by host 0x%lx: %llu entries\n", (unsigned long long)g_frame, m.round, m.addr,
-                                 (unsigned long)m.got, (unsigned long long)m.n);
-                }
-                if (g_a3MissLost)
-                    std::fprintf(stderr, "[a9miss] frame %llu: %llu misses past the table\n", (unsigned long long)g_frame, (unsigned long long)g_a3MissLost);
-            }
-#endif
         }
         if (g_n4Log && g_frame % g_n4Log == 0u)
             std::fprintf(stderr, "[n4] frame %llu: native %d; frames off %llu on %llu; check build %d: native calls %llu, values passed that differ %llu, locals kept that differ %llu (first at return 0x%x)\n",
@@ -5231,48 +4006,6 @@ namespace sotc_native
                          (unsigned long long)st.gateHits[0], st.gateHits[0] ? (double)st.overSum[0] / (double)st.gateHits[0] : 0.0, st.overMax[0],
                          (unsigned long long)st.gateHits[1], st.gateHits[1] ? (double)st.overSum[1] / (double)st.gateHits[1] : 0.0, st.overMax[1],
                          (unsigned long long)st.unwound);
-        }
-        if (s17iop::g_log && g_frame % s17iop::g_log == 0u)
-            s17iop::logLine(g_frame);
-        if (s16plan::g_log && g_frame % s16plan::g_log == 0u)
-        {
-            const s16plan::Stats &st = s16plan::g_st;
-            std::fprintf(stderr,
-                         "[s16plan] frame %llu: plans %llu; on: uses %llu taken %llu vouched %llu failed %llu (round 8's way: header not seen set up%s %llu); "
-                         "inits %llu (initialize %llu reinitialize %llu disp class %llu) lane %llu (no plan %llu; epoch %llu) plans marked %llu; move serial %llu last move frame %llu; check %llu differ %llu; off: checks %llu full hashes %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)g_plans.size(), (unsigned long long)st.uses, (unsigned long long)st.taken, (unsigned long long)st.vouched,
-                         (unsigned long long)st.failed, s16plan::g_moves ? " or after a move" : "", (unsigned long long)st.uninited, (unsigned long long)st.inits, (unsigned long long)st.initsBy[0], (unsigned long long)st.initsBy[1],
-                         (unsigned long long)st.initsBy[2], (unsigned long long)st.initsLane,
-                         (unsigned long long)st.initsUnused, (unsigned long long)s16plan::g_epoch.load(std::memory_order_relaxed),
-                         (unsigned long long)st.plansMarked, (unsigned long long)sotc_decomp::g_guestMoveSerial, (unsigned long long)s16plan::g_lastMoveFrame, (unsigned long long)st.checks,
-                         (unsigned long long)st.differ, (unsigned long long)st.offChecks, (unsigned long long)st.offHashes);
-        }
-        if (s13mot::g_log && g_frame % s13mot::g_log == 0u)
-        {
-            static EeS11Stats last{};
-            static s13mot::Stats lastSt{};
-            static uint64_t lastFrame = 0;
-            const EeS11Stats &e = g_eeS11;
-            const s13mot::Stats &st = s13mot::g_st;
-            const s11rt::Stats &m = s11rt::g_st;
-            const double n = g_frame > lastFrame ? static_cast<double>(g_frame - lastFrame) : 1.0;
-            std::fprintf(stderr,
-                         "[s13] frame %llu (a frame over %llu): slow checkpoints %.1f (renew %.2f, preempt %.2f; gate by slice %.1f); stretched %.2f, cut %llu (by an equal priority %llu); "
-                         "motion host %.1f (packed %.1f) fallback %.1f; int frame host %.1f fallback %.1f; root info host %.1f fallback %.1f; "
-                         "checks %llu, unwound %llu, differ %llu (float frame %llu, int frame %llu, root info %llu, root key %llu; packed by match %llu %llu %llu %llu %llu %llu %llu %llu), float mode moved %llu\n",
-                         (unsigned long long)g_frame, (unsigned long long)(g_frame - lastFrame), (e.slow - last.slow) / n, (e.renew - last.renew) / n,
-                         (e.preempt - last.preempt) / n, (e.gateSlice - last.gateSlice) / n, (e.stretch - last.stretch) / n, (unsigned long long)e.sliceCuts, (unsigned long long)e.sliceCutsEqual,
-                         static_cast<double>(m.motionHost) / static_cast<double>(g_frame ? g_frame : 1), (st.packedHost - lastSt.packedHost) / n,
-                         static_cast<double>(m.motionFallback) / static_cast<double>(g_frame ? g_frame : 1), (st.intHost - lastSt.intHost) / n,
-                         (st.intFallback - lastSt.intFallback) / n, (st.infoHost - lastSt.infoHost) / n, (st.infoFallback - lastSt.infoFallback) / n,
-                         (unsigned long long)st.checks, (unsigned long long)st.unwound, (unsigned long long)st.differ,
-                         (unsigned long long)st.differBy[0], (unsigned long long)st.differBy[1], (unsigned long long)st.differBy[2], (unsigned long long)st.differBy[3],
-                         (unsigned long long)st.packedDiffer[0], (unsigned long long)st.packedDiffer[1], (unsigned long long)st.packedDiffer[2], (unsigned long long)st.packedDiffer[3],
-                         (unsigned long long)st.packedDiffer[4], (unsigned long long)st.packedDiffer[5], (unsigned long long)st.packedDiffer[6], (unsigned long long)st.packedDiffer[7],
-                         (unsigned long long)st.fpscrMoved);
-            last = e;
-            lastSt = st;
-            lastFrame = g_frame;
         }
         if (s11rt::g_log && g_frame % s11rt::g_log == 0u)
         {
@@ -5296,13 +4029,13 @@ namespace sotc_native
             runs[at < 383 ? at : 383] = 0;
             std::fprintf(stderr,
                          "[s11] frame %llu (a frame over %llu): slow checkpoints %.1f (pending %.1f, deadline %.1f, go on %.1f, preempt %.2f, renew %.2f); "
-                         "gate by timer %.1f iop %.1f deadline %.1f slice %.1f; iop runs %.1f (batch %llu); lock signal fast %.1f slow %.1f; motion host %.1f fallback %.1f (packed %.1f; on the worker %llu; checks %llu, unwound %llu, differ %llu); threads run %s\n",
+                         "gate by timer %.1f iop %.1f deadline %.1f slice %.1f; iop runs %.1f (batch %llu); lock signal %.1f; motion host %.1f fallback %.1f (packed %.1f; on the worker %llu); threads run %s\n",
                          (unsigned long long)g_frame, (unsigned long long)(g_frame - lastFrame), (e.slow - last.slow) / n, (e.pending - last.pending) / n,
                          (e.deadline - last.deadline) / n, (e.cont - last.cont) / n, (e.preempt - last.preempt) / n, (e.renew - last.renew) / n,
                          (e.gateTimer - last.gateTimer) / n, (e.gateIop - last.gateIop) / n, (e.gateDeadline - last.gateDeadline) / n,
                          (e.gateSlice - last.gateSlice) / n, (e.iopRuns - last.iopRuns) / n, (unsigned long long)g_ps2xIopBatchEeCycles,
-                         (st.signalFast - lastSt.signalFast) / n, (st.signalSlow - lastSt.signalSlow) / n, (st.motionHost - lastSt.motionHost) / n,
-                         (st.motionFallback - lastSt.motionFallback) / n, (st.motionPacked - lastSt.motionPacked) / n, (unsigned long long)st.motionWorker, (unsigned long long)st.motionChecks, (unsigned long long)st.motionUnwound, (unsigned long long)st.motionDiffer, runs);
+                         (st.signalSlow - lastSt.signalSlow) / n, (st.motionHost - lastSt.motionHost) / n,
+                         (st.motionFallback - lastSt.motionFallback) / n, (st.motionPacked - lastSt.motionPacked) / n, (unsigned long long)st.motionWorker, runs);
             last = e;
             lastSt = st;
             lastFrame = g_frame;
@@ -5311,13 +4044,12 @@ namespace sotc_native
         {
             const s9rt::Stats &st = s9rt::g_st;
             std::fprintf(stderr,
-                         "[s9rt] frame %llu: camera copies %llu (off %llu), shadow palettes %llu (off %llu), ctrlTurn %llu (off %llu), s5 clock reads skipped %llu; checks %llu, differ %llu; "
-                         "evict passes %llu full / %llu textures only (%llu checked, %llu differ), evicted %llu\n",
+                         "[s9rt] frame %llu: camera copies %llu (off %llu), shadow palettes %llu (off %llu), ctrlTurn %llu (off %llu), s5 clock reads skipped %llu; "
+                         "evict passes %llu full / %llu textures only, evicted %llu\n",
                          (unsigned long long)g_frame, (unsigned long long)st.copies, (unsigned long long)st.copiesOff, (unsigned long long)st.shadows,
                          (unsigned long long)st.shadowsOff, (unsigned long long)st.zeros, (unsigned long long)st.zerosOff, (unsigned long long)st.clockSkips,
-                         (unsigned long long)st.checks, (unsigned long long)st.differ, (unsigned long long)native_renderer::g_s9Stats[0],
-                         (unsigned long long)native_renderer::g_s9Stats[1], (unsigned long long)native_renderer::g_s9Stats[2],
-                         (unsigned long long)native_renderer::g_s9Stats[3], (unsigned long long)native_renderer::g_s9Stats[4]);
+                         (unsigned long long)native_renderer::g_s9Stats[0],
+                         (unsigned long long)native_renderer::g_s9Stats[1], (unsigned long long)native_renderer::g_s9Stats[4]);
         }
         z4EfB.close();
         z4sync::Part z4EfC(z4sync::id(z4sync::bEfC));
@@ -5350,6 +4082,8 @@ namespace sotc_native
                 const float amount = std::max(0.0f, tune.vertexFogAmount);
                 g_fog.base = 255.0f - (255.0f - g_fog.base) * amount;
                 g_fog.scale *= amount;
+                g_fog.behind = w2WaterOn() ? 0.1f : -1e30f;
+                g_fogClear = g_fog.scale > 0.0f && g_fog.base < 255.0f ? g_fog.scale / (255.0f - g_fog.base) : 0.0f;
                 for (int i = 0; i < 3; ++i)
                     g_fog.colour[i] = static_cast<float>(word(0x118B8DCu + i * 4u) & 0xFFu) / 255.0f;
             }
@@ -5452,6 +4186,7 @@ namespace sotc_native
         z4Scene.token = 0u;
         {
             const sotc_p2::Scope z4b(z4sync::id(z4sync::bHandover));
+            ps2_hang::mark(ps2_hang::kGame, "hands the frame to the render thread");
             native_renderer::endFrame(widescreen::targetWidth(scale, g_wideDoneAspect), static_cast<uint32_t>(448.0f * scale + 0.5f));
         }
         // SOTC_NATIVE=2: both drawn, the emulated picture shown unless F9
@@ -5465,10 +4200,7 @@ namespace sotc_native
     void s4NoteCamera(uint32_t context);
     void getCameraContextHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        A10_NCHK(0x0108F518u); // round A10: a check build compares the typed iosgluGetCameraContext and its note (typed_a10_nchk.h)
         g_getCameraContext(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         s4NoteCamera(GPR_U32(ctx, 2)); // round A10: the note's core, shared with the typed path (typed_a10_note.h)
     }
     // Round A10: the hook holds the slot over iosgluGetCameraContext's native (what the typed function was made from), so a typed
@@ -5677,6 +4409,7 @@ namespace sotc_native
         {
             ThreadNaming::SetCurrentThreadName("framelog");
             native_renderer::threads::place(native_renderer::threads::kLog);
+            ps2_hang::iam(ps2_hang::kFrameLog); // round HW1
             unsigned long long sampled = 0; // round 130: the frame the threads' run clocks were last read at
             native_renderer::threads::Snapshot perFrame;
             for (;;)
@@ -5778,7 +4511,7 @@ namespace sotc_native
         // cheap console env (r130/env-console.txt) raises it to the real hitches.
         static const uint64_t slowUs = []
         {
-            const char *e = std::getenv("SOTC_FRAME_SLOW_MS");
+            const char *e = ps2_diag::env("SOTC_FRAME_SLOW_MS");
             const long v = e ? std::atol(e) : 50;
             return static_cast<uint64_t>(v > 0 ? v : 50) * 1000u;
         }();
@@ -6460,7 +5193,7 @@ namespace sotc_native
     }
     void gcovDump(uint64_t frame)
     {
-        static const uint64_t every = std::getenv("SOTC_GCOV_DUMP_FRAME") ? std::strtoull(std::getenv("SOTC_GCOV_DUMP_FRAME"), nullptr, 10) : 0u;
+        static const uint64_t every = ps2_diag::env("SOTC_GCOV_DUMP_FRAME") ? std::strtoull(ps2_diag::env("SOTC_GCOV_DUMP_FRAME"), nullptr, 10) : 0u;
         if (!every || frame % every != 0u || !__gcov_info_to_gcda || !__start_gcov_info)
             return;
         size_t files = 0;
@@ -6518,8 +5251,8 @@ namespace sotc_native
     // modelDispState keeps a surface memo of its own (g_surfaceInfoSync) while
     // jobs run; the prefetch queue stays the game thread's.
     // SOTC_HOOK_ASYNC=0 / 1 (Debug "Model draws on a worker"; default on on
-    // the Vita, off on the Mac). Off whenever a debugging check runs (the
-    // draw taps, the subsystem profiler, the checks below, SOTC_DIFFTEST).
+    // the Vita, off on the Mac). Off whenever a debugging output runs (the
+    // draw taps, the native logs, SOTC_HOOK_STATS, SOTC_PLAN_VERIFY).
     // SOTC_HOOK_ASYNC_VERIFY=1: each job's inputs hashed at the hook and again
     // when it runs ([hookjob] line every 600 frames: jobs, inputs changed).
     struct ModelPlan;
@@ -6538,6 +5271,7 @@ namespace sotc_native
         float opacity = 1.0f;
         float clip[16] = {}, projection[16] = {};
         float ripple[2] = {};
+        int32_t mirrorLevels = 0; // round W1: reflectionBegin's blur levels (*0x118c000)
         ModelPlan *plan = nullptr;
         std::vector<uint8_t> partVisible;
         // The instance's palette and lights as they are at the hook (as the
@@ -6589,6 +5323,7 @@ namespace sotc_native
     struct ParticleEnv;
     struct PtclVtxJob
     {
+        float fogClear = 0.0f; // round W2: the view depth where the vertex fog's F reaches 255 (0: no fog)
         uint32_t count = 0, header = 0, layer = 0, blend = 0;
         float camera[16] = {}, eye[3] = {};
         std::vector<uint8_t> env;  // the ParticleEnv then (its bytes)
@@ -6620,6 +5355,7 @@ namespace sotc_native
         kJob2D,
         kJobKick // round 34: skinAtKick on the kick's palettes (SOTC_KICK_DEFER)
     };
+    const char *const kJobHangNames[6] = {"in a model job", "in a mesh job", "in a shadow job", "in a particle job", "in a 2D job", "in a kick job"}; // round HW1
     struct HookJob
     {
         uint8_t kind = kJobModel;
@@ -6629,8 +5365,7 @@ namespace sotc_native
         PtclVtxJob ptcl;
         Draw2DJob draw2d;
         uint32_t kick = 0; // round 34: its KickJob (g_kickJobs; not one a ring slot, which would keep every palette's room)
-        bool p3 = false;   // round P3: a kick job handed over with p3par on (a garbage move may go on beside it)
-        // Round P4 (p4_move.h): the garbage moves as they were at the hand-over (the worker's view while it runs the job).
+        // Round P4: the garbage moves as they were at the hand-over (the worker's view while it runs the job).
         uint32_t moveSerial = 0, moveCount = 0;
     };
     void runJob(HookJob &job);
@@ -6659,18 +5394,6 @@ namespace sotc_native
         uint64_t g_runChecked = 0, g_runChanged = 0; // round 32: model jobs, what they read themselves changed since the hook // round 32: textured 2D jobs, their texture changed since the hook
 
         std::atomic<uint32_t> g_head{0}, g_tail{0}; // jobs handed over / done
-        // SOTC_HOOK_ORDER_CHECK=1 (round 32): a draw made by the game thread
-        // while jobs are pending would reach the renderer before theirs (out
-        // of the order without the worker): counted, every 600 frames.
-        uint64_t g_orderChecked = 0, g_orderEarly = 0;
-        void drawOrderCheck()
-        {
-            if (t_hookWorker)
-                return;
-            ++g_orderChecked;
-            if (g_on && g_tail.load(std::memory_order_acquire) != g_head.load(std::memory_order_relaxed))
-                ++g_orderEarly;
-        }
         std::mutex g_mutex;
         std::condition_variable g_wake, g_done;
         std::atomic<bool> g_sleeping{false}, g_joining{false};
@@ -6712,1133 +5435,25 @@ namespace sotc_native
         // game thread). Only with SOTC_FRAME_LOG_ALL or SOTC_DIAG_TIMERS=1; never in the release build.
         bool g_timingLag = false;
 
-        // ---- Round P3 (SOTC_P3PAR, p3_par.h): a garbage move without the kick pass's join --------------------------------
-        p3par::Stats g_p3;
-        uint64_t g_p3Size[4] = {}, g_p3Hit[2] = {};
-        uint64_t g_p3Kinds[64] = {}, g_p3Last[8] = {}, g_p3Queued[5] = {}, g_p3Draws[4] = {}, g_p3KickInside = 0; // (diagnostics)
-        uint32_t g_p3KickIdx = ~0u;          // the ring index of the last kick job handed over with p3par on (game thread)
-        std::atomic<uint64_t> g_p3FreeKicks{0}; // the worker: flagged kick jobs that read no guest memory
-        std::atomic<uint64_t> g_p3Start{0};  // the worker, at such a job's start: ((index + 1) << 1) | (reads no guest memory)
-        bool g_p3AtMove = false;             // the game thread: this join is copyViaSpr's (g_beforeGuestMove)
-        bool g_p3Inited = false, g_p3Check = false;
-        uint32_t g_p3RamEvery = 16u, g_p3Log = 0u;
-        uint32_t g_p3ElidedIdx = ~0u;        // the kick job a move did not wait for (game thread; the check's RAM copy is for its first move)
-        uint32_t g_p3VerifyIdx = ~0u;        // the check: the flagged kick job to run again alone once it is joined (game thread)
-        uint32_t g_p3SinceRam = 0u;          // elided moves since the last RAM check
-        uint8_t *g_p3Snap = nullptr;         // the RAM check's copy (32 MB, check mode only)
-        bool g_p3SnapArmed = false;
-        // The check's copies of a flagged kick job's inputs and its output hash (the worker's from the job's start to its end;
-        // the game thread's once the job is joined).
-        struct P3Copy
-        {
-            uint32_t idx = ~0u;
-            bool done = false;
-            std::vector<SkinRecord> records;
-            VuPalette now;
-            KickJob job;
-            uint64_t hash = 0;
-        } g_p3Copy;
-        void p3Init()
-        {
-            if (g_p3Inited)
-                return;
-            g_p3Inited = true;
-            const char *c = ps2_diag::env("SOTC_P3PAR_CHECK");
-            g_p3Check = c && std::atoi(c) != 0;
-            if (const char *r = ps2_diag::env("SOTC_P3PAR_RAMCHECK"))
-                g_p3RamEvery = static_cast<uint32_t>(std::max(0, std::atoi(r)));
-            const char *l = ps2_diag::env("SOTC_P3PAR_LOG");
-            const char *on = std::getenv("SOTC_P3PAR");
-            g_p3Log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_p3Check || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
-            if (g_p3Check || g_p3Log)
-                std::fprintf(stderr, "[p3par] on %d check %d ramcheck every %u log %u\n", sotc_decomp::p3parOn() ? 1 : 0, g_p3Check ? 1 : 0, g_p3RamEvery, g_p3Log);
-        }
-        // The hook worker, at a flagged kick job's start (every job before it done): what the pass will read decided, the
-        // check's copies made, the decision published.
-        void p3KickStart(const HookJob &job, uint32_t idx)
-        {
-            const KickJob &k = g_kickJobs[job.kick];
-            const bool free = kickReadsNoGuest(k);
-            if (free)
-                g_p3FreeKicks.fetch_add(1, std::memory_order_relaxed);
-            if (g_p3Check)
-            {
-                g_p3Copy.idx = idx;
-                g_p3Copy.done = false;
-                g_p3Copy.records = g_skinRecords;
-                g_p3Copy.now = g_kickNow;
-                g_p3Copy.job = k;
-                g_p3LiveHash = 0xCBF29CE484222325ull; // (an empty draw list: skinAtKickWith returns before hashing)
-                g_p3HashNext = true;
-                t_p3InKick = true;
-            }
-            g_p3Start.store(((static_cast<uint64_t>(idx) + 1u) << 1) | (free ? 1u : 0u), std::memory_order_seq_cst);
-            if (g_joining.load(std::memory_order_seq_cst))
-            {
-                std::lock_guard<std::mutex> lock(g_mutex);
-                g_done.notify_all();
-            }
-        }
-        void p3KickEnd(uint32_t idx)
-        {
-            if (!g_p3Check)
-                return;
-            g_p3HashNext = false;
-            t_p3InKick = false;
-            if (g_p3Copy.idx == idx)
-            {
-                g_p3Copy.hash = g_p3LiveHash;
-                g_p3Copy.done = true;
-            }
-        }
-        // The game thread at a garbage move with jobs queued (p3par on): true when it may go on without the rest of the
-        // queue (every job before the last, a kick job, is done and the kick job reads no guest memory; or the queue ran
-        // out), false for the whole join as before.
-        bool p3Partial()
-        {
-            ++g_p3.pending;
-            const uint32_t head = g_head.load(std::memory_order_relaxed), k = g_p3KickIdx;
-            if (k == ~0u || head != k + 1u)
-            {
-                ++g_p3.notLast;
-                // What is queued (the [p3q] histogram): job kinds, the last one, the count, the frame's draws so far.
-                const uint32_t tail = g_tail.load(std::memory_order_acquire);
-                uint32_t kinds = 0;
-                for (uint32_t i = tail; i != head; ++i)
-                    kinds |= 1u << g_ring[i & g_ringMask].kind;
-                ++g_p3Kinds[kinds & 63u];
-                ++g_p3Last[g_ring[(head - 1u) & g_ringMask].kind & 7u];
-                const uint32_t n = head - tail;
-                ++g_p3Queued[n < 2u ? 0 : n < 5u ? 1 : n < 20u ? 2 : n < 100u ? 3 : 4];
-                ++g_p3Draws[g_frameDraws == 0u ? 0 : g_frameDraws < 50u ? 1 : g_frameDraws < 500u ? 2 : 3];
-                if (k != ~0u && k - tail < n) // a kick job among them, not last
-                    ++g_p3KickInside;
-                // The move's span (the hole and the block, [min(src, dst), max(src, dst) + bytes)) against the queued model jobs'
-                // root pointers (instance, header, matrix, chain): a hint of how often a move touches what the jobs draw.
-                const uint32_t ms = sotc_decomp::g_moveSrc & PS2_RAM_MASK, md = sotc_decomp::g_moveDst & PS2_RAM_MASK, mb = sotc_decomp::g_moveBytes;
-                const uint32_t lo = std::min(ms, md), hi = std::max(ms, md) + mb;
-                ++g_p3Size[mb < 4096u ? 0 : mb < 65536u ? 1 : mb < 1048576u ? 2 : 3];
-                uint32_t hit = 0;
-                for (uint32_t i = tail; i != head; ++i)
-                {
-                    const HookJob &j = g_ring[i & g_ringMask];
-                    if (j.kind != kJobModel)
-                        continue;
-                    const uint32_t r[4] = {j.model.instance, j.model.header, j.model.matrix, j.model.own};
-                    for (uint32_t a : r)
-                        if ((a & PS2_RAM_MASK) >= lo && (a & PS2_RAM_MASK) < hi)
-                            ++hit;
-                }
-                ++g_p3Hit[hit ? 1 : 0];
-                return false;
-            }
-            const uint64_t t0 = native_renderer::nowUs(), want = (static_cast<uint64_t>(k) + 1u) << 1;
-            int result = -1; // 1 the queue ran out, 2 go on beside the kick pass, 0 the whole join
-            const auto look = [&]
-            {
-                const uint32_t tail = g_tail.load(std::memory_order_seq_cst);
-                if (tail == head)
-                    return 1;
-                if (tail == k)
-                {
-                    const uint64_t st = g_p3Start.load(std::memory_order_seq_cst);
-                    if ((st & ~1ull) == want)
-                        return (st & 1u) ? 2 : 0;
-                }
-                return -1;
-            };
-            for (int spin = 0; result < 0; ++spin)
-            {
-                result = look();
-                if (result >= 0 || spin < 512)
-                    continue;
-                std::unique_lock<std::mutex> lock(g_mutex);
-                g_joining.store(true, std::memory_order_seq_cst);
-                result = look();
-                if (result < 0)
-                {
-                    if (g_sleeping.load(std::memory_order_seq_cst))
-                    {
-#if defined(__vita__)
-                        if (g_sema)
-                            sceKernelSignalSema(g_semaId, 1);
-                        else
-#endif
-                            g_wake.notify_one();
-                    }
-                    g_done.wait_for(lock, std::chrono::milliseconds(1));
-                }
-                g_joining.store(false, std::memory_order_relaxed);
-            }
-            g_p3.partialUs += native_renderer::nowUs() - t0;
-            if (result == 0)
-            {
-                ++g_p3.notFree;
-                return false;
-            }
-            if (result == 1)
-            {
-                ++g_p3.doneMeanwhile;
-                return true;
-            }
-            ++g_p3.elided;
-            if (g_p3Check && g_p3ElidedIdx != k) // the first move that did not wait for this kick job: the original joined it here
-            {
-                g_p3ElidedIdx = k;
-                if (g_p3RamEvery && ++g_p3SinceRam >= g_p3RamEvery && g_ram)
-                {
-                    g_p3SinceRam = 0;
-                    if (!g_p3Snap)
-                        g_p3Snap = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
-                    if (g_p3Snap)
-                    {
-                        std::memcpy(g_p3Snap, g_ram, PS2_RAM_SIZE);
-                        g_p3SnapArmed = true;
-                    }
-                }
-            }
-            return true;
-        }
-        // The check, right after copyViaSpr's move (sotc_decomp::g_afterGuestMove): the copy taken before it, moved the same
-        // way, against main RAM word for word.
-        void p3AfterMove(uint32_t srcOff, uint32_t dstOff, uint32_t total)
-        {
-            if (!g_p3SnapArmed)
-                return;
-            g_p3SnapArmed = false;
-            uint8_t *m = g_p3Snap;
-            if (total && srcOff + total <= PS2_RAM_SIZE && dstOff + total <= PS2_RAM_SIZE)
-            {
-                if (dstOff <= srcOff || dstOff >= srcOff + total)
-                    std::memmove(m + dstOff, m + srcOff, total);
-                else // (copyViaSpr's chunks, 16 KB at a time from the start)
-                {
-                    static uint8_t chunk[0x4000];
-                    for (uint32_t done = 0; done < total; done += 0x4000u)
-                    {
-                        const uint32_t n = std::min<uint32_t>(0x4000u, total - done);
-                        std::memcpy(chunk, m + srcOff + done, n);
-                        std::memcpy(m + dstOff + done, chunk, n);
-                    }
-                }
-            }
-            uint64_t differ = 0;
-            uint32_t first = ~0u;
-            for (uint32_t a = 0; a < PS2_RAM_SIZE; a += 64u)
-                if (std::memcmp(m + a, g_ram + a, 64) != 0)
-                    for (uint32_t w = a; w < a + 64u; w += 4u)
-                        if (std::memcmp(m + w, g_ram + w, 4) != 0)
-                        {
-                            ++differ;
-                            if (first == ~0u)
-                                first = w;
-                        }
-            ++g_p3.ramChecks;
-            g_p3.ramWordsDiffer += differ;
-            if (differ)
-            {
-                ++g_p3.ramChecksDiffer;
-                static int shown = 0;
-                if (shown++ < 10)
-                    std::fprintf(stderr, "[p3chk] frame %llu: RAM after the move differs from the copy moved the same way: %llu words, first %07x\n",
-                                 (unsigned long long)g_frame, (unsigned long long)differ, first);
-            }
-        }
-        // The check, at a join that leaves no job queued: the kick pass a move did not wait for, run again alone on its
-        // inputs' copies into the dry sink, and the hashes compared.
-        void p3Verify()
-        {
-            if (g_p3VerifyIdx == ~0u || static_cast<int32_t>(g_tail.load(std::memory_order_acquire) - g_p3VerifyIdx) <= 0)
-                return; // (not done yet)
-            const uint32_t k = g_p3VerifyIdx;
-            g_p3VerifyIdx = ~0u;
-            const bool elided = g_p3ElidedIdx == k;
-            if (elided)
-                ++g_p3.checkedElided;
-            g_p3.reads += g_p3Reads.exchange(0, std::memory_order_relaxed);
-            if (g_p3Copy.idx != k || !g_p3Copy.done)
-            {
-                ++g_p3.missed;
-                return;
-            }
-            KickSinkDry dry;
-            SkinKickStats st;
-            if (!g_skinDrawList.empty())
-            {
-                const KickJob &job = g_p3Copy.job;
-                skinAtKickCore([&job](uint32_t own, VuPalette &now) { return kickFetch(job, own, now, false); }, g_p3Copy.records, g_p3Copy.now, st,
-                               dry);
-            }
-            ++g_p3.checked;
-            if (dry.h != g_p3Copy.hash)
-            {
-                ++g_p3.differ;
-                static int shown = 0;
-                if (shown++ < 10)
-                    std::fprintf(stderr, "[p3chk] frame %llu: kick pass %u differs from its run alone: %016llx / %016llx (records %u, rewritten %llu, posed %llu)\n",
-                                 (unsigned long long)g_frame, k, (unsigned long long)g_p3Copy.hash, (unsigned long long)dry.h,
-                                 static_cast<unsigned>(g_p3Copy.records.size()), (unsigned long long)st.rewritten, (unsigned long long)st.reposed);
-            }
-        }
-        void p3Report(uint64_t frame)
-        {
-            const p3par::Stats &t = g_p3;
-            std::fprintf(stderr,
-                         "[p3par] frame %llu: on %d; moves %llu (jobs queued %llu): went on %llu (the queue ran out %llu), whole join: last not a kick %llu, "
-                         "kick reads guest %llu; partial wait %.1f ms; kicks flagged %llu, no guest %llu; move joins on %.1f ms / %llu frames, off %.1f ms / %llu frames",
-                         (unsigned long long)frame, sotc_decomp::p3parOn() ? 1 : 0, (unsigned long long)t.moves, (unsigned long long)t.pending,
-                         (unsigned long long)t.elided, (unsigned long long)t.doneMeanwhile, (unsigned long long)t.notLast, (unsigned long long)t.notFree,
-                         t.partialUs / 1000.0, (unsigned long long)t.kicksFlagged, (unsigned long long)g_p3FreeKicks.load(std::memory_order_relaxed), t.moveUsOn / 1000.0,
-                         (unsigned long long)t.framesOn, t.moveUsOff / 1000.0, (unsigned long long)t.framesOff);
-            if (g_p3Check)
-                std::fprintf(stderr, "; check: kick passes run again %llu (a move went on beside %llu), differ %llu, not found %llu, guest reads %llu; RAM checks %llu, differ %llu (%llu words)",
-                             (unsigned long long)t.checked, (unsigned long long)t.checkedElided, (unsigned long long)t.differ, (unsigned long long)t.missed, (unsigned long long)t.reads,
-                             (unsigned long long)t.ramChecks, (unsigned long long)t.ramChecksDiffer, (unsigned long long)t.ramWordsDiffer);
-            std::fprintf(stderr, "\n");
-            std::string q;
-            char item[48];
-            for (int i = 0; i < 64; ++i)
-                if (g_p3Kinds[i])
-                    std::snprintf(item, sizeof(item), " k%02x:%llu", i, (unsigned long long)g_p3Kinds[i]), q += item;
-            std::fprintf(stderr, "[p3q] frame %llu: queued kinds (bits model mesh shadow ptcl 2d kick)%s; last model %llu mesh %llu shadow %llu ptcl %llu 2d %llu kick %llu; "
-                         "count <2 %llu <5 %llu <20 %llu <100 %llu more %llu; frame draws 0 %llu <50 %llu <500 %llu more %llu; kick inside %llu; "
-                         "bytes <4K %llu <64K %llu <1M %llu more %llu; a queued model job's roots in the move's span: %llu (none %llu)\n",
-                         (unsigned long long)frame, q.c_str(), (unsigned long long)g_p3Last[0], (unsigned long long)g_p3Last[1], (unsigned long long)g_p3Last[2],
-                         (unsigned long long)g_p3Last[3], (unsigned long long)g_p3Last[4], (unsigned long long)g_p3Last[5], (unsigned long long)g_p3Queued[0],
-                         (unsigned long long)g_p3Queued[1], (unsigned long long)g_p3Queued[2], (unsigned long long)g_p3Queued[3], (unsigned long long)g_p3Queued[4],
-                         (unsigned long long)g_p3Draws[0], (unsigned long long)g_p3Draws[1], (unsigned long long)g_p3Draws[2], (unsigned long long)g_p3Draws[3],
-                         (unsigned long long)g_p3KickInside, (unsigned long long)g_p3Size[0], (unsigned long long)g_p3Size[1], (unsigned long long)g_p3Size[2],
-                         (unsigned long long)g_p3Size[3], (unsigned long long)g_p3Hit[1], (unsigned long long)g_p3Hit[0]);
-        }
-
-        // ---- Round P4 (SOTC_P4MOVE, p4_move.h): a garbage move waits only for the queued jobs whose guest reads meet it --
-        p4move::Stats g_p4;
-        bool g_p4Inited = false, g_p4Check = false;
-        uint32_t g_p4Log = 0u;
-        // The worker passing a job the game thread waits for (p4Partial): ring index + 1 while it waits, else 0.
-        std::atomic<uint32_t> g_p4Want{0};
-        using P4Spans = std::vector<std::pair<uint32_t, uint32_t>>;
-        // [lo, lo + bytes) of main RAM as g_ram reads it (masked to 32 MB; a span past the end goes on at 0).
-        inline void p4Add(P4Spans &v, uint32_t lo, uint64_t bytes)
-        {
-            if (!bytes)
-                return;
-            lo &= 0x1FFFFFFu;
-            const uint64_t end = static_cast<uint64_t>(lo) + bytes;
-            if (bytes >= 0x2000000u)
-                v.push_back({0u, 0x2000000u});
-            else if (end <= 0x2000000u)
-                v.push_back({lo, static_cast<uint32_t>(end)});
-            else
-            {
-                v.push_back({lo, 0x2000000u});
-                v.push_back({0u, static_cast<uint32_t>(end - 0x2000000u)});
-            }
-        }
-        // Sorted by start, overlapping / touching spans merged (so the ends rise too).
-        void p4Merge(P4Spans &v)
-        {
-            if (v.size() < 2u)
-                return;
-            std::sort(v.begin(), v.end());
-            size_t o = 0;
-            for (size_t i = 1; i < v.size(); ++i)
-            {
-                if (v[i].first <= v[o].second)
-                    v[o].second = std::max(v[o].second, v[i].second);
-                else
-                    v[++o] = v[i];
-            }
-            v.resize(o + 1u);
-        }
-        // A merged list meets [lo, hi)?
-        inline bool p4HitSorted(const P4Spans &v, uint32_t lo, uint32_t hi)
-        {
-            const auto it = std::upper_bound(v.begin(), v.end(), lo, [](uint32_t a, const std::pair<uint32_t, uint32_t> &s) { return a < s.second; });
-            return it != v.end() && it->first < hi;
-        }
-        inline bool p4HitAny(const P4Spans &v, uint32_t lo, uint32_t hi)
-        {
-            for (const auto &s : v)
-                if (s.first < hi && lo < s.second)
-                    return true;
-            return false;
-        }
-        // m: the move's destination [m0, m1) and source [m2, m3).
-        inline bool p4MeetsSorted(const P4Spans &v, const uint32_t m[4]) { return p4HitSorted(v, m[0], m[1]) || p4HitSorted(v, m[2], m[3]); }
-        inline bool p4MeetsAny(const P4Spans &v, const uint32_t m[4]) { return p4HitAny(v, m[0], m[1]) || p4HitAny(v, m[2], m[3]); }
-        // An NTO2 texture as texture() / decodedTexture / texSource / surfaceLod read it: the header, the pixels of every level
-        // (and what a swizzled level's read reaches past them), the CLUT.
-        template <typename R>
-        void p4TextureR(P4Spans &v, uint32_t t, R &&rd)
-        {
-            if (!t)
-                return;
-            p4Add(v, t, 0x100u);
-            if (rd(t) != 0x324F544Eu) // "NTO2" (decodedTexture reads nothing more)
-                return;
-            const uint32_t format = rd(t + 0x1Cu), psm = format & 0x3Fu;
-            const uint32_t width = 1u << ((format >> 16) & 0xFu), height = 1u << ((format >> 20) & 0xFu);
-            if (width > 1024u || height > 1024u)
-            {
-                p4Add(v, 0u, 0x2000000u); // (not drawn, but sampled: bounded by nothing here)
-                return;
-            }
-            uint64_t bytes = 0;
-            for (uint32_t level = 0, w = width, h = height, levels = std::clamp((format >> 12) & 0xFu, 1u, 7u); level < levels && w >= 1u && h >= 1u; ++level, w /= 2u, h /= 2u)
-                bytes += psm == 0x00u ? w * h * 4u : (psm == 0x13u ? w * h : w * h / 2u);
-            p4Add(v, t + rd(t + 0x14u), bytes + 64u);
-            p4Add(v, t + rd(t + 0x18u), 1024u);
-        }
-        inline void p4Texture(P4Spans &v, uint32_t t) { p4TextureR(v, t, [](uint32_t a) { return word(a); }); }
-        // A plan's own spans (no guest reads: the job takes the packets' addresses and sizes from the plan).
-        void p4MakePlan(ModelPlan &p)
-        {
-            ++g_p4.planMakes;
-            P4Spans &v = p.p4Spans;
-            v.clear();
-            p4Add(v, p.header, 0x70u);
-            p4Add(v, p.packets, 32ull * (static_cast<uint64_t>(p.count) + 1u));
-            for (const PlanPacket &e : p.pk)
-                p4Add(v, e.data & ~3u, static_cast<uint64_t>(e.data & 3u) + e.size + 64u);
-            for (const uint32_t s : p.surfaceRecords)
-                p4Add(v, s, 0x120u);
-            p4Merge(v);
-            p.p4Made = true;
-        }
-        // The plans whose frame spans are made (this frame), and the head they were made at (a job handed over after that
-        // makes them again: its hook may have seen the game change a surface's texture).
-        std::vector<ModelPlan *> g_p4Made;
-        uint64_t g_p4MadeFrame = ~0ull;
-        void p4Stamp(ModelPlan &p);
-        void p4MakeFrame(ModelPlan &p)
-        {
-            const uint64_t t0 = g_timing ? native_renderer::nowUs() : 0u;
-            ++g_p4.frameMakes;
-            P4Spans &v = p.p4Dyn;
-            v.clear();
-            p.p4Log.clear(); // every guest word read here, with its value: the list holds while they read the same (p4FrameHolds)
-            const auto word = [&p](uint32_t a)
-            {
-                const uint32_t x = sotc_native::word(a);
-                p.p4Log.push_back({a, x});
-                return x;
-            };
-            const uint32_t h = p.header;
-            p4Add(v, 0x1186290u, 4u), p4Add(v, 0x1186328u, 4u), p4Add(v, 0x118C180u, 4u); // getNowBossEffect, getFogUnderWater, the mip K scale
-            if (const uint32_t owner = word(h + 8u)) // surfaceLayer's second display
-                p4Add(v, owner + 0x38u, 4u);
-            const uint32_t table = word(h + 0x40u), count = word(h + 0x44u);
-            for (const uint32_t s : p.surfaceRecords)
-            {
-                for (const uint32_t field : {0x2Cu, 0x3Cu})
-                {
-                    const uint32_t index = word(s + field);
-                    if (index >= count)
-                        continue;
-                    const uint32_t entry = table + index * 0x20u;
-                    p4Add(v, entry + 0x10u, 4u);
-                    const uint32_t object = word(entry + 0x10u);
-                    if (!object)
-                        continue;
-                    p4Add(v, object + 0x20u, 4u);
-                    const uint32_t nto2 = word(object + 0x20u);
-                    if (!nto2)
-                        continue;
-                    p4TextureR(v, nto2, word);
-                    if (const uint32_t row = word(nto2 + 0xCu)) // the scroll row (surfaceRow / surfaceScroll)
-                        p4Add(v, row, 8u);
-                }
-                const uint64_t flags = word(s + 0x18u) | (static_cast<uint64_t>(word(s + 0x1Cu)) << 32);
-                if (((flags >> 25) & 1u) || (flags & 0x2200u) == 0x2200u) // reflective: the pass packet's VU constants
-                {
-                    const uint32_t x = word(h + 0x14u);
-                    p4Add(v, x + 4u, 4u);
-                    const uint32_t rec = word(x + 4u) + ((s - p.surfaces) / 0x120u) * 0x40u + 0x20u;
-                    p4Add(v, rec, 8u);
-                    p4Add(v, word(rec + 4u) + 0x3Cu, 4u);
-                }
-            }
-            p4Merge(v);
-            p.p4Logged = true;
-            p4Stamp(p);
-            if (t0)
-                g_p4.frameUs += native_renderer::nowUs() - t0;
-        }
-        // The plan's frame spans taken for this frame (and the jobs handed over up to now).
-        void p4Stamp(ModelPlan &p)
-        {
-            if (g_p4MadeFrame != g_frame) // (the list's plans of other frames are not touched: they may be gone)
-            {
-                g_p4Made.clear();
-                g_p4MadeFrame = g_frame;
-            }
-            if (p.p4ListFrame != g_frame)
-            {
-                g_p4Made.push_back(&p);
-                p.p4ListFrame = g_frame;
-            }
-            p.p4Frame = g_frame;
-            p.p4Head = g_head.load(std::memory_order_relaxed);
-        }
-        // The words the frame spans were made of read the same now: the same spans (they are a function of those words, read
-        // in that order, and of the plan).
-        bool p4FrameHolds(const ModelPlan &p)
-        {
-            for (const auto &e : p.p4Log)
-                if (word(e.first) != e.second)
-                    return false;
-            return true;
-        }
-        // Every move (p4move on): the plans whose spans it meets make their frame spans again at the next ask (what they
-        // were made of, or what they point at, may be moved or relocated by the move's handler).
-        void p4Forget(const uint32_t m[4])
-        {
-            if (g_p4MadeFrame != g_frame)
-                return;
-            for (ModelPlan *p : g_p4Made)
-                if (p->p4Frame != ~0ull && (p4MeetsSorted(p->p4Dyn, m) || p4MeetsSorted(p->p4Spans, m)))
-                    p->p4Frame = ~0ull;
-        }
-        P4Spans g_p4Scratch;
-        // Whether job i (ring index) may read guest memory in the move's spans m; why: the kind of answer.
-        bool p4Touches(const HookJob &j, uint32_t i, const uint32_t m[4], uint8_t &why)
-        {
-            P4Spans &v = g_p4Scratch;
-            ++g_p4.asked[j.kind & 7u];
-            switch (j.kind)
-            {
-            case kJobModel:
-            {
-                ModelPlan *p = j.model.plan;
-                if (!p)
-                {
-                    why = p4move::kWhyPlanless;
-                    return true;
-                }
-                if (!p->p4Made)
-                    p4MakePlan(*p);
-                if (p4MeetsSorted(p->p4Spans, m))
-                {
-                    why = p4move::kWhyModel;
-                    return true;
-                }
-                // Taken for this frame and this job (handed over before the list was made: by rounds 23 / 34's premise it
-                // reads what the list read), else the words the list was made of read again: the same, the same spans.
-                if (p->p4Frame != g_frame || g_p4MadeFrame != g_frame || static_cast<int32_t>(i - p->p4Head) >= 0)
-                {
-                    g_p4.frameMakesLate += p->p4Frame == g_frame && g_p4MadeFrame == g_frame;
-                    if (p->p4Logged && p4FrameHolds(*p))
-                    {
-                        ++g_p4.frameHeld;
-                        p4Stamp(*p);
-                    }
-                    else
-                        p4MakeFrame(*p);
-                }
-                if (p4MeetsSorted(p->p4Dyn, m))
-                {
-                    why = p4move::kWhyModelDyn;
-                    return true;
-                }
-                return false;
-            }
-            case kJob2D:
-                if (!j.draw2d.textured)
-                    return false;
-                v.clear();
-                p4Texture(v, j.draw2d.textureHeader);
-                why = p4move::kWhyTex2D;
-                return p4MeetsAny(v, m);
-            case kJobMesh:
-                v.clear();
-                p4Add(v, j.mesh.object + 0x20u, 0x10u);
-                p4Texture(v, j.mesh.header);
-                why = p4move::kWhyMesh;
-                return p4MeetsAny(v, m);
-            case kJobPtcl:
-                v.clear();
-                p4Texture(v, j.ptcl.header);
-                why = p4move::kWhyPtcl;
-                return p4MeetsAny(v, m);
-            case kJobShadow:
-            {
-                v.clear();
-                const uint32_t chain = j.shadow.chain, model = j.shadow.model;
-                p4Add(v, chain + 4u, 4u);
-                p4Add(v, model + 0x1Cu, 4u);
-                const uint32_t tag = word(model + 0x1Cu);
-                p4Add(v, tag, 8u);
-                const uint32_t batchAddr = word(tag + 4u), batchSize = (word(tag) & 0xFFFFu) * 16u;
-                p4Add(v, batchAddr & ~3u, static_cast<uint64_t>(batchAddr & 3u) + batchSize + 64u);
-                why = p4move::kWhyShadow;
-                return p4MeetsAny(v, m);
-            }
-            case kJobKick:
-                why = p4move::kWhyKick;
-                return true;
-            default:
-                why = p4move::kWhyOther;
-                return true;
-            }
-        }
-        void p4Init()
-        {
-            if (g_p4Inited)
-                return;
-            g_p4Inited = true;
-#if PS2X_P4_CHECK
-            const char *c = ps2_diag::env("SOTC_P4MOVE_CHECK");
-            g_p4Check = c && std::atoi(c) != 0;
-#endif
-            const char *l = ps2_diag::env("SOTC_P4MOVE_LOG");
-            const char *on = std::getenv("SOTC_P4MOVE");
-            g_p4Log = l ? static_cast<uint32_t>(std::max(0, std::atoi(l))) : ((g_p4Check || (on && on[0] >= '1' && on[0] <= '3')) ? 600u : 0u);
-            if (g_p4Check || g_p4Log)
-                std::fprintf(stderr, "[p4move] on %d check %d (build %d) log %u\n", sotc_decomp::p4moveOn() ? 1 : 0, g_p4Check ? 1 : 0, PS2X_P4_CHECK, g_p4Log);
-        }
-#if PS2X_P4_CHECK
-        // ---- The check (p4_move.h): copies of main RAM made at the moves that go on, the worker's reads checked against them --
-        constexpr uint32_t kP4Snaps = 2u, kP4SnapSpans = 4096u;
-        struct P4Snap
-        {
-            uint8_t *ram = nullptr;
-            bool live = false;           // (game thread)
-            uint32_t from = 0, to = 0;   // the jobs it serves: ring indices [from, to)
-            std::atomic<uint32_t> spans{0};
-            uint32_t span[kP4SnapSpans][2] = {};
-        };
-        P4Snap g_p4Snaps[kP4Snaps];
-        std::atomic<uint8_t> g_p4JobSnap[kRing]; // a job's copy (index + 1; 0 none), set by the game thread
-        bool g_p4RamArmed = false;
-        uint32_t g_p4RamSnap = 0;
-        std::atomic<uint64_t> g_p4Jobs{0}, g_p4Reads{0}, g_p4ReadBytes{0}, g_p4InMoved{0}, g_p4Differ{0}, g_p4DifferBytes{0};
-        std::atomic<uint32_t> g_p4Told{0};
-        // The game thread at a move that will go on with jobs [tail, head) queued: false when a copy is needed and there is no
-        // room (the move then joins as before).
-        bool p4CheckMove(uint32_t head, const uint32_t m[4])
-        {
-            const uint32_t tail = g_tail.load(std::memory_order_acquire);
-            uint32_t covered = tail;
-            for (P4Snap &s : g_p4Snaps)
-            {
-                if (s.live && static_cast<int32_t>(tail - s.to) >= 0)
-                    s.live = false; // every job it served is done
-                if (s.live && static_cast<int32_t>(s.to - covered) > 0)
-                    covered = s.to;
-            }
-            P4Snap *fresh = nullptr;
-            if (static_cast<int32_t>(head - covered) > 0)
-            {
-                for (P4Snap &s : g_p4Snaps)
-                    if (!s.live)
-                    {
-                        fresh = &s;
-                        break;
-                    }
-                if (fresh && !fresh->ram)
-                    fresh->ram = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
-                if (!fresh || !fresh->ram || !g_ram)
-                    return false;
-            }
-            for (const P4Snap &s : g_p4Snaps) // this move goes on past every live copy's jobs still queued: room for its spans
-                if (s.live && s.spans.load(std::memory_order_relaxed) + 2u > kP4SnapSpans)
-                    return false;
-            for (P4Snap &s : g_p4Snaps)
-                if (s.live)
-                {
-                    const uint32_t n = s.spans.load(std::memory_order_relaxed);
-                    s.span[n][0] = m[0], s.span[n][1] = m[1], s.span[n + 1u][0] = m[2], s.span[n + 1u][1] = m[3];
-                    s.spans.store(n + 2u, std::memory_order_release);
-                }
-            if (fresh)
-            {
-                std::memcpy(fresh->ram, g_ram, PS2_RAM_SIZE);
-                fresh->from = covered;
-                fresh->to = head;
-                fresh->span[0][0] = m[0], fresh->span[0][1] = m[1], fresh->span[1][0] = m[2], fresh->span[1][1] = m[3];
-                fresh->spans.store(2u, std::memory_order_release);
-                fresh->live = true;
-                const uint8_t k = static_cast<uint8_t>(fresh - g_p4Snaps) + 1u;
-                for (uint32_t i = covered; i != head; ++i)
-                    g_p4JobSnap[i & g_ringMask].store(k, std::memory_order_release);
-                ++g_p4.snaps;
-                g_p4RamArmed = true;
-                g_p4RamSnap = k - 1u;
-            }
-            return true;
-        }
-        // Right after the move: main RAM against the copy made just before it (the destination span against the copy's source).
-        void p4AfterMove(uint32_t srcOff, uint32_t dstOff, uint32_t total)
-        {
-            if (!g_p4RamArmed)
-                return;
-            g_p4RamArmed = false;
-            const uint8_t *c = g_p4Snaps[g_p4RamSnap].ram;
-            if (!c || !g_ram || !total || srcOff + total > PS2_RAM_SIZE || dstOff + total > PS2_RAM_SIZE || !(dstOff <= srcOff || dstOff >= srcOff + total))
-            {
-                ++g_p4.ramSkipped;
-                return;
-            }
-            uint64_t differ = 0;
-            uint32_t first = ~0u;
-            const auto cmp = [&](uint32_t at, uint32_t from, uint32_t n)
-            {
-                for (uint32_t i = 0; i < n; i += 4u)
-                    if (std::memcmp(g_ram + at + i, c + from + i, std::min(4u, n - i)) != 0)
-                    {
-                        ++differ;
-                        first = std::min(first, at + i);
-                    }
-            };
-            const auto region = [&](uint32_t at, uint32_t from, uint32_t n)
-            {
-                for (uint32_t done = 0; done < n; done += 0x10000u)
-                {
-                    const uint32_t k = std::min(0x10000u, n - done);
-                    if (std::memcmp(g_ram + at + done, c + from + done, k) != 0)
-                        cmp(at + done, from + done, k);
-                }
-            };
-            region(0u, 0u, dstOff);
-            region(dstOff, srcOff, total);
-            region(dstOff + total, dstOff + total, PS2_RAM_SIZE - (dstOff + total));
-            ++g_p4.ramChecks;
-            if (differ)
-            {
-                ++g_p4.ramChecksDiffer;
-                g_p4.ramWordsDiffer += differ;
-                if (g_p4Told.fetch_add(1, std::memory_order_relaxed) < 40u)
-                    std::fprintf(stderr, "[p4chk] frame %llu: RAM after the move (src %07x dst %07x bytes %u) differs from the copy in %llu words, the first at %07x\n",
-                                 (unsigned long long)g_frame, srcOff, dstOff, total, (unsigned long long)differ, first);
-            }
-        }
-        // The hook worker, at each guest read of a job a move went on past (noteRead): (a) not in a moved span, (b) the bytes
-        // the copy made before the first such move holds.
-        void p4NoteReadImpl(uint32_t addr, uint32_t bytes)
-        {
-            const uint8_t k = g_p4JobSnap[t_p4Job & g_ringMask].load(std::memory_order_acquire);
-            if (!k || k > kP4Snaps)
-                return;
-            const P4Snap &s = g_p4Snaps[k - 1u];
-            const uint32_t a = addr & 0x1FFFFFFu;
-            const uint32_t n = std::min<uint32_t>(bytes, 0x2000000u - a);
-            g_p4Reads.fetch_add(1, std::memory_order_relaxed);
-            g_p4ReadBytes.fetch_add(n, std::memory_order_relaxed);
-            const uint32_t spans = s.spans.load(std::memory_order_acquire);
-            for (uint32_t i = 0; i < spans; ++i)
-                if (a < s.span[i][1] && s.span[i][0] < a + n)
-                {
-                    g_p4InMoved.fetch_add(1, std::memory_order_relaxed);
-                    if (g_p4Told.fetch_add(1, std::memory_order_relaxed) < 40u)
-                        std::fprintf(stderr, "[p4chk] frame %llu: job %u (kind %u, site %u) read %07x +%u inside a moved span [%07x, %07x)\n", (unsigned long long)g_frame,
-                                     t_p4Job, static_cast<unsigned>(g_ring[t_p4Job & g_ringMask].kind), static_cast<unsigned>(t_readSite), a, n, s.span[i][0], s.span[i][1]);
-                    break;
-                }
-            if (s.ram && g_ram && std::memcmp(s.ram + a, g_ram + a, n) != 0)
-            {
-                uint32_t d = 0;
-                for (uint32_t i = 0; i < n; ++i)
-                    d += s.ram[a + i] != g_ram[a + i];
-                g_p4Differ.fetch_add(1, std::memory_order_relaxed);
-                g_p4DifferBytes.fetch_add(d, std::memory_order_relaxed);
-                if (g_p4Told.fetch_add(1, std::memory_order_relaxed) < 40u)
-                    std::fprintf(stderr, "[p4chk] frame %llu: job %u (kind %u, site %u) read %07x +%u: %u bytes differ from the copy before the move\n", (unsigned long long)g_frame,
-                                 t_p4Job, static_cast<unsigned>(g_ring[t_p4Job & g_ringMask].kind), static_cast<unsigned>(t_readSite), a, n, d);
-            }
-        }
-#endif
-        // The game thread at a garbage move with jobs queued (p4move on): true when it may go on (every queued job whose reads
-        // may meet the move's spans is done; the rest stay queued), false for the whole join as before.
-        bool p4Partial()
-        {
-            ++g_p4.pending;
-            const uint64_t t0 = g_timing ? native_renderer::nowUs() : 0u;
-            const uint32_t head = g_head.load(std::memory_order_relaxed);
-            uint32_t tail = g_tail.load(std::memory_order_acquire);
-            const uint32_t src = sotc_decomp::g_moveSrc & PS2_RAM_MASK, dst = sotc_decomp::g_moveDst & PS2_RAM_MASK, bytes = sotc_decomp::g_moveBytes;
-            if (!bytes || src + bytes > PS2_RAM_SIZE || dst + bytes > PS2_RAM_SIZE || bytes > PS2_RAM_SIZE)
-            {
-                ++g_p4.full;
-                ++g_p4.hits[p4move::kWhyOther];
-                return false;
-            }
-            const uint32_t m[4] = {dst, dst + bytes, src, src + bytes};
-            // The oldest queued job's view of the moves must stay in the ring (sotc_decomp::g_guestMoves).
-            if (sotc_decomp::g_guestMoveCount - g_ring[tail & g_ringMask].moveCount >= sotc_decomp::kGuestMoves / 2u)
-            {
-                ++g_p4.guard;
-                ++g_p4.full;
-                return false;
-            }
-            uint32_t last = ~0u, walked = 0;
-            uint8_t why = p4move::kWhyOther;
-            for (uint32_t i = head - 1u; static_cast<int32_t>(i - tail) >= 0; --i)
-            {
-                ++walked;
-                if (p4Touches(g_ring[i & g_ringMask], i, m, why))
-                {
-                    last = i;
-                    break;
-                }
-                if ((walked & 7u) == 0u)
-                    tail = g_tail.load(std::memory_order_acquire);
-            }
-            g_p4.jobsWalked += walked;
-            if (t0)
-                g_p4.walkUs += native_renderer::nowUs() - t0;
-            if (last != ~0u && last == head - 1u && g_tail.load(std::memory_order_acquire) != head)
-            {
-                ++g_p4.full; // the newest job meets the move: the whole join
-                ++g_p4.hits[why];
-                return false;
-            }
-            if (last != ~0u)
-            {
-                ++g_p4.hits[why];
-                const uint64_t w0 = g_timing ? native_renderer::nowUs() : 0u;
-                const auto past = [&] { return static_cast<int32_t>(g_tail.load(std::memory_order_seq_cst) - last) > 0; };
-                for (int spin = 0; spin < 512 && !past(); ++spin)
-                    ;
-                if (!past())
-                {
-                    std::unique_lock<std::mutex> lock(g_mutex);
-                    g_p4Want.store(last + 1u, std::memory_order_seq_cst);
-                    while (!past())
-                        g_done.wait_for(lock, std::chrono::milliseconds(1));
-                    g_p4Want.store(0u, std::memory_order_relaxed);
-                }
-                if (w0)
-                    g_p4.waitUs += native_renderer::nowUs() - w0;
-            }
-            const uint32_t left = head - g_tail.load(std::memory_order_acquire);
-            if (!left)
-            {
-                ++g_p4.doneMeanwhile;
-                return true;
-            }
-#if PS2X_P4_CHECK
-            if (g_p4Check && !p4CheckMove(head, m))
-            {
-                ++g_p4.noRoom;
-                ++g_p4.full;
-                return false;
-            }
-#endif
-            ++(last == ~0u ? g_p4.free : g_p4.partial);
-            g_p4.jobsLeft += left;
-            return true;
-        }
-        void p4Report(uint64_t frame)
-        {
-            const p4move::Stats &t = g_p4;
-            std::fprintf(stderr,
-                         "[p4move] frame %llu: on %d; moves %llu (jobs queued %llu): went on at once %llu, after a partial wait %llu (%.1f ms), whole join %llu (ring guard %llu), "
-                         "queue ran out %llu; jobs left queued %llu, asked %llu (walk %.1f ms); waited for: model %llu frame %llu planless %llu 2d %llu cloth %llu ptcl %llu shadow %llu "
-                         "kick %llu other %llu; move joins on %.1f ms / %llu frames, off %.1f ms / %llu frames",
-                         (unsigned long long)frame, sotc_decomp::p4moveOn() ? 1 : 0, (unsigned long long)t.moves, (unsigned long long)t.pending, (unsigned long long)t.free,
-                         (unsigned long long)t.partial, t.waitUs / 1000.0, (unsigned long long)t.full, (unsigned long long)t.guard, (unsigned long long)t.doneMeanwhile,
-                         (unsigned long long)t.jobsLeft, (unsigned long long)t.jobsWalked, t.walkUs / 1000.0, (unsigned long long)t.hits[0], (unsigned long long)t.hits[1],
-                         (unsigned long long)t.hits[2], (unsigned long long)t.hits[3], (unsigned long long)t.hits[4], (unsigned long long)t.hits[5], (unsigned long long)t.hits[6],
-                         (unsigned long long)t.hits[7], (unsigned long long)t.hits[8], t.moveUsOn / 1000.0, (unsigned long long)t.framesOn, t.moveUsOff / 1000.0,
-                         (unsigned long long)t.framesOff);
-            std::fprintf(stderr, "; asked model %llu cloth %llu shadow %llu ptcl %llu 2d %llu kick %llu; lists: plan %llu, frame %llu (%.1f ms), held %llu, asked again %llu",
-                         (unsigned long long)t.asked[0], (unsigned long long)t.asked[1], (unsigned long long)t.asked[2], (unsigned long long)t.asked[3],
-                         (unsigned long long)t.asked[4], (unsigned long long)t.asked[5], (unsigned long long)t.planMakes, (unsigned long long)t.frameMakes,
-                         t.frameUs / 1000.0, (unsigned long long)t.frameHeld, (unsigned long long)t.frameMakesLate);
-#if PS2X_P4_CHECK
-            if (g_p4Check)
-                std::fprintf(stderr, "; check: copies %llu (no room %llu), jobs checked %llu, reads %llu (%.1f MB), in a moved span %llu, differ from the copy %llu (%llu bytes); "
-                                     "RAM checks %llu, differ %llu (%llu words), skipped %llu",
-                             (unsigned long long)t.snaps, (unsigned long long)t.noRoom, (unsigned long long)g_p4Jobs.load(), (unsigned long long)g_p4Reads.load(),
-                             g_p4ReadBytes.load() / 1048576.0, (unsigned long long)g_p4InMoved.load(), (unsigned long long)g_p4Differ.load(),
-                             (unsigned long long)g_p4DifferBytes.load(), (unsigned long long)t.ramChecks, (unsigned long long)t.ramChecksDiffer,
-                             (unsigned long long)t.ramWordsDiffer, (unsigned long long)t.ramSkipped);
-#endif
-            std::fprintf(stderr, "\n");
-        }
-
-#if !defined(__vita__)
-        // SOTC_KICK_DEFER_CHECK=1 (Mac, round 34): what the deferred kick
-        // (SOTC_KICK_DEFER) changes, shown. At each kick the worker is held
-        // (after the job it is in) and guest memory copied; at the next join
-        // the held jobs run on that copy (g_ram: the game thread waits in the
-        // join meanwhile), which is protected so that each page they read
-        // faults once and is marked; then every page read is compared with
-        // guest memory as the game left it at the join. A page read that
-        // changed would be one a job, run as late as the join, would have read
-        // differently from the kick's ([kick-check] lines, the changed lines'
-        // guest addresses). With SOTC_HOOK_WORKER_DELAY_US most of the frame's
-        // jobs are still waiting at the kick.
-        bool g_deferCheck = false;
-        std::atomic<bool> g_hold{false}, g_inJob{false};
-        uint8_t *g_snap = nullptr;
-        const uint8_t *g_live = nullptr;
-        size_t g_pageBytes = 16384u;
-        std::atomic<uint8_t> *g_pagesRead = nullptr;
-        struct DeferCheckStats
-        {
-            uint64_t kicks = 0, checks = 0, held = 0, pagesRead = 0, pagesChanged = 0, linesChanged = 0, framesChanged = 0;
-            uint64_t wordsRead = 0, wordsChanged = 0, framesWordsChanged = 0, pagesUntracked = 0; // -DSOTC_READ_TRACK
-        } g_dc;
-#if defined(SOTC_READ_TRACK)
-        uint64_t g_dcBySite[16] = {};
-        std::map<uint32_t, std::pair<uint64_t, uint8_t>> *g_dcByAddr = nullptr;
-#endif
-        struct sigaction g_prevBus, g_prevSegv;
-        void snapFault(int sig, siginfo_t *si, void *uc)
-        {
-            uint8_t *const a = static_cast<uint8_t *>(si->si_addr);
-            if (g_snap && a >= g_snap && a < g_snap + 0x2000000u)
-            {
-                const size_t page = static_cast<size_t>(a - g_snap) / g_pageBytes;
-                g_pagesRead[page].store(1u, std::memory_order_relaxed);
-                mprotect(g_snap + page * g_pageBytes, g_pageBytes, PROT_READ);
-                return;
-            }
-            struct sigaction &prev = sig == SIGBUS ? g_prevBus : g_prevSegv;
-            if (prev.sa_flags & SA_SIGINFO)
-                prev.sa_sigaction(sig, si, uc);
-            else if (prev.sa_handler != SIG_DFL && prev.sa_handler != SIG_IGN)
-                prev.sa_handler(sig);
-            else
-            {
-                signal(sig, SIG_DFL);
-                raise(sig);
-            }
-        }
-        void deferCheckInit()
-        {
-            g_pageBytes = static_cast<size_t>(getpagesize());
-            void *m = mmap(nullptr, 0x2000000u, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-            if (m == MAP_FAILED)
-                return;
-            g_snap = static_cast<uint8_t *>(m);
-            g_pagesRead = new std::atomic<uint8_t>[0x2000000u / g_pageBytes];
-            struct sigaction sa = {};
-            sa.sa_sigaction = snapFault;
-            sa.sa_flags = SA_SIGINFO;
-            sigemptyset(&sa.sa_mask);
-            sigaction(SIGBUS, &sa, &g_prevBus);
-            sigaction(SIGSEGV, &sa, &g_prevSegv);
-            g_deferCheck = true;
-            std::fprintf(stderr, "[kick-check] on: jobs held from each kick to the next join, run on the kick's guest memory, %zu-byte pages compared\n", g_pageBytes);
-        }
-        void deferCheckKick()
-        {
-            g_hold.store(true, std::memory_order_seq_cst);
-            while (g_inJob.load(std::memory_order_seq_cst))
-                std::this_thread::yield();
-            std::memcpy(g_snap, g_ram, 0x2000000u);
-            ++g_dc.kicks;
-        }
-        bool deferCheckStart()
-        {
-            if (!g_hold.load(std::memory_order_relaxed))
-                return false;
-            g_dc.held += g_head.load(std::memory_order_relaxed) - g_tail.load(std::memory_order_acquire);
-            const size_t pages = 0x2000000u / g_pageBytes;
-            for (size_t i = 0; i < pages; ++i)
-                g_pagesRead[i].store(0u, std::memory_order_relaxed);
-#if defined(SOTC_READ_TRACK)
-            if (!g_readBits)
-            {
-                g_readBits = new uint8_t[0x2000000u / 32u];
-                g_readTag = new uint8_t[0x2000000u / 4u];
-            }
-            std::memset(g_readBits, 0, 0x2000000u / 32u);
-#endif
-            mprotect(g_snap, 0x2000000u, PROT_NONE);
-            g_live = g_ram;
-            g_ram = g_snap;
-            g_hold.store(false, std::memory_order_seq_cst);
-            if (g_sleeping.load(std::memory_order_seq_cst))
-                wakeWorker();
-            return true;
-        }
-        void deferCheckEnd()
-        {
-            g_ram = g_live;
-            mprotect(g_snap, 0x2000000u, PROT_READ | PROT_WRITE);
-            ++g_dc.checks;
-            const size_t pages = 0x2000000u / g_pageBytes;
-            uint64_t read = 0, changed = 0, lines = 0;
-            std::string where;
-            for (size_t i = 0; i < pages; ++i)
-            {
-                if (!g_pagesRead[i].load(std::memory_order_relaxed))
-                    continue;
-                ++read;
-                const uint8_t *a = g_snap + i * g_pageBytes, *b = g_live + i * g_pageBytes;
-                if (std::memcmp(a, b, g_pageBytes) == 0)
-                    continue;
-                ++changed;
-                for (size_t l = 0; l < g_pageBytes; l += 64u)
-                    if (!A9_MEMEQ(a + l, b + l, 64u))
-                    {
-                        ++lines;
-                        if (where.size() < 400u)
-                        {
-                            char item[24];
-                            std::snprintf(item, sizeof(item), " %07zx", i * g_pageBytes + l);
-                            where += item;
-                        }
-                    }
-            }
-#if defined(SOTC_READ_TRACK)
-            {
-                // The words the held jobs read (noteRead), against the memory
-                // at the join; and the pages that faulted with none of them
-                // (a read noteRead does not see).
-                uint64_t words = 0, differ = 0, untracked = 0;
-                std::string at;
-                for (size_t i = 0; i < pages; ++i)
-                {
-                    const size_t perPage = g_pageBytes / 32u; // bytes of bits a page
-                    bool any = false;
-                    for (size_t b = i * perPage; b < (i + 1) * perPage; ++b)
-                    {
-                        if (!g_readBits[b])
-                            continue;
-                        any = true;
-                        for (uint32_t k = 0; k < 8u; ++k)
-                            if (g_readBits[b] & (1u << k))
-                            {
-                                const size_t addr = (b * 8u + k) * 4u;
-                                ++words;
-                                if (!A9_MEMEQ(g_snap + addr, g_live + addr, 4))
-                                {
-                                    ++differ;
-                                    {
-                                        // By address and by reader, over the run.
-                                        static std::map<uint32_t, std::pair<uint64_t, uint8_t>> &byAddr = *new std::map<uint32_t, std::pair<uint64_t, uint8_t>>;
-                                        auto &e = byAddr[static_cast<uint32_t>(addr)];
-                                        ++e.first;
-                                        e.second = g_readTag[addr / 4u];
-                                        ++g_dcBySite[std::min<uint32_t>(e.second, 15u)];
-                                        g_dcByAddr = &byAddr;
-                                    }
-                                    if (at.size() < 600u)
-                                    {
-                                        uint32_t was, now;
-                                        std::memcpy(&was, g_snap + addr, 4);
-                                        std::memcpy(&now, g_live + addr, 4);
-                                        char item[48];
-                                        std::snprintf(item, sizeof(item), " %07zx:%08x>%08x", addr, was, now);
-                                        at += item;
-                                    }
-                                }
-                            }
-                    }
-                    if (!any && g_pagesRead[i].load(std::memory_order_relaxed))
-                    {
-                        ++untracked;
-                        if (at.size() < 600u)
-                        {
-                            char item[40];
-                            std::snprintf(item, sizeof(item), " untracked-page:%07zx", i * g_pageBytes);
-                            at += item;
-                        }
-                    }
-                }
-                g_dc.wordsRead += words;
-                g_dc.wordsChanged += differ;
-                g_dc.framesWordsChanged += differ ? 1u : 0u;
-                g_dc.pagesUntracked += untracked;
-                static uint32_t toldWords = 0;
-                if ((differ || untracked) && toldWords++ < 400u)
-                    std::fprintf(stderr, "[kick-check] frame %llu: words read %llu, changed since the kick %llu, faulted pages without a tracked read %llu:%s\n",
-                                 (unsigned long long)g_frame, (unsigned long long)words, (unsigned long long)differ, (unsigned long long)untracked, at.c_str());
-                if (g_dc.checks % 600u == 0u)
-                {
-                    std::fprintf(stderr, "[kick-check] words: %llu read, %llu changed in %llu frames; faulted pages without a tracked read %llu\n",
-                                 (unsigned long long)g_dc.wordsRead, (unsigned long long)g_dc.wordsChanged, (unsigned long long)g_dc.framesWordsChanged,
-                                 (unsigned long long)g_dc.pagesUntracked);
-                    std::string bySite;
-                    for (uint32_t k = 0; k < 16u; ++k)
-                        if (g_dcBySite[k])
-                        {
-                            char item[64];
-                            std::snprintf(item, sizeof(item), " %s %llu", k < sizeof(kReadSiteNames) / sizeof(kReadSiteNames[0]) ? kReadSiteNames[k] : "?",
-                                          (unsigned long long)g_dcBySite[k]);
-                            bySite += item;
-                        }
-                    std::fprintf(stderr, "[kick-check] changed words by reader:%s\n", bySite.c_str());
-                    if (g_dcByAddr)
-                    {
-                        std::vector<std::pair<uint64_t, uint32_t>> top;
-                        for (const auto &e : *g_dcByAddr)
-                            top.push_back({e.second.first, e.first});
-                        std::sort(top.rbegin(), top.rend());
-                        std::string list;
-                        for (size_t i = 0; i < top.size() && i < 80u; ++i)
-                        {
-                            char item[64];
-                            const uint8_t tag = (*g_dcByAddr)[top[i].second].second;
-                            std::snprintf(item, sizeof(item), " %07x(%s)x%llu", top[i].second, tag < sizeof(kReadSiteNames) / sizeof(kReadSiteNames[0]) ? kReadSiteNames[tag] : "?",
-                                          (unsigned long long)top[i].first);
-                            list += item;
-                        }
-                        std::fprintf(stderr, "[kick-check] %zu addresses changed; the most often:%s\n", top.size(), list.c_str());
-                    }
-                }
-            }
-            const bool pageLines = false; // the page-level lines (coarse: a 16 KB page holds much else)
-#else
-            const bool pageLines = true;
-#endif
-            g_dc.pagesRead += read;
-            g_dc.pagesChanged += changed;
-            g_dc.linesChanged += lines;
-            g_dc.framesChanged += changed ? 1u : 0u;
-            static uint32_t told = 0;
-            if (pageLines && changed && told++ < 300u)
-                std::fprintf(stderr, "[kick-check] frame %llu: pages read %llu, changed since the kick %llu (64-byte lines %llu:%s)\n", (unsigned long long)g_frame,
-                             (unsigned long long)read, (unsigned long long)changed, (unsigned long long)lines, where.c_str());
-            if (g_dc.checks % 600u == 0u)
-                std::fprintf(stderr, "[kick-check] %llu kicks, %llu checked: jobs held at the kick %llu, pages read %llu, changed %llu (lines %llu) in %llu frames\n",
-                             (unsigned long long)g_dc.kicks, (unsigned long long)g_dc.checks, (unsigned long long)g_dc.held, (unsigned long long)g_dc.pagesRead,
-                             (unsigned long long)g_dc.pagesChanged, (unsigned long long)g_dc.linesChanged, (unsigned long long)g_dc.framesChanged);
-        }
-#endif
-
         void loop()
         {
             ThreadNaming::SetCurrentThreadName("HookWorker");
-            native_renderer::setRaceLabel("hook worker");
             t_hookWorker = true;
-            sotc_decomp::t_moveView = true; // round P4: the moves as each job's hand-over saw them (p4_move.h)
+            sotc_decomp::t_moveView = true; // round P4: the moves as each job's hand-over saw them
             ::sotc_prof::t_offGameThread = true; // (the subsystem profiler's scopes are the game thread's)
-#if defined(SOTC_READ_TRACK)
-            t_readTrack = true; // (the bits cleared at each check's start: only the held jobs' count)
-#endif
             // Cores 1-2 beside the BuildWorker; round 33: above the render
             // thread's and the builds' priority (SOTC_THREADS,
             // SOTC_HOOK_WORKER_PRIO; [threads] line).
             native_renderer::threads::place(native_renderer::threads::kWorker);
+            ps2_hang::iam(ps2_hang::kHook); // round HW1
+            ps2_hang::noteMutex("hook jobs", &g_mutex);
             std::fprintf(stderr, "[hookjob] worker thread running\n");
             uint32_t tail = g_tail.load(std::memory_order_relaxed);
             for (;;)
             {
-#if !defined(__vita__)
-                if (g_deferCheck)
-                {
-                    // SOTC_KICK_DEFER_CHECK: held from the kick to the join.
-                    g_inJob.store(true, std::memory_order_seq_cst);
-                    if (g_hold.load(std::memory_order_seq_cst))
-                    {
-                        g_inJob.store(false, std::memory_order_seq_cst);
-                        std::this_thread::sleep_for(std::chrono::microseconds(50));
-                        continue;
-                    }
-                }
-#endif
                 if (tail == g_head.load(std::memory_order_acquire))
                 {
-#if !defined(__vita__)
-                    if (g_deferCheck)
-                        g_inJob.store(false, std::memory_order_seq_cst);
-#endif
+                    ps2_hang::mark(ps2_hang::kHook, "waits for a job");
                     // A few hundred looks before sleeping: the display walk
                     // hands a job over every few tens of microseconds.
                     bool more = false;
@@ -7878,12 +5493,14 @@ namespace sotc_native
                 // Round DT1: a model job the DT1 worker makes from its hook's record: that record made first (or made
                 // here when the DT1 worker is not inside one: dt1::waitDone runs the records up to it itself).
                 if (job.kind == kJobModel && job.model.dt1)
+                {
+                    ps2_hang::mark(ps2_hang::kHook, "a model job: its DT1 record first");
                     dt1::waitDone(job.model.dt1Seq);
+                }
                 // SOTC_HOOK_WORKER_DELAY_US=<us> (testing, round 32): each job
-                // that long later, so SOTC_HOOK_ORDER_CHECK sees the game
-                // thread's draws while jobs are still pending, as a slow
-                // worker (the console's) would have them.
-                static const uint64_t delayUs = std::getenv("SOTC_HOOK_WORKER_DELAY_US") ? std::strtoull(std::getenv("SOTC_HOOK_WORKER_DELAY_US"), nullptr, 10) : 0u;
+                // that long later: the game thread's draws while jobs are
+                // still pending, as a slow worker (the console's) would have them.
+                static const uint64_t delayUs = ps2_diag::env("SOTC_HOOK_WORKER_DELAY_US") ? std::strtoull(ps2_diag::env("SOTC_HOOK_WORKER_DELAY_US"), nullptr, 10) : 0u;
                 if (delayUs)
                     std::this_thread::sleep_for(std::chrono::microseconds(delayUs));
                 const uint64_t start = g_timing ? native_renderer::nowUs() : 0u;
@@ -7908,38 +5525,15 @@ namespace sotc_native
                     ++g_runChecked;
                     g_runChanged += modelRunInputs(job.model) != job.model.runInputs ? 1u : 0u;
                 }
-                const bool p3 = job.kind == kJobKick && job.p3; // round P3: the decision published at the kick pass's start
-                if (p3)
-                    p3KickStart(job, tail);
-                // Round P4: the job sees the garbage moves as they were at its hand-over (a move that went on beside it
-                // is not seen: as before P4, when every move joined the queue first).
+                // Round P4: the job sees the garbage moves as they were at its hand-over.
                 sotc_decomp::t_moveViewSerial = job.moveSerial;
                 sotc_decomp::t_moveViewCount = job.moveCount;
-#if PS2X_P4_CHECK
-                t_p4Job = tail;
-                t_p4Track = g_p4Check;
-#endif
+                ps2_hang::mark(ps2_hang::kHook, kJobHangNames[job.kind < 6u ? job.kind : 0u]);
                 runJob(job);
-#if PS2X_P4_CHECK
-                t_p4Track = false;
-                if (g_p4JobSnap[tail & g_ringMask].load(std::memory_order_relaxed))
-                    g_p4Jobs.fetch_add(1, std::memory_order_relaxed);
-#endif
-                if (p3)
-                    p3KickEnd(tail);
                 if (start)
                     g_jobUs += native_renderer::nowUs() - start;
                 ++g_jobs;
                 g_tail.store(++tail, std::memory_order_release);
-                if (__builtin_expect(g_p4Want.load(std::memory_order_relaxed) != 0u, 0)) // round P4: a move waits for a job up to here
-                {
-                    std::lock_guard<std::mutex> lock(g_mutex);
-                    g_done.notify_all();
-                }
-#if !defined(__vita__)
-                if (g_deferCheck)
-                    g_inJob.store(false, std::memory_order_seq_cst);
-#endif
             }
         }
         void start()
@@ -7977,23 +5571,8 @@ namespace sotc_native
             mdslane::join(site == k_frame ? 5 : 3); // round 61: the lane first (kJFrame / kJHook)
             if (sotc_decomp::g_offloadJoin) // round 64: the offload thread's work (decomp_tex64)
                 sotc_decomp::g_offloadJoin(100 + static_cast<int>(site));
-#if !defined(__vita__)
-            struct CheckEnd // SOTC_KICK_DEFER_CHECK: after the held jobs ran
-            {
-                bool on;
-                ~CheckEnd()
-                {
-                    if (on)
-                        deferCheckEnd();
-                }
-            } checkEnd{g_deferCheck && deferCheckStart()};
-#endif
             if (!pending())
-            {
-                if (__builtin_expect(g_p3VerifyIdx != ~0u, 0)) // round P3's check (the queue is empty: the kick pass ran)
-                    p3Verify();
                 return;
-            }
             ps2_load::Wait waiting(ps2_load::kSiteHookJoin); // round 132: marked for prof129
             const uint64_t start = g_timing || g_verify ? native_renderer::nowUs() : 0u;
             ++g_waits;
@@ -8012,12 +5591,6 @@ namespace sotc_native
                     }
                 }
             } siteTime{site, start};
-            // Round P3 (p3_par.h): a garbage move waits only for the jobs before a last kick job that reads no guest memory.
-            // Round P4 (p4_move.h): a garbage move waits only for the queued jobs whose reads may meet its spans.
-            if (site == k_move && g_p3AtMove && sotc_decomp::p4moveOn() && !g_verify && !g_staleCheck && p4Partial())
-                goto done;
-            if (site == k_move && g_p3AtMove && sotc_decomp::p3parOn() && !sotc_decomp::p4moveOn() && p3Partial())
-                goto done;
             for (int spin = 0; spin < 512; ++spin)
                 if (!pending())
                     goto done;
@@ -8042,8 +5615,6 @@ namespace sotc_native
         done:
             if (start)
                 g_joinUs += native_renderer::nowUs() - start;
-            if (__builtin_expect(g_p3VerifyIdx != ~0u, 0) && !pending()) // round P3's check
-                p3Verify();
         }
         // The next free job (waits while the ring is full).
         HookJob &next()
@@ -8063,9 +5634,6 @@ namespace sotc_native
                 HookJob &j = g_ring[g_head.load(std::memory_order_relaxed) & g_ringMask]; // round P4: the moves as they are now
                 j.moveSerial = sotc_decomp::g_guestMoveSerial;
                 j.moveCount = sotc_decomp::g_guestMoveCount;
-#if PS2X_P4_CHECK
-                g_p4JobSnap[g_head.load(std::memory_order_relaxed) & g_ringMask].store(0u, std::memory_order_relaxed);
-#endif
             }
             if (g_verify && !(g_ring[g_head.load(std::memory_order_relaxed) & g_ringMask].kind == kJobModel && g_ring[g_head.load(std::memory_order_relaxed) & g_ringMask].model.dt1))
                 g_copyHash[g_head.load(std::memory_order_relaxed) & g_ringMask] = jobCopyHash(g_ring[g_head.load(std::memory_order_relaxed) & g_ringMask]); // (round DT1: a DT1 job's by its maker)
@@ -8109,21 +5677,6 @@ namespace sotc_native
             c.lagMaxUs = std::max(c.lagMaxUs, g_lagMaxUs);
             g_jobUs = g_joinUs = g_jobs = 0;
             g_lagUs = g_lagMaxUs = 0;
-            // Round P3: the move joins' wait by p3par's state, the [p3par] line.
-            p3Init();
-            if (sotc_decomp::p3parOn())
-                g_p3.moveUsOn += g_frameSiteUs[k_move], ++g_p3.framesOn;
-            else
-                g_p3.moveUsOff += g_frameSiteUs[k_move], ++g_p3.framesOff;
-            if (g_p3Log && g_frame % g_p3Log == 0u)
-                p3Report(g_frame);
-            p4Init(); // round P4: the same by p4move's state, the [p4move] line
-            if (sotc_decomp::p4moveOn())
-                g_p4.moveUsOn += g_frameSiteUs[k_move], ++g_p4.framesOn;
-            else
-                g_p4.moveUsOff += g_frameSiteUs[k_move], ++g_p4.framesOff;
-            if (g_p4Log && g_frame % g_p4Log == 0u)
-                p4Report(g_frame);
             std::memcpy(g_lastSiteUs, g_frameSiteUs, sizeof(g_lastSiteUs));
             std::fill(g_frameSiteUs, g_frameSiteUs + kSites, 0u);
             static uint64_t frames = 0, changed = 0, jobs = 0;
@@ -8149,10 +5702,6 @@ namespace sotc_native
                              (unsigned long long)frames, (unsigned long long)jobs, (unsigned long long)g_copyChecked, (unsigned long long)g_copyDiffer,
                              (unsigned long long)changed, (unsigned long long)g_changedPart[0],
                              (unsigned long long)g_changedPart[1], (unsigned long long)g_changedPart[2], (unsigned long long)g_changedPart[3]);
-            static const bool orderCheck = ps2_diag::env("SOTC_HOOK_ORDER_CHECK") != nullptr;
-            if (orderCheck && g_frame % 600u == 0u)
-                std::fprintf(stderr, "[hookjob] order check, frame %llu: %llu game-thread draws, %llu of them while jobs were pending\n", (unsigned long long)g_frame,
-                             (unsigned long long)g_orderChecked, (unsigned long long)g_orderEarly);
             if (g_verify && frames % 600u == 0u)
                 std::fprintf(stderr, "[hookjob] textured 2D jobs: %llu, their texture's bytes changed between the hook and the job in %llu; model jobs: %llu, "
                              "what they read themselves (surface flags, scroll rows, texture headers, packet heads, LOD scale) changed in %llu\n",
@@ -8171,7 +5720,7 @@ namespace sotc_native
                     // (Not part of SOTC_X3 by default: in Vita3K 128 slots made the game thread wait for a full ring in the
                     // frames with 130-265 jobs, 33 s of waits in a 600 s ride, where 512 never waited.)
                     uint32_t n = kRing;
-                    if (const char *e = std::getenv("SOTC_X3_RING"))
+                    if (const char *e = ps2_diag::env("SOTC_X3_RING"))
                         n = static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
                     uint32_t len = 16u;
                     while (len < n && len < kRing)
@@ -8183,23 +5732,22 @@ namespace sotc_native
             }
             static const bool checks = []
             {
-                for (const char *name : {"SOTC_DIFFTEST", "SOTC_MODELDISP_CHECK", "SOTC_VIEW_CHECK", "SOTC_NATIVE_LOG", "SOTC_NATIVE_LOGMAT", "SOTC_LOG_LAYER",
-                                         "SOTC_NATIVE_IDCOLOR", "SOTC_STALE_CHECK", "SOTC_HOOK_STATS", "SOTC_R2_CHECK", "SOTC_PLAN_VERIFY", "SOTC_HIDE_HEADER"})
-                    if (std::getenv(name))
+                for (const char *name : {"SOTC_NATIVE_LOG", "SOTC_NATIVE_LOGMAT", "SOTC_LOG_LAYER", "SOTC_NATIVE_IDCOLOR", "SOTC_HOOK_STATS", "SOTC_PLAN_VERIFY",
+                                         "SOTC_HIDE_HEADER"})
+                    if (ps2_diag::env(name))
                         return true;
                 return false;
             }();
             const native_renderer::Tuning &t = native_renderer::tuning();
             // SOTC_HOOK_ASYNC_AB=<n> (measuring): on and off in turn, n frames each.
-            static const uint64_t ab = std::getenv("SOTC_HOOK_ASYNC_AB") ? std::strtoull(std::getenv("SOTC_HOOK_ASYNC_AB"), nullptr, 10) : 0u;
+            static const uint64_t ab = ps2_diag::env("SOTC_HOOK_ASYNC_AB") ? std::strtoull(ps2_diag::env("SOTC_HOOK_ASYNC_AB"), nullptr, 10) : 0u;
             const bool abOn = !ab || (g_frame / ab) % 2u == 0u;
             // (Round 24: the subsystem profiler no longer turns it off: its
             // scopes are not timed on the worker, t_offGameThread. On the
             // console in round 23 a settings.cfg that kept env.txt's
             // SOTC_SUBSYS_PROF=1 of an earlier run had it off all game.)
             const char *why = !t.hookWorker ? "off by SOTC_HOOK_ASYNC / settings.cfg dbg_hook_worker"
-                              : checks       ? "off: a debugging check runs (SOTC_DIFFTEST, SOTC_MODELDISP_CHECK, SOTC_VIEW_CHECK, a native log, ...)"
-                              : g_staleCheck ? "off: SOTC_STALE_CHECK"
+                              : checks       ? "off: a debugging output runs (a native log, SOTC_HOOK_STATS, SOTC_PLAN_VERIFY, ...)"
                               : hookStats().on ? "off: SOTC_HOOK_STATS"
                               : g_planVerify ? "off: SOTC_PLAN_VERIFY"
                               : native_renderer::drawTap() ? "off: a draw tap"
@@ -8223,10 +5771,6 @@ namespace sotc_native
             // Round 34: the kick without its join (default on; SOTC_KICK_DEFER=0: joined there as before).
             static const bool defer = !std::getenv("SOTC_KICK_DEFER") || std::atoi(std::getenv("SOTC_KICK_DEFER")) != 0;
             g_kickDefer = defer;
-#if !defined(__vita__)
-            static const bool deferCheck = [] { if (ps2_diag::env("SOTC_KICK_DEFER_CHECK") && defer) deferCheckInit(); return true; }();
-            (void)deferCheck;
-#endif
             if (on)
                 start();
             g_on = on;
@@ -8239,10 +5783,96 @@ namespace sotc_native
         }
     }
 
+#if defined(__APPLE__)
+}
+extern std::atomic<uint64_t> ps2xGsPairTrace; // gs_cpu_backend.cpp
+extern char ps2xGsPairTraceDir[1024];
+namespace sotc_native
+{
+    // SOTC_PAIR_DUMP=<dir>:<from>:<to>[:<every>] (the Mac, debugging, round
+    // W2): both pictures of the SAME game frame. PS2X_SNAPSHOT_FRAMES saves
+    // what is shown at the moment, and with the GS's CPU raster that is many
+    // frames behind the native picture. Here, at the frame's end, the game
+    // thread waits for the native renderer and for the VU1 / GIF / raster
+    // queues, then writes n_<frame>.rgba (a "w h\n" line, then RGBA) and
+    // v_<frame>.bin (the GS's 4 MB; tools/w2_pairs.py decodes it), with
+    // SOTC_BLOOM_DUMP=1 the renderer's targets as s_<frame>_<name>.rgba.
+    void pairDump(uint64_t frame)
+    {
+        struct Cfg
+        {
+            std::string dir;
+            unsigned long long from = 0, to = 0, every = 1;
+        };
+        static const Cfg cfg = []
+        {
+            Cfg c;
+            char dir[1024] = {};
+            if (const char *env = ps2_diag::env("SOTC_PAIR_DUMP"))
+                if (std::sscanf(env, "%1023[^:]:%llu:%llu:%llu", dir, &c.from, &c.to, &c.every) >= 3)
+                    c.dir = dir;
+            c.every = std::max(c.every, 1ull);
+            return c;
+        }();
+        if (cfg.dir.empty() || !g_runtimeForLog)
+            return;
+        const auto wanted = [](uint64_t f) { return f >= cfg.from && f <= cfg.to && (f - cfg.from) % cfg.every == 0u; };
+        // SOTC_PAIR_TRACE=1: and the GS's draws of those frames, pass by pass (gs_cpu_backend.cpp).
+        static const bool trace = ps2_diag::env("SOTC_PAIR_TRACE") != nullptr;
+        struct Trace
+        {
+            uint64_t frame;
+            ~Trace()
+            {
+                if (trace)
+                {
+                    g_runtimeForLog->memory().syncVu1();
+                    g_runtimeForLog->gs().refreshDisplaySnapshot();
+                    if (wantedNext)
+                        std::snprintf(ps2xGsPairTraceDir, sizeof(ps2xGsPairTraceDir), "%s", cfg.dir.c_str());
+                    ps2xGsPairTrace.store(wantedNext ? frame + 1u : 0u, std::memory_order_release);
+                }
+            }
+            bool wantedNext;
+        } atEnd{frame, wanted(frame + 1u)};
+        if (!wanted(frame))
+            return;
+        native_renderer::finishFrames();
+        const auto put = [&](const std::string &name, uint32_t w, uint32_t h, const std::vector<uint8_t> &px)
+        {
+            if (FILE *f = std::fopen((cfg.dir + "/" + name).c_str(), "wb"))
+            {
+                std::fprintf(f, "%u %u\n", w, h);
+                std::fwrite(px.data(), 1, px.size(), f);
+                std::fclose(f);
+            }
+        };
+        std::vector<uint8_t> px;
+        uint32_t w = 0, h = 0;
+        if (native_renderer::latestFrame(px, w, h))
+            put("n_" + std::to_string(frame) + ".rgba", w, h, px);
+        std::vector<native_renderer::BloomStage> stages;
+        if (native_renderer::latestBloomStages(stages))
+            for (const native_renderer::BloomStage &st : stages)
+                put("s_" + std::to_string(frame) + "_" + st.name + ".rgba", st.width, st.height, st.rgba);
+        g_runtimeForLog->memory().syncVu1();
+        g_runtimeForLog->gs().refreshDisplaySnapshot();
+        uint32_t size = 0;
+        const uint8_t *vram = g_runtimeForLog->gs().lockDisplaySnapshot(size);
+        if (vram && size)
+            if (FILE *f = std::fopen((cfg.dir + "/v_" + std::to_string(frame) + ".bin").c_str(), "wb"))
+            {
+                std::fwrite(vram, 1, size, f);
+                std::fclose(f);
+            }
+        g_runtimeForLog->gs().unlockDisplaySnapshot();
+    }
+#endif
+
     // A frame of the game ends when the display list goes to the VIF1.
     void newDrawOrder();
-    A9S_HOIST(uint64_t, a9s_sotc_native_stallMs_5905, std::getenv("SOTC_FRAME_STALL_MS") ? std::strtoull(std::getenv("SOTC_FRAME_STALL_MS"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(uint64_t, a9s_sotc_native_stallFrom_5906, std::getenv("SOTC_FRAME_STALL_FROM") ? std::strtoull(std::getenv("SOTC_FRAME_STALL_FROM"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(uint64_t, a9s_sotc_native_stallMs_5905, ps2_diag::env("SOTC_FRAME_STALL_MS") ? std::strtoull(ps2_diag::env("SOTC_FRAME_STALL_MS"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(uint64_t, a9s_sotc_native_stallFrom_5906, ps2_diag::env("SOTC_FRAME_STALL_FROM") ? std::strtoull(ps2_diag::env("SOTC_FRAME_STALL_FROM"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
     A9S_HOIST(uint64_t, a9s_sotc_native_posEvery_5912, ps2_diag::env("SOTC_POS_LOG") ? std::strtoull(ps2_diag::env("SOTC_POS_LOG"), nullptr, 10) : 0u); // round A9 sweep (a9sweep.h)
     A9S_HOIST(uint32_t, a9s_sotc_native_verify_5993, ps2_diag::env("SOTC_PLAN_VERIFY") ? static_cast<uint32_t>(std::atoi(ps2_diag::env("SOTC_PLAN_VERIFY"))) : 0u); // round A9 sweep (a9sweep.h)
     A9S_HOIST(int32_t, a9s_sotc_native_budget_5995, std::getenv("SOTC_PLAN_BUDGET") ? std::atoi(std::getenv("SOTC_PLAN_BUDGET")) : 3000); // round A9 sweep (a9sweep.h)
@@ -8302,15 +5932,13 @@ namespace sotc_native
             {
                 z4sync::init();
                 native_renderer::g_z4Mem = z4sync::g_on;
-                native_renderer::g_z4Check = z4sync::g_check;
                 z4sync::bracketInit();
             }
             if (z4sync::g_log && frame % z4sync::g_log == 0u)
-                std::fprintf(stderr, "[z4] frame %llu: on %d | heap-texture passes without the walk %llu (heap textures found there by the check %llu) | "
-                                     "[gl:mem] lines handed to the render thread %llu, walks compared %llu, differ %llu\n",
+                std::fprintf(stderr, "[z4] frame %llu: on %d | heap-texture passes without the walk %llu | "
+                                     "[gl:mem] lines handed to the render thread %llu\n",
                              (unsigned long long)frame, z4sync::g_on ? 1 : 0, (unsigned long long)native_renderer::g_z4Stats[0],
-                             (unsigned long long)native_renderer::g_z4Stats[1], (unsigned long long)native_renderer::g_z4Stats[2],
-                             (unsigned long long)native_renderer::g_z4Stats[3], (unsigned long long)native_renderer::g_z4Stats[4]);
+                             (unsigned long long)native_renderer::g_z4Stats[2]);
             const sotc_p2::Scope z4Sync(z4sync::id(z4sync::bSync)); // round Z4
             z4sync::Part z4Head(z4sync::id(z4sync::bHead));
             const bool timed = native_renderer::tuning().frameTiming();
@@ -8336,6 +5964,7 @@ namespace sotc_native
             } syncDone{sync, lap};
             z4Head.close();
             syncWidescreen(rdram);
+            ps2_hang::mark(ps2_hang::kGame, "frame's end: joins the jobs"); // round HW1
             {
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bJoin));
                 hookJoin(hookjobs::k_frame); // the frame's model jobs (round 23)
@@ -8346,17 +5975,14 @@ namespace sotc_native
                 hookjobs::frameEnd();
             }
             z4sync::Part z4Clear(z4sync::id(z4sync::bClear));
-            if (g_staleCheck)
-            {
-                staleCompare("next frame");
-                g_stalePrevious.swap(g_staleRegions);
-                g_staleRegions.clear();
-            }
             z4Clear.close();
             {
                 const sotc_p2::Scope z4b(z4sync::id(z4sync::bEndFrame));
                 endFrame();
             }
+#if defined(__APPLE__)
+            pairDump(g_frame);
+#endif
             g_skinRecords.clear();
             g_skinDrawList.clear();
             g_kickOwns.clear();
@@ -8392,8 +6018,8 @@ namespace sotc_native
             // sleeps that long at each frame's end from frame
             // SOTC_FRAME_STALL_FROM (default 0) on, so the Mac runs frames as
             // slow as the Vita's (the host clock's catch-up, the game's step).
-            const uint64_t stallMs = A9S_VAL(::a9sweep::on(), a9s_sotc_native_stallMs_5905, uint64_t, std::getenv("SOTC_FRAME_STALL_MS") ? std::strtoull(std::getenv("SOTC_FRAME_STALL_MS"), nullptr, 10) : 0u);
-            const uint64_t stallFrom = A9S_VAL(::a9sweep::on(), a9s_sotc_native_stallFrom_5906, uint64_t, std::getenv("SOTC_FRAME_STALL_FROM") ? std::strtoull(std::getenv("SOTC_FRAME_STALL_FROM"), nullptr, 10) : 0u);
+            const uint64_t stallMs = A9S_VAL(::a9sweep::on(), a9s_sotc_native_stallMs_5905, uint64_t, ps2_diag::env("SOTC_FRAME_STALL_MS") ? std::strtoull(ps2_diag::env("SOTC_FRAME_STALL_MS"), nullptr, 10) : 0u);
+            const uint64_t stallFrom = A9S_VAL(::a9sweep::on(), a9s_sotc_native_stallFrom_5906, uint64_t, ps2_diag::env("SOTC_FRAME_STALL_FROM") ? std::strtoull(ps2_diag::env("SOTC_FRAME_STALL_FROM"), nullptr, 10) : 0u);
             if (stallMs && frame >= stallFrom)
                 std::this_thread::sleep_for(std::chrono::milliseconds(stallMs));
             // SOTC_POS_LOG=<n> (measuring, round 10): every n game frames the
@@ -8434,12 +6060,6 @@ namespace sotc_native
                 z4sync::Part z4w(z4sync::id(z4sync::bTkWorker));
                 sotc_worker::frameTick(frame); // round 91: the guest worker joined at the frame's end, its statistics
                 z4w.close();
-                z4sync::Part z4s5(z4sync::id(z4sync::bTkS5));
-                s5ptcl::frameEnd(); // round S5: the particle batch joined at the frame's end, its statistics
-                z4s5.close();
-                z4sync::Part z4p2(z4sync::id(z4sync::bTkP2));
-                p2ptcl::frameEnd(rdram); // round P2: the prefetch helper asked for the display walk's particles, its statistics
-                z4p2.close();
                 const z4sync::Part z4s6(z4sync::id(z4sync::bTkS6));
                 s6coll::frameEnd(rdram); // round S6: the water indexes handed to the worker to be vouched for / made
             }
@@ -8461,7 +6081,7 @@ namespace sotc_native
             static const std::vector<uint64_t> dumpFrames = []
             {
                 std::vector<uint64_t> out;
-                if (const char *env = std::getenv("SOTC_DRAW_DUMP_FRAMES"))
+                if (const char *env = ps2_diag::env("SOTC_DRAW_DUMP_FRAMES"))
                     for (const char *p = env; *p;)
                     {
                         out.push_back(std::strtoull(p, const_cast<char **>(&p), 10));
@@ -8492,6 +6112,8 @@ namespace sotc_native
             if (HookStats &hs = hookStats(); hs.on)
                 hs.headers.clear(), hs.surfaceSet.clear(), hs.textureSet.clear(); // distinct per frame: summed below as sizes
             g_frame = frame;
+            ps2_hang::mark(ps2_hang::kGame, "a frame under way (the game's code, the hooks)"); // round HW1
+            ps2_hang::test(ps2_hang::kGame);
             if (__builtin_expect(ps2_resume::testArmed(), 0)) // round V2: SOTC_TEST_SUSPEND
                 ps2_resume::testTick(frame);
             {
@@ -8503,7 +6125,7 @@ namespace sotc_native
             {
                 const auto envOn = [](const char *name)
                 {
-                    const char *v = std::getenv(name);
+                    const char *v = ps2_diag::env(name);
                     return !v || std::atoi(v) != 0;
                 };
                 static const bool r2 = envOn("SOTC_NATIVE_R2"), quickTextures = envOn("SOTC_TEX_QUICK"), surfaceMemo = envOn("SOTC_SURFACE_MEMO"),
@@ -8669,7 +6291,7 @@ namespace sotc_native
         Assembler &a = g_2d;
         if (a.batch.empty())
             return;
-        static const bool idColours = std::getenv("SOTC_NATIVE_IDCOLOR") != nullptr; // only the models then
+        static const bool idColours = ps2_diag::env("SOTC_NATIVE_IDCOLOR") != nullptr; // only the models then
         // Blending with A = B and D = Cd leaves the frame as it was ((Cs - Cs) x C + Cd).
         const uint64_t blendBits = a.batchAlpha & 0xFFu;
         const bool unchanged = (a.batchPrim & 0x40u) && (blendBits & 3u) == ((blendBits >> 2) & 3u) && ((blendBits >> 6) & 3u) == 1u;
@@ -8702,7 +6324,7 @@ namespace sotc_native
         state.texture = textured && !deferred ? texture(a.batchHeader) : 0;
         const uint32_t mode = static_cast<uint32_t>(a.batchAlpha & 0xFFu);
         // SOTC_LOG_2D_ALPHA=1: the distinct ALPHA / PRIM pairs of the 2D draws.
-        static const bool logAlpha = std::getenv("SOTC_LOG_2D_ALPHA") != nullptr;
+        static const bool logAlpha = ps2_diag::env("SOTC_LOG_2D_ALPHA") != nullptr;
         if (logAlpha)
         {
             static std::set<std::tuple<uint64_t, uint64_t, uint32_t>> seen;
@@ -9004,7 +6626,6 @@ namespace sotc_native
     // One GS register write of a 2D draw, as gsReg or an A+D packet gives it.
     void feed2D(uint32_t reg, uint64_t value)
     {
-        ++g_s4Emits;
         Assembler &a = g_2d;
         a.layer = g_layers.empty() ? 25u : g_layers.back();
         a.header = g_requested;
@@ -9228,11 +6849,9 @@ namespace sotc_native
     // in the layer glBegin pushed; here the pairs go through the 2D path.
     constexpr uint32_t kGlEnd = 0x0108D060u;
     PS2Runtime::RecompiledFunction g_glEnd = nullptr;
-    std::vector<uint64_t> *g_immRec128 = nullptr; // round 128's check: record the next glEnd's feed
 
     void glEndHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         // The 2D draws after the model jobs before them: flush2D waits for
         // them, or queues an untextured batch behind them (round 28).
@@ -9240,7 +6859,7 @@ namespace sotc_native
         static const bool async = !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0;
         if (!async)
             hookJoin(hookjobs::k_glend);
-        static const bool off = std::getenv("SOTC_NATIVE_NOGL") != nullptr;
+        static const bool off = ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr;
         const uint32_t start = word(0x01186398u), end = word(0x01186394u);
         // Not drawn here: bossDeathEffectBegin's fan goes to an off-screen buffer.
         const uint32_t ra = GPR_U32(ctx, 31);
@@ -9249,7 +6868,11 @@ namespace sotc_native
             captureBossFan(start, end);
         // 0x10f3fb0's strips (the heat haze behind the bird) sample the copy
         // of the screen 0x10f37c8 made in their layer (UV in its 256 x 256 texels).
-        const bool haze = ra >= 0x010F3FB0u && ra < 0x010F4890u;
+        // Round W2: so do DispWithSwordBlur's and DispWithTorchBlur's (0x13fdd68,
+        // 0x13fe740; the copy is 0x13fdb28's, in layer 23): the trail of the
+        // sword or the torch in motion. They took the last texture asked for,
+        // a character's: reddish streaks beside Wander at every stroke.
+        const bool haze = (ra >= 0x010F3FB0u && ra < 0x010F4890u) || (ra >= 0x013FDD68u && ra < 0x013FF118u && w2WaterOn());
         const uint32_t requested = g_requested;
         if (haze)
             g_requested = kScreenCopy;
@@ -9264,25 +6887,12 @@ namespace sotc_native
                     std::fprintf(stderr, "[gl] ra %08x layer %u qwords %u\n", GPR_U32(ctx, 31), layer, (end - start) / 16u - 2u);
             }
             g_2dDefer = async;
-            // Round 128 (SOTC_IMM128_CHECK): the first glEnd after imm128's check armed it, recorded.
             const Wide2DCall wide2D(ra, true);
             const CensusCaller census(ra | 0x80000000u); // census: glEnd's caller, tagged
-            std::vector<uint64_t> *rec = g_immRec128;
-            if (rec)
-            {
-                g_immRec128 = nullptr;
-                rec->push_back(g_layers.empty() ? 25u : g_layers.back());
-                rec->push_back(g_requested);
-            }
             for (uint32_t q = start + 0x20u; q + 16u <= end; q += 16u)
             {
                 uint64_t value;
                 std::memcpy(&value, g_ram + (q & 0x1FFFFF0u), 8);
-                if (rec)
-                {
-                    rec->push_back(value);
-                    rec->push_back(word(q + 8u) & 0xFFu);
-                }
                 feed2D(word(q + 8u) & 0xFFu, value);
             }
             g_2dDefer = false;
@@ -9299,22 +6909,15 @@ namespace sotc_native
     // drawn` conditions. pairs: (value, register) x count, TEST and PRIM
     // first, as the packet has them.
     A9S_HOIST(bool, a9s_sotc_native_async_6697, !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0); // round A9 sweep (a9sweep.h)
-    A9S_HOIST(bool, a9s_sotc_native_off_6700, std::getenv("SOTC_NATIVE_NOGL") != nullptr); // round A9 sweep (a9sweep.h)
-    std::vector<uint64_t> *g_s12OldRec = nullptr; // round S12's check: the old way's feed recorded (s12draw::armOld)
-    void immRecord128(std::vector<uint64_t> &rec, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze);
+    A9S_HOIST(bool, a9s_sotc_native_off_6700, ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr); // round A9 sweep (a9sweep.h)
     void immFeed128(uint8_t *rdram, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze)
     {
-        if (__builtin_expect(g_s12OldRec != nullptr, 0))
-        {
-            immRecord128(*g_s12OldRec, pairs, count, layer, haze);
-            g_s12OldRec = nullptr;
-        }
         const ps2_load::GameZone zone134(0x2013u); // round 134 (prof129): the 2D assembler's part of an immediate quad
         syncFrame(rdram);
         const bool async = A9S_VAL(::a9sweep::on(), a9s_sotc_native_async_6697, bool, !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0);
         if (!async)
             hookJoin(hookjobs::k_glend);
-        const bool off = A9S_VAL(::a9sweep::on(), a9s_sotc_native_off_6700, bool, std::getenv("SOTC_NATIVE_NOGL") != nullptr);
+        const bool off = A9S_VAL(::a9sweep::on(), a9s_sotc_native_off_6700, bool, ps2_diag::env("SOTC_NATIVE_NOGL") != nullptr);
         if (off || count == 0u || word(0x0118B5B0u) != 0u)
             return;
         const uint32_t requested = g_requested;
@@ -9329,91 +6932,6 @@ namespace sotc_native
         g_layers.pop_back();
         g_requested = requested;
     }
-    // The check's view of the same feed: the layer, the header, the pairs.
-    void immRecord128(std::vector<uint64_t> &rec, const uint64_t *pairs, uint32_t count, uint32_t layer, bool haze)
-    {
-        rec.push_back(layer);
-        rec.push_back(haze ? kScreenCopy : g_requested);
-        for (uint32_t i = 0; i < count; ++i)
-        {
-            rec.push_back(pairs[2u * i]);
-            rec.push_back(pairs[2u * i + 1u] & 0xFFu);
-        }
-    }
-    void immArm128(std::vector<uint64_t> *rec) { g_immRec128 = rec; }
-
-    // ---- Round S12 (SOTC_S12DRAW part `strips`; s12_draw.h): an immediate quad's record into the 2D assembler.
-    // immFeed128's frame sync, join, layer and screen-copy note, and feed2D's assembler writes for the pairs the
-    // record stands for (TEST: none; PRIM: the primitive, the strip cleared; per vertex ST / UV, RGBAQ, then
-    // vertex2D with XYZF2's kick or XYZF3's none and the Z's low 24 bits), without the pairs and the register switch.
-    void s12Feed(uint8_t *rdram, const s12draw::Quad12 &q)
-    {
-        const ps2_load::GameZone zone134(0x2013u);
-        syncFrame(rdram);
-        const bool async = A9S_VAL(::a9sweep::on(), a9s_sotc_native_async_6697, bool, !std::getenv("SOTC_GLEND_ASYNC") || std::atoi(std::getenv("SOTC_GLEND_ASYNC")) != 0);
-        if (!async)
-            hookJoin(hookjobs::k_glend);
-        const bool off = A9S_VAL(::a9sweep::on(), a9s_sotc_native_off_6700, bool, std::getenv("SOTC_NATIVE_NOGL") != nullptr);
-        if (off || word(0x0118B5B0u) != 0u)
-            return;
-        const uint32_t requested = g_requested;
-        if (q.haze)
-            g_requested = kScreenCopy;
-        g_layers.push_back(q.layer);
-        g_2dDefer = async;
-        Assembler &a = g_2d;
-        const uint32_t header = g_requested;
-        g_s4Emits += 2u; // (feed2D's count: the TEST and PRIM pairs)
-        a.layer = q.layer;
-        a.header = header;
-        a.prim = q.prim;
-        a.strip.clear();
-        for (int i = 0; i < q.n; ++i)
-        {
-            if (q.stReg[i] == 2u)
-            {
-                std::memcpy(&a.s, &q.st[i], 4);
-                std::memcpy(&a.t, reinterpret_cast<const uint8_t *>(&q.st[i]) + 4, 4);
-                ++g_s4Emits;
-            }
-            else if (q.stReg[i] == 3u)
-            {
-                a.u = q.st[i] & 0x3FFFu;
-                a.v = (q.st[i] >> 16) & 0x3FFFu;
-                ++g_s4Emits;
-            }
-            a.rgbaq = q.rgbaq[i];
-            g_s4Emits += 2u;
-            a.layer = g_layers.back();
-            a.header = g_requested;
-            vertex2D(q.xyz[i], q.xyzReg[i] == 4u, static_cast<uint32_t>(q.xyz[i] >> 32) & 0xFFFFFFu);
-        }
-        g_2dDefer = false;
-        g_layers.pop_back();
-        g_requested = requested;
-    }
-    void s12Record(std::vector<uint64_t> &rec, const s12draw::Quad12 &q)
-    {
-        uint64_t pairs[2u * (2u + 3u * 4u)];
-        uint32_t count = 0;
-        const auto put = [&](uint64_t value, uint64_t reg)
-        {
-            pairs[2u * count] = value;
-            pairs[2u * count + 1u] = reg;
-            ++count;
-        };
-        put(q.test, q.testReg);
-        put(q.prim, 0u);
-        for (int i = 0; i < q.n; ++i)
-        {
-            if (q.stReg[i])
-                put(q.st[i], q.stReg[i]);
-            put(q.rgbaq[i], 1u);
-            put(q.xyz[i], q.xyzReg[i]);
-        }
-        immRecord128(rec, pairs, count, q.layer, q.haze);
-    }
-
     void gsRegLean(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     bool s4LeanHooks();
     void gsRegHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
@@ -9425,7 +6943,7 @@ namespace sotc_native
         const Wide2DCall wide2D(ra, false);
         const CensusCaller census(ra);
         // SOTC_LOG_GSREG=<reg>: who writes that register, in which layer, with what (debugging).
-        static const int logReg = std::getenv("SOTC_LOG_GSREG") ? static_cast<int>(std::strtol(std::getenv("SOTC_LOG_GSREG"), nullptr, 0)) : -1;
+        static const int logReg = ps2_diag::env("SOTC_LOG_GSREG") ? static_cast<int>(std::strtol(ps2_diag::env("SOTC_LOG_GSREG"), nullptr, 0)) : -1;
         if (logReg >= 0 && (GPR_U32(ctx, 4) & 0xFFu) == static_cast<uint32_t>(logReg))
         {
             static std::set<std::pair<uint32_t, uint64_t>> seen;
@@ -9434,7 +6952,7 @@ namespace sotc_native
                              static_cast<unsigned long long>(GPR_U64(ctx, 5)));
         }
         if (ra >= 0x0109E2A0u && ra < 0x0109FB08u)
-            g_bloomRan = true, ++g_s4Emits;
+            g_bloomRan = true;
         if (ra >= 0x01089BF8u && ra < 0x0108A0E0u)
         {
             // feedbackBlur / feedbackBlur2 (layer 29): the display buffer, the
@@ -9534,7 +7052,7 @@ namespace sotc_native
         }
         // Testing: refractionEnd's underwater waves on any scene (the flag
         // getFogUnderWater reads, set just before refractionEnd tests it).
-        static const bool underwater = std::getenv("SOTC_FORCE_UNDERWATER") != nullptr;
+        static const bool underwater = ps2_diag::env("SOTC_FORCE_UNDERWATER") != nullptr;
         if (underwater && GPR_U32(ctx, 31) == 0x0109D018u)
         {
             const uint32_t one = 1u;
@@ -9542,7 +7060,7 @@ namespace sotc_native
         }
         // Testing: feedbackBlur2's trail at this alpha (graphFrameFinish reads
         // 0x118b740 after refractionEnd).
-        static const int feedback = std::getenv("SOTC_FORCE_FEEDBACK") ? std::atoi(std::getenv("SOTC_FORCE_FEEDBACK")) : 0;
+        static const int feedback = ps2_diag::env("SOTC_FORCE_FEEDBACK") ? std::atoi(ps2_diag::env("SOTC_FORCE_FEEDBACK")) : 0;
         if (feedback && GPR_U32(ctx, 31) == 0x0109D018u)
             std::memcpy(rdram + 0x118B740u, &feedback, 4);
         // feedbackBlur2 sets no ALPHA: its sprite blends by the layer's root
@@ -9550,7 +7068,7 @@ namespace sotc_native
         if (GPR_U32(ctx, 31) >= 0x01089E50u && GPR_U32(ctx, 31) < 0x0108A0E0u)
             g_2d.alpha = 0x60u;
         // Testing: bossDeathEffectBegin's fan (bit 0 of 0x1186290) at this radius.
-        static const float fan = std::getenv("SOTC_FORCE_BOSSFAN") ? static_cast<float>(std::atof(std::getenv("SOTC_FORCE_BOSSFAN"))) : 0.0f;
+        static const float fan = ps2_diag::env("SOTC_FORCE_BOSSFAN") ? static_cast<float>(std::atof(ps2_diag::env("SOTC_FORCE_BOSSFAN"))) : 0.0f;
         if (fan > 0.0f && GPR_U32(ctx, 31) == 0x01085910u)
         {
             uint32_t flags;
@@ -9561,7 +7079,7 @@ namespace sotc_native
             const float none = 0.0f;
             std::memcpy(rdram + 0x118629Cu, &none, 4);
             // SOTC_FORCE_BOSSFAN_CENTRE=u,v (testing, round 27): the fan's centre too.
-            if (const char *centre = std::getenv("SOTC_FORCE_BOSSFAN_CENTRE"))
+            if (const char *centre = ps2_diag::env("SOTC_FORCE_BOSSFAN_CENTRE"))
             {
                 float uv[2] = {0.0f, 0.0f};
                 if (std::sscanf(centre, "%f,%f", &uv[0], &uv[1]) == 2)
@@ -9616,8 +7134,6 @@ namespace sotc_native
         g_popLayer(rdram, ctx, runtime);
         if (mirror && word(kLayerDepth) != depth0 && !g_layers.empty())
             g_layers.pop_back();
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
         {
             syncFrame(rdram);
@@ -9644,8 +7160,8 @@ namespace sotc_native
         e.census = ps2_diag::env("SOTC_GSREG_CENSUS") != nullptr;
         e.async2d = !std::getenv("SOTC_GSREG_ASYNC") || std::atoi(std::getenv("SOTC_GSREG_ASYNC")) != 0;
         e.mirror = !(std::getenv("SOTC_LAYER_MIRROR") && std::getenv("SOTC_LAYER_MIRROR")[0] == '0');
-        const bool debugging = std::getenv("SOTC_LOG_GSREG") || ps2_diag::env("SOTC_LOG_LAYER") || std::getenv("SOTC_FORCE_UNDERWATER") ||
-                               std::getenv("SOTC_FORCE_FEEDBACK") || std::getenv("SOTC_FORCE_BOSSFAN");
+        const bool debugging = ps2_diag::env("SOTC_LOG_GSREG") || ps2_diag::env("SOTC_LOG_LAYER") || ps2_diag::env("SOTC_FORCE_UNDERWATER") ||
+                               ps2_diag::env("SOTC_FORCE_FEEDBACK") || ps2_diag::env("SOTC_FORCE_BOSSFAN");
         const bool knob = !(std::getenv("SOTC_S4DISP_HOOKS") && std::getenv("SOTC_S4DISP_HOOKS")[0] == '0');
         e.usable = !debugging && e.mirror && knob;
         e.ready = true;
@@ -9666,7 +7182,7 @@ namespace sotc_native
         if (ra >= 0x0109E2A0u && ra < 0x0109FB08u)
         {
             // The bloom chain: the renderer's bloom pass this frame (gsRegHook's flag).
-            g_bloomRan = true, ++g_s4Emits;
+            g_bloomRan = true;
             return g_gsReg(rdram, ctx, runtime);
         }
         if ((ra >= 0x01089BF8u && ra < 0x0108A0E0u) || (ra >= 0x0109C610u && ra < 0x0109CD28u))
@@ -9723,8 +7239,6 @@ namespace sotc_native
         g_popLayer(rdram, ctx, runtime);
         if (word(kLayerDepth) != depth0 && !g_layers.empty())
             g_layers.pop_back();
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         if (shadow && (ra == kShadowPopRigid || native_renderer::tuning().bodyShadows))
         {
             syncFrame(rdram);
@@ -9750,16 +7264,12 @@ namespace sotc_native
 
     void meshDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         const lines67::Scope l67(lines67::kHook, true);
         const uint32_t object = GPR_U32(ctx, 4);
         const uint32_t header = g_requested;
-        s10CheckMesh(header); // round S10's check: the cloth's record against the note the new way made
         const uint32_t layer = g_layers.empty() ? 2u : g_layers.back();
         g_meshDisp(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         HookTimer hookTimer;
         if (!g_cameraContext || g_ram[(object + 8u) & 0x1FFFFFFu] != '#')
             return;
@@ -9855,13 +7365,6 @@ namespace sotc_native
             std::memcpy(&v, job.grid.data() + (a - buffer), 4);
             return v;
         };
-        if (g_staleCheck)
-        {
-            const uint32_t bytes = 0xB0u + rows * (columns * 0x40u + 0x10u);
-            staleRecord(buffer, bytes, object, 2);
-            if (const uint32_t other = word(base + ((word(base + 16u) & 1u) ^ 1u) * 4u))
-                staleRecord(other, bytes, object, 3);
-        }
         float view[16]; // the buffer's view matrix: normals to camera space
         for (int i = 0; i < 16; ++i)
             view[i] = real(buffer + 0x40u + i * 4u);
@@ -9956,9 +7459,6 @@ namespace sotc_native
                     std::fprintf(stderr, "[meshdisp] %llu grids, %llu by their own view\n", (unsigned long long)grids, (unsigned long long)own);
             }
         }
-        static const bool viewChecks = ps2_diag::env("SOTC_VIEW_CHECK") != nullptr;
-        if (viewChecks)
-            viewCheck(1, job.camera, view);
         native_renderer::DrawState state;
         state.texture = texture(header);
         state.order = layer;
@@ -9999,18 +7499,17 @@ namespace sotc_native
     // shadow, a guest call from 010F3A08, was drawn).
     void shadowDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         g_shadowDisp(rdram, ctx, runtime);
     }
 
-    A9S_HOIST(bool, a9s_sotc_native_idColours_7307, std::getenv("SOTC_NATIVE_IDCOLOR") != nullptr); // round A9 sweep (a9sweep.h)
+    A9S_HOIST(bool, a9s_sotc_native_idColours_7307, ps2_diag::env("SOTC_NATIVE_IDCOLOR") != nullptr); // round A9 sweep (a9sweep.h)
     A9S_HOIST(bool, a9s_sotc_native_shadowLog_7308, ps2_diag::env("SOTC_SHADOW_LOG") != nullptr); // round A9 sweep (a9sweep.h)
     void shadowCapture(uint32_t chain, uint32_t model, bool skinnedShadow)
     {
         HookTimer hookTimer;
         const bool shadows = native_renderer::tuning().shadows;
-        const bool idColours = A9S_VAL(::a9sweep::on(), a9s_sotc_native_idColours_7307, bool, std::getenv("SOTC_NATIVE_IDCOLOR") != nullptr);
+        const bool idColours = A9S_VAL(::a9sweep::on(), a9s_sotc_native_idColours_7307, bool, ps2_diag::env("SOTC_NATIVE_IDCOLOR") != nullptr);
         const bool shadowLog = A9S_VAL(::a9sweep::on(), a9s_sotc_native_shadowLog_7308, bool, ps2_diag::env("SOTC_SHADOW_LOG") != nullptr); // debugging: each call
         if (shadowLog && g_frame % 60u == 0u)
             std::fprintf(stderr, "[shadow] frame %llu chain %08x model %08x skinned %d tag %08x ret %08x retq %08x\n", (unsigned long long)g_frame, chain, model,
@@ -10033,28 +7532,10 @@ namespace sotc_native
                 // values as the picture's rows lo..hi below), no 16 KB picture and no second copy (sceClibMemmove).
                 ++s9rt::g_st.shadows;
                 uint32_t lo = 0, hi = 0, retAt = 0, bytes = 0;
-                // Round S14 (s14hook.h kPalette): dispSkinned's host record when it wrote it this frame.
-                if (const s14hook::Chain *host = s14hook::on(s14hook::kPalette) ? s14hook::take(chain) : nullptr)
-                {
-                    ++s14hook::g_st.shadowTaken;
-                    lo = host->lo, hi = host->hi, retAt = host->ret, bytes = host->bytes;
-                    job.palette.assign(host->rows.begin(), host->rows.end());
-                    if (__builtin_expect(s14hook::g_check, 0))
-                        s14Check(chain, lo, hi, retAt, bytes, job.palette);
-                }
-                else if (!readChainPaletteLean(chain, lo, hi, job.palette, retAt, bytes))
+                if (!readChainPaletteLean(chain, lo, hi, job.palette, retAt, bytes))
                     return;
                 job.paletteLo = lo;
                 job.paletteHi = hi;
-                if (__builtin_expect(s9rt::g_check, 0))
-                {
-                    static VuPalette now;
-                    ++s9rt::g_st.checks;
-                    const bool read = readChainPalette(chain, now);
-                    s9rt::g_st.differ += !read || now.lo != lo || now.hi != hi ||
-                                         (hi > lo && std::memcmp(now.data() + lo * 4u, job.palette.data(), (hi - lo) * 16u) != 0) ||
-                                         (hi <= lo && !job.palette.empty());
-                }
             }
             else if (skinnedShadow)
             {
@@ -10088,14 +7569,6 @@ namespace sotc_native
     void shadowDispDraw(const ShadowDispJob &job)
     {
         SOTC_READ_SITE(9);
-        if (g_worker105Check && g_worker105Stats.uses.fetch_add(1, std::memory_order_relaxed) % 2000u == 1999u)
-        {
-            Worker105Stats &s = g_worker105Stats;
-            std::fprintf(stderr, "[worker105c] %llu shadow draws: model bytes compared %llu (%llu answers differ), skinned vertices %llu (%llu differ), corner probes %llu (%llu differ)\n",
-                         (unsigned long long)s.uses.load(), (unsigned long long)s.bytes.load(), (unsigned long long)s.bytesDiffer.load(),
-                         (unsigned long long)s.verts.load(), (unsigned long long)s.vertsDiffer.load(), (unsigned long long)s.probes.load(),
-                         (unsigned long long)s.probesDiffer.load());
-        }
         const uint32_t chain = job.chain, model = job.model;
         const bool skinnedShadow = job.skinned;
         const uint32_t ret = word(chain + 4u);
@@ -10112,7 +7585,7 @@ namespace sotc_native
         }
         else
             std::memcpy(m, job.rigid, sizeof(m));
-        static const float flip = std::getenv("SOTC_SHADOW_FLIP") ? -1.0f : 1.0f; // debugging
+        static const float flip = ps2_diag::env("SOTC_SHADOW_FLIP") ? -1.0f : 1.0f; // debugging
         const float d[3] = {job.extrude[0] * flip, job.extrude[1] * flip, job.extrude[2] * flip};
         static const bool volLog = ps2_diag::env("SOTC_SHADOW_LOG") != nullptr;
         if (volLog && g_frame % 60u == 0u)
@@ -10162,14 +7635,7 @@ namespace sotc_native
             noteRead(c.lo, c.hi - c.lo);
             if (!g_worker105)
                 return std::memcmp(c.bytes.data(), g_ram + at, c.hi - c.lo) == 0;
-            const bool same = sameBytes105(c.bytes.data(), g_ram + at, c.hi - c.lo);
-            if (g_worker105Check)
-            {
-                g_worker105Stats.bytes.fetch_add(c.hi - c.lo, std::memory_order_relaxed);
-                if (same != (std::memcmp(c.bytes.data(), g_ram + at, c.hi - c.lo) == 0))
-                    g_worker105Stats.bytesDiffer.fetch_add(1, std::memory_order_relaxed);
-            }
-            return same;
+            return sameBytes105(c.bytes.data(), g_ram + at, c.hi - c.lo);
         };
         const ParsedModel *pm = nullptr;
         for (const ParsedModel &c : parsed)
@@ -10240,24 +7706,6 @@ namespace sotc_native
             if (g_worker105)
             {
                 toCamera105(v, out);
-                if (!g_worker105Check)
-                    return;
-                float mine[3] = {out[0], out[1], out[2]};
-                out[0] = out[1] = out[2] = 0.0f;
-                const uint32_t n = std::min(v.skin[3] & 0xFFFFu, 3u);
-                for (uint32_t k = 0; k <= n; ++k)
-                {
-                    float packed;
-                    std::memcpy(&packed, &v.skin[k], 4);
-                    const float index = std::trunc(packed);
-                    const float *b = &palette[(static_cast<uint32_t>(static_cast<int32_t>(index)) * 4u % 1024u) * 4u];
-                    const float w = packed - index;
-                    for (int r = 0; r < 3; ++r)
-                        out[r] += w * (b[r] * v.x + b[4 + r] * v.y + b[8 + r] * v.z + b[12 + r]);
-                }
-                g_worker105Stats.verts.fetch_add(1, std::memory_order_relaxed);
-                if (!A9_MEMEQ(mine, out, sizeof(mine)))
-                    g_worker105Stats.vertsDiffer.fetch_add(1, std::memory_order_relaxed);
                 return;
             }
             out[0] = out[1] = out[2] = 0.0f;
@@ -10341,7 +7789,7 @@ namespace sotc_native
         // the same bits share one entry, so a side's four corners match its
         // reverse's exactly when their two entries do (round 38's rule, by
         // integers instead of a hash of twelve floats per side). The same
-        // triangles (SOTC_SHADOW_CHECK compares them), each corner once in the
+        // triangles, each corner once in the
         // upload instead of in every triangle using it.
         const bool indexedVolume = native_renderer::tuning().shadowIndexed && !allSides;
         native_renderer::Vertex *volumeRoom = nullptr;
@@ -10406,12 +7854,6 @@ namespace sotc_native
                         std::memcpy(have, &corners[(e - 1u) * 6u], 24);
                         sameCorner = ((have[0] ^ bits[0]) | (have[1] ^ bits[1]) | (have[2] ^ bits[2]) | (have[3] ^ bits[3]) | (have[4] ^ bits[4]) |
                                       (have[5] ^ bits[5])) == 0u;
-                        if (g_worker105Check)
-                        {
-                            g_worker105Stats.probes.fetch_add(1, std::memory_order_relaxed);
-                            if (sameCorner != !std::memcmp(&corners[(e - 1u) * 6u], bits, 24))
-                                g_worker105Stats.probesDiffer.fetch_add(1, std::memory_order_relaxed);
-                        }
                     }
                     else
                         sameCorner = !std::memcmp(&corners[(e - 1u) * 6u], bits, 24);
@@ -10614,167 +8056,6 @@ namespace sotc_native
                 put(q.p[0]), put(q.p[2]), put(q.p[3]);
             }
         }
-        // SOTC_SHADOW_CHECK=1 (round 44, testing): round 38's builder run too
-        // and the two volumes compared as sets of triangles (round 45: the
-        // indexed volume's triangles as the indices pick them out).
-        static const bool shadowCheck = ps2_diag::env("SOTC_SHADOW_CHECK") != nullptr;
-        if (shadowCheck && indexedVolume)
-            for (uint32_t i = 0; i < volumeIndexCount; ++i)
-                g_volume.push_back(volumeRoom[volumeIndices[i] - volumeBase]);
-        if (shadowCheck)
-        {
-            static std::vector<native_renderer::Vertex> ref;
-            auto rput = [&](const float *p)
-            {
-                native_renderer::Vertex v{};
-                v.x = p[0];
-                v.y = p[1];
-                v.z = p[2];
-                v.r = v.g = v.b = v.a = 0x80;
-                ref.push_back(v);
-            };
-            const uint32_t tag = word(model + 0x1Cu);
-        static std::vector<Strip> rstrips;
-        rstrips.clear();
-        readBatches(word(tag + 4u), (word(tag) & 0xFFFFu) * 16u, rstrips);
-        ref.clear();
-        // Round 38: the side quads that two prisms share in opposite
-        // directions (an inner edge of the mesh) count +1 and -1 on the same
-        // pixels: both dropped. What is left draws the same stencil count
-        // (bit for bit: only quads with all four corners equal cancel) with
-        // far fewer vertices and much less fill (SOTC_SHADOW_ALLSIDES=1 / A/B name allsides: all).
-        struct RSideQuad
-        {
-            float p[4][3]; // near k, far k, far l, near l
-            bool live;
-        };
-        static std::vector<RSideQuad> rsides;
-        static std::unordered_map<uint64_t, std::vector<uint32_t>> open; // directed edge key -> quads waiting for their reverse
-        rsides.clear();
-        open.clear();
-        const bool rallSides = native_renderer::tuning().shadowAllSides;
-        auto redgeKey = [](const float *a, const float *b, const float *fa, const float *fb)
-        {
-            uint64_t h = 1469598103934665603ull;
-            for (const float *p : {a, b, fa, fb})
-                for (int r = 0; r < 3; ++r)
-                {
-                    uint32_t bits;
-                    std::memcpy(&bits, &p[r], 4);
-                    h = (h ^ bits) * 0x100000001b3ull;
-                }
-            return h;
-        };
-        auto rsameCorners = [](const RSideQuad &q, const float *a, const float *b, const float *fa, const float *fb)
-        {
-            // the reverse of q: a = q's near l, b = q's near k, fa = q's far l, fb = q's far k
-            return !std::memcmp(q.p[3], a, 12) && !std::memcmp(q.p[0], b, 12) && !std::memcmp(q.p[2], fa, 12) && !std::memcmp(q.p[1], fb, 12);
-        };
-        for (const Strip &strip : rstrips)
-            for (size_t i = 2; i < strip.size(); ++i)
-            {
-                float a[3], b[3], c[3];
-                toCamera(strip[i - 2], a);
-                toCamera(strip[i - 1], b);
-                toCamera(strip[i], c);
-                const float u[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, w[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]};
-                const float n[3] = {u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]};
-                const float facing = n[0] * d[0] + n[1] * d[1] + n[2] * d[2];
-                if (facing == 0.0f)
-                    continue; // degenerate (strip joins) or edge-on
-                if (facing > 0.0f)
-                    std::swap(b, c); // the near face looks away from the extrusion
-                // Each extrusion edge cut at z = 0.1 as microcode 8 does, so
-                // the far cap stays in front of the camera; a triangle with
-                // an edge wholly behind it is dropped.
-                float *near[3] = {a, b, c};
-                float far[3][3];
-                bool behind = false;
-                for (int k = 0; k < 3; ++k)
-                {
-                    for (int r = 0; r < 3; ++r)
-                        far[k][r] = near[k][r] + d[r];
-                    const float zn = near[k][2], zf = far[k][2];
-                    if (zn <= kShadowNear && zf <= kShadowNear)
-                        behind = true;
-                    else if (zf < kShadowNear || zn < kShadowNear)
-                    {
-                        float *out = zf < kShadowNear ? far[k] : near[k];
-                        const float *in = zf < kShadowNear ? near[k] : far[k];
-                        const float t = (in[2] - kShadowNear) / (in[2] - out[2]);
-                        for (int r = 0; r < 3; ++r)
-                            out[r] = in[r] + (out[r] - in[r]) * t;
-                    }
-                }
-                if (behind)
-                    continue;
-                // Closed prism, faces outwards: near (a, b, c), far reversed, rsides.
-                rput(a), rput(b), rput(c);
-                rput(far[0]), rput(far[2]), rput(far[1]);
-                for (int k = 0; k < 3; ++k)
-                {
-                    const int l = (k + 1) % 3;
-                    if (rallSides)
-                    {
-                        rput(near[k]), rput(far[k]), rput(far[l]);
-                        rput(near[k]), rput(far[l]), rput(near[l]);
-                        continue;
-                    }
-                    // Its reverse waiting: both go.
-                    auto it = open.find(redgeKey(near[l], near[k], far[l], far[k]));
-                    bool cancelled = false;
-                    if (it != open.end())
-                        for (size_t j = 0; j < it->second.size(); ++j)
-                        {
-                            RSideQuad &q = rsides[it->second[j]];
-                            if (q.live && rsameCorners(q, near[k], near[l], far[k], far[l]))
-                            {
-                                q.live = false;
-                                it->second[j] = it->second.back();
-                                it->second.pop_back();
-                                cancelled = true;
-                                break;
-                            }
-                        }
-                    if (cancelled)
-                        continue;
-                    RSideQuad q;
-                    std::memcpy(q.p[0], near[k], 12);
-                    std::memcpy(q.p[1], far[k], 12);
-                    std::memcpy(q.p[2], far[l], 12);
-                    std::memcpy(q.p[3], near[l], 12);
-                    q.live = true;
-                    open[redgeKey(near[k], near[l], far[k], far[l])].push_back(static_cast<uint32_t>(rsides.size()));
-                    rsides.push_back(q);
-                }
-            }
-        for (const RSideQuad &q : rsides)
-            if (q.live)
-            {
-                rput(q.p[0]), rput(q.p[1]), rput(q.p[2]);
-                rput(q.p[0]), rput(q.p[2]), rput(q.p[3]);
-            }
-            auto tris = [](const std::vector<native_renderer::Vertex> &v)
-            {
-                std::vector<std::array<uint32_t, 9>> t(v.size() / 3u);
-                for (size_t i = 0; i < t.size(); ++i)
-                    for (int k = 0; k < 3; ++k)
-                    {
-                        std::memcpy(&t[i][k * 3], &v[i * 3 + k].x, 4);
-                        std::memcpy(&t[i][k * 3 + 1], &v[i * 3 + k].y, 4);
-                        std::memcpy(&t[i][k * 3 + 2], &v[i * 3 + k].z, 4);
-                    }
-                std::sort(t.begin(), t.end());
-                return t;
-            };
-            static uint64_t checks = 0, bad = 0;
-            ++checks;
-            if (tris(ref) != tris(g_volume))
-                ++bad, std::fprintf(stderr, "[shadowcheck] frame %llu model %08x: %zu vertices against round 38's %zu, triangles differ\n", (unsigned long long)g_frame, model,
-                                    g_volume.size(), ref.size());
-            if (checks % 500u == 0u)
-                std::fprintf(stderr, "[shadowcheck] %llu volumes compared, %llu differ\n", (unsigned long long)checks, (unsigned long long)bad);
-        }
         if (volLog && g_frame % 60u == 0u)
             std::fprintf(stderr, "[shadowvol] frame %llu model %08x volume vertices %zu (indexed: %u corners, %u indices)\n", (unsigned long long)g_frame, model,
                          g_volume.size(), volumeEntries * 2u, volumeIndexCount);
@@ -10800,7 +8081,7 @@ namespace sotc_native
             native_renderer::uploadMesh(mesh, g_volume.data(), static_cast<uint32_t>(g_volume.size()), true);
         }
         native_renderer::DrawState state;
-        static const bool showVolumes = std::getenv("SOTC_SHADOW_SHOW") != nullptr; // debugging: the volumes in red
+        static const bool showVolumes = ps2_diag::env("SOTC_SHADOW_SHOW") != nullptr; // debugging: the volumes in red
         if (showVolumes)
         {
             state.debugColour = 0x0000FFu;
@@ -10843,7 +8124,6 @@ namespace sotc_native
 
     void ptclMatHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         g_ptclBlend = GPR_U32(ctx, 4);
         g_ptclMat(rdram, ctx, runtime);
     }
@@ -10880,34 +8160,19 @@ namespace sotc_native
 
     void ptclEnvHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         ptclEnvTake(GPR_U32(ctx, 4), GPR_U32(ctx, 5), GPR_U32(ctx, 6), nullptr, GPR_U32(ctx, 7), GPR_U32(ctx, 8), ctx->f[12]);
         g_ptclEnv(rdram, ctx, runtime);
     }
 
     void ptclVtxTake(uint32_t a, uint32_t count, uint32_t header, uint32_t layer);
-    void s1CheckAgainst(uint32_t a, uint32_t count, uint32_t header, uint32_t layer); // round S1's check
-    // Round 103's check (SOTC_PTCL103_CHECK): the direct path's job, compared
-    // with the hooks' at the next ptclVtxTake.
-    struct Ptcl103Check
-    {
-        bool pending = false;
-        uint32_t count = 0, header = 0, layer = 0, blend = 0;
-        ParticleEnv env;
-        std::vector<float> data;
-        uint64_t checks = 0, differ = 0, missed = 0;
-    } g_ptcl103Check;
 
     void ptclVtxHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         const uint32_t a = GPR_U32(ctx, 4), count = GPR_U32(ctx, 5);
         const uint32_t header = g_requested, layer = g_layers.empty() ? 18u : g_layers.back();
         g_ptclVtx(rdram, ctx, runtime);
-        if (runtime->transferPending())
-            return; // a thread switch below (round 52): nothing more here
         ptclVtxTake(a, count, header, layer);
     }
 
@@ -10916,23 +8181,6 @@ namespace sotc_native
     void ptclVtxTake(const uint32_t a, const uint32_t count, const uint32_t header, const uint32_t layer)
     {
         HookTimer hookTimer;
-        if (Ptcl103Check &c = g_ptcl103Check; c.pending)
-        {
-            c.pending = false;
-            ++c.checks;
-            std::vector<float> now(count * 12u);
-            guestBlock(a, count * 48u, now.data());
-            const bool same = c.count == count && c.header == header && c.layer == layer && c.blend == g_ptclBlend &&
-                              A9_MEMEQ(&c.env, &g_ptclEnvState, sizeof(ParticleEnv)) && c.data.size() == now.size() &&
-                              std::memcmp(c.data.data(), now.data(), now.size() * sizeof(float)) == 0;
-            if (!same && c.differ++ < 20u)
-                std::fprintf(stderr, "[ptcl103c] DIFFERS: count %u/%u header %08x/%08x layer %u/%u blend %u/%u env %d data %d\n", c.count, count, c.header, header, c.layer,
-                             layer, c.blend, g_ptclBlend, A9_MEMEQ(&c.env, &g_ptclEnvState, sizeof(ParticleEnv)) ? 1 : 0,
-                             c.data.size() == now.size() && std::memcmp(c.data.data(), now.data(), now.size() * sizeof(float)) == 0 ? 1 : 0);
-            if (c.checks % 2000u == 0u)
-                std::fprintf(stderr, "[ptcl103c] %llu particle draws checked, %llu differ\n", (unsigned long long)c.checks, (unsigned long long)c.differ);
-        }
-        s1CheckAgainst(a, count, header, layer);
         const bool off = !native_renderer::tuning().particles;
         const ParticleEnv &env = g_ptclEnvState;
         if (off || !g_cameraContext || count == 0u || count > 4096u || (!(env.type >= 1u && env.type <= 5u) && env.type != 7u))
@@ -10945,6 +8193,7 @@ namespace sotc_native
         job.header = header;
         job.layer = layer;
         job.blend = g_ptclBlend;
+        job.fogClear = g_fogClear;
         for (int i = 0; i < 16; ++i)
             job.camera[i] = real(g_cameraContext + 0x5A0u + i * 4u);
         const uint32_t consts = word(0x118BFF4u) & 0x0FFFFFFFu;
@@ -10963,122 +8212,23 @@ namespace sotc_native
         hookjobs::push();
     }
 
-    // Round 103 (ptcl103, decomp_ptcldraw.cpp): particleDraw's packets
-    // (ptclmanBuildMatPacket / BuildEnvPacket / BuildVtxPacket) made for the
-    // PS2's VU1 only; the job the three hooks would make from their inputs,
-    // made here from the same inputs, without the guest's packets. False
-    // (nothing done) when the hooks are not the drawing path.
-    bool ptclDirect103(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, const float mat[16], uint32_t lightAt, uint32_t shadeAt,
-                       float fade)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || native_renderer::tuning().ps2Lists || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        // SOTC_PTCL103_CHECK=1: the job this path would make kept, the
-        // original packets built and hooked as before, and the hooks' job
-        // compared with it at ptclVtxTake ([ptcl103c] every 2000 checks).
-        static const bool check = ps2_diag::env("SOTC_PTCL103_CHECK") && std::atoi(ps2_diag::env("SOTC_PTCL103_CHECK")) != 0;
-        if (check)
-        {
-            const ParticleEnv savedEnv = g_ptclEnvState;
-            const uint32_t savedBlend = g_ptclBlend;
-            ptclEnvTake(vec, type, 0u, mat, lightAt, shadeAt, fade);
-            Ptcl103Check &c = g_ptcl103Check;
-            c.pending = true;
-            c.count = count;
-            c.header = g_requested;
-            c.layer = g_layers.empty() ? 18u : g_layers.back();
-            c.blend = blend;
-            std::memcpy(&c.env, &g_ptclEnvState, sizeof(ParticleEnv));
-            c.data.resize(count * 12u);
-            guestBlock(data, count * 48u, c.data.data());
-            g_ptclEnvState = savedEnv;
-            g_ptclBlend = savedBlend;
-            return false;
-        }
-        g_ptclBlend = blend; // ptclMatHook
-        ptclEnvTake(vec, type, 0u, mat, lightAt, shadeAt, fade); // ptclEnvHook
-        ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round 117 (pkt117, decomp_hot46j.cpp): the other particle drawers
-    // (0113DBF8, 0113E6C8, 0113DEA0) end with the same packets as
-    // particleDraw: ptclDisplayListPut, transMicroCode(7), ptclmanBegin,
-    // BuildMatPacket(blend), BuildEnvPacket(vec, type, the matrix at the guest
-    // address `mat`, light, shade, fade), BuildVtxPacket (not always:
-    // `vertices`), ptclmanEnd. As round 103: the hooks' state changes and job
-    // made from the same inputs in the same order, no packets. False (nothing
-    // done) when the hooks are not the drawing path, or in round 103's check
-    // mode for a draw without vertices (no hooked Vtx to compare at).
-    bool ptclDirect117(uint32_t data, uint32_t count, uint32_t blend, uint32_t vec, uint32_t type, uint32_t mat, uint32_t lightAt, uint32_t shadeAt, float fade,
-                       bool vertices)
-    {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || native_renderer::tuning().ps2Lists || !GS::skipRaster())
-            return false;
-        syncFrame(const_cast<uint8_t *>(g_ram));
-        static const bool check = ps2_diag::env("SOTC_PTCL103_CHECK") && std::atoi(ps2_diag::env("SOTC_PTCL103_CHECK")) != 0;
-        if (check)
-        {
-            if (!vertices)
-                return false;
-            const ParticleEnv savedEnv = g_ptclEnvState;
-            const uint32_t savedBlend = g_ptclBlend;
-            ptclEnvTake(vec, type, mat, nullptr, lightAt, shadeAt, fade);
-            Ptcl103Check &c = g_ptcl103Check;
-            c.pending = true;
-            c.count = count;
-            c.header = g_requested;
-            c.layer = g_layers.empty() ? 18u : g_layers.back();
-            c.blend = blend;
-            std::memcpy(&c.env, &g_ptclEnvState, sizeof(ParticleEnv));
-            c.data.resize(count * 12u);
-            guestBlock(data, count * 48u, c.data.data());
-            g_ptclEnvState = savedEnv;
-            g_ptclBlend = savedBlend;
-            return false;
-        }
-        g_ptclBlend = blend;                                     // ptclMatHook
-        ptclEnvTake(vec, type, mat, nullptr, lightAt, shadeAt, fade); // ptclEnvHook
-        if (vertices)
-            ptclVtxTake(data, count, g_requested, g_layers.empty() ? 18u : g_layers.back()); // ptclVtxHook
-        return true;
-    }
-
-    // Round S1 (s1_particles.cpp, SOTC_S1PTCL): a particle draw whose 48-byte
+    // Round S1 / PS1 (particles_guest.cpp): a particle draw whose 48-byte
     // records the caller writes straight into the renderer's job (host
     // floats, no guest display list, no copy). ptclS1Begin: false when the
-    // hooks are not the drawing path (the caller takes the original path);
-    // else *room holds `most` records' room (the job's own data, or with
-    // `check` a side buffer). ptclS1Commit(written, ...): what the original's
-    // packets would have done for `written` records (none: nothing at all,
-    // as the original draws and sets nothing then): the blend and environment
-    // set as ptclDirect117 sets them, the job pushed. With `check` the records
-    // are kept for the next ptclVtxTake (the original's job) to be compared
-    // with (s1CheckAgainst).
-    struct PtclS1Check
-    {
-        bool pending = false;
-        uint32_t count = 0, header = 0, layer = 0, blend = 0;
-        ParticleEnv env;
-        std::vector<float> data;
-        uint64_t draws = 0, envOff = 0, countOff = 0, words = 0, wordsOff = 0, missed = 0, stateOff = 0;
-        double maxAbs = 0.0, maxRel = 0.0;
-    } g_s1Check;
+    // hooks are not the drawing path (nothing is drawn then);
+    // else *room holds `most` records' room (the job's own data).
+    // ptclS1Commit(written, ...): what the original's packets would have done
+    // for `written` records (none: nothing at all, as the original draws and
+    // sets nothing then): the blend and environment set as ptclDirect117 sets
+    // them, the job pushed. (The `bool` argument: the S1 check's, always false.)
     PtclVtxJob *g_s1Job = nullptr;
     PtclVtxJob g_s1Local;
 
-    bool ptclS1Begin(uint32_t most, bool check, float **room)
+    bool ptclS1Begin(uint32_t most, bool, float **room)
     {
-        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || native_renderer::tuning().ps2Lists || !GS::skipRaster())
+        if (!g_ptclVtx || !g_ptclEnv || !g_ptclMat || !g_ram || !GS::skipRaster())
             return false;
         syncFrame(const_cast<uint8_t *>(g_ram));
-        if (check)
-        {
-            g_s1Check.data.resize(std::max<uint32_t>(most, 1u) * 12u);
-            *room = g_s1Check.data.data();
-            return true;
-        }
         PtclVtxJob &job = hookjobs::g_on ? hookjobs::next().ptcl : g_s1Local;
         job.data.resize(std::max<uint32_t>(most, 1u) * 12u);
         g_s1Job = &job;
@@ -11087,7 +8237,7 @@ namespace sotc_native
     }
 
     void ptclS1Commit(uint32_t count, uint32_t blend, const float vec[2], uint32_t type, const float mat[16], const float light[4], const float shade[4], float fade,
-                      bool check)
+                      bool)
     {
         PtclVtxJob *job = g_s1Job;
         g_s1Job = nullptr;
@@ -11113,20 +8263,6 @@ namespace sotc_native
             for (int c = 0; c < 3; ++c)
                 env.axes[c][r] = consts ? env.k[c] * real(consts + r * 16u + c * 4u) : 0.0f;
         const uint32_t header = g_requested, layer = g_layers.empty() ? 18u : g_layers.back();
-        if (check)
-        {
-            PtclS1Check &c = g_s1Check;
-            if (c.pending)
-                ++c.missed;
-            c.pending = true;
-            c.count = count;
-            c.header = header;
-            c.layer = layer;
-            c.blend = blend;
-            c.env = env;
-            c.data.resize(count * 12u);
-            return;
-        }
         g_ptclBlend = blend;  // ptclMatHook
         g_ptclEnvState = env; // ptclEnvHook
         const bool off = !native_renderer::tuning().particles;
@@ -11137,6 +8273,7 @@ namespace sotc_native
         job->header = header;
         job->layer = layer;
         job->blend = blend;
+        job->fogClear = g_fogClear;
         for (int i = 0; i < 16; ++i)
             job->camera[i] = real(g_cameraContext + 0x5A0u + i * 4u);
         const uint32_t cst = word(0x118BFF4u) & 0x0FFFFFFFu;
@@ -11154,70 +8291,11 @@ namespace sotc_native
         hookjobs::push();
     }
 
-    void ptclS1DropCheck() { g_s1Check.pending = false; }
-    // The S1 check's report (s1_particles.cpp prints it with its own counters).
-    void ptclS1CheckStats(uint64_t &draws, uint64_t &countOff, uint64_t &envOff, uint64_t &stateOff, uint64_t &words, uint64_t &wordsOff, uint64_t &missed,
-                          double &maxAbs, double &maxRel)
-    {
-        const PtclS1Check &c = g_s1Check;
-        draws = c.draws, countOff = c.countOff, envOff = c.envOff, stateOff = c.stateOff, words = c.words, wordsOff = c.wordsOff, missed = c.missed;
-        maxAbs = c.maxAbs, maxRel = c.maxRel;
-    }
-    // A pending S1 record set compared with the original's job (count, texture, layer, blend, environment, every
-    // word; the records' last two words only for type 7, the only one that reads them). Tolerance: 1e-4 relative
-    // or 1e-5 absolute (the S1 records are plain float products of the same inputs; the original's FPU macros
-    // round toward zero and clamp).
-    void s1CheckAgainst(uint32_t a, uint32_t count, uint32_t header, uint32_t layer)
-    {
-        PtclS1Check &c = g_s1Check;
-        if (!c.pending)
-            return;
-        c.pending = false;
-        ++c.draws;
-        if (c.count != count)
-        {
-            if (c.countOff++ < 20u)
-                std::fprintf(stderr, "[s1ptclc] count differs: s1 %u original %u\n", c.count, count);
-            return;
-        }
-        if (c.header != header || c.layer != layer || c.blend != g_ptclBlend)
-            ++c.stateOff;
-        const ParticleEnv &e = g_ptclEnvState;
-        bool envSame = c.env.type == e.type && std::fabs(c.env.fade - e.fade) <= 1e-5f && c.env.vec[0] == e.vec[0] && c.env.vec[1] == e.vec[1];
-        for (int i = 0; i < 16 && envSame; ++i)
-            envSame = std::fabs(c.env.m[i] - e.m[i]) <= 1e-4f * std::max(1.0f, std::fabs(e.m[i]));
-        for (int i = 0; i < 4 && envSame; ++i)
-            envSame = (e.type != 4u && e.type != 5u) || (std::fabs(c.env.light[i] - e.light[i]) <= 1e-5f && std::fabs(c.env.shade[i] - e.shade[i]) <= 1e-5f);
-        if (!envSame && c.envOff++ < 20u)
-            std::fprintf(stderr, "[s1ptclc] env differs: type %u/%u fade %g/%g m0 %g/%g m12 %g/%g\n", c.env.type, e.type, c.env.fade, e.fade, c.env.m[0], e.m[0], c.env.m[12],
-                         e.m[12]);
-        std::vector<float> now(count * 12u);
-        guestBlock(a, count * 48u, now.data());
-        for (uint32_t i = 0; i < count * 12u; ++i)
-        {
-            if ((i % 12u) >= 10u && e.type != 7u)
-                continue;
-            ++c.words;
-            const double x = c.data[i], y = now[i], d = std::fabs(x - y), rel = d / std::max(1e-30, std::fabs(y));
-            if (d > 1e-5 && rel > 1e-4)
-            {
-                if (c.wordsOff++ < 20u)
-                    std::fprintf(stderr, "[s1ptclc] word %u of particle %u (type %u): s1 %.9g original %.9g\n", i % 12u, i / 12u, e.type, x, y);
-            }
-            if (std::isfinite(d))
-            {
-                c.maxAbs = std::max(c.maxAbs, d);
-                if (std::fabs(y) > 1e-3)
-                    c.maxRel = std::max(c.maxRel, rel);
-            }
-        }
-    }
-
     // Round 103: the model hook is installed and draws natively (no PS2
     // lists built for it, the GS rasterizes nothing).
     bool nativeDraws()
     {
-        return g_modelDisp != nullptr && !native_renderer::tuning().ps2Lists && GS::skipRaster();
+        return g_modelDisp != nullptr && GS::skipRaster();
     }
 
     void ptclVtxDraw(const PtclVtxJob &job, const ParticleEnv &e)
@@ -11227,17 +8305,146 @@ namespace sotc_native
         const uint32_t g_ptclBlend = job.blend; // (the one at the hook)
         // The particles' words (12 each) as captured: rd(i * 48 + offset).
         const auto rdq = [&job](uint32_t byte) { return job.data[byte >> 2]; };
-        // Written straight into the frame's vertex buffer (at most 12 a particle).
-        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 12u) : nullptr;
+        // Written straight into the frame's vertex buffer (at most 12 a particle,
+        // 24 with round W1's cut below, and 12 more for each of at most
+        // kFrustumCuts triangles cut by round W2's).
+        constexpr uint32_t kFrustumCuts = 24u;
+        native_renderer::Vertex *room = native_renderer::tuning().fastHooks ? native_renderer::frameMesh(count * 24u + kFrustumCuts * 12u) : nullptr;
         uint32_t written = 0;
         static std::vector<native_renderer::Vertex> tris;
         tris.clear();
-        const auto put = [&](const auto &...corners)
+        const auto emit = [&](const native_renderer::Vertex &c)
         {
             if (room)
-                ((room[written++] = corners), ...);
+                room[written++] = c;
             else
-                (tris.push_back(corners), ...);
+                tris.push_back(c);
+        };
+        // Round W1: each triangle cut here at the renderer's near plane (clip
+        // w >= 0.1: the vertex shaders' z = w - 0.2), not by the GPU. The
+        // vertex fog is F = base + scale / w per vertex, carried as F x w so
+        // that it runs straight across the screen as the GS's: a corner behind
+        // the camera (w < 0, F taken at w = 1e-3) made the GPU's cut point
+        // F x w / w far outside 0..1, and the fog mix ran past the fog colour.
+        // At the lake (boss4) the 14 dark planes under the water (type 2,
+        // layer 11, centred under the camera at w ~ 0..0.15, the GS drawing
+        // them at F 211..239) came out as a pale veil over the whole water:
+        // its mean luma +60% over the GS's. Cut here, the new corner has its
+        // own w (0.1005) and F. SOTC_WATER=0: as before.
+        const bool nearCut = w1On();
+        const float *cam = job.camera;
+        const auto clipW = [cam](const native_renderer::Vertex &c) { return cam[3] * c.x + cam[7] * c.y + cam[11] * c.z + cam[15]; };
+        // Round W2: microcode 7 cuts a triangle that leaves the screen at all
+        // its edges (0x1da8, the clip matrix), not at the near plane alone, and
+        // works F out, clamped to 255, at each new corner. The fog runs straight
+        // across the screen between the corners, so where F is under 255 at
+        // one corner and over it at another the cut decides the fog of the whole
+        // triangle: the dark planes under the lake (40 units wide, F 142 at the
+        // far corner, 255 at the screen's lower edge) kept the far corner's fog
+        // down to that edge and came out pale. SOTC_WATER2=0: the near plane only.
+        const float fogClear = w2WaterOn() ? job.fogClear : 0.0f; // the view depth where F reaches 255
+        uint32_t frustumCuts = 0;
+        const auto frustumTri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
+        {
+            struct Corner
+            {
+                native_renderer::Vertex v;
+                float x, y, w;
+            };
+            Corner buffers[2][9];
+            Corner *in = buffers[0], *out = buffers[1];
+            int n = 0;
+            for (const native_renderer::Vertex *v : {&a, &b, &c})
+                in[n++] = {*v, cam[0] * v->x + cam[4] * v->y + cam[8] * v->z + cam[12], cam[1] * v->x + cam[5] * v->y + cam[9] * v->z + cam[13], clipW(*v)};
+            const auto inside = [](const Corner &p, int plane)
+            {
+                switch (plane)
+                {
+                case 0: return p.w - 0.1005f;
+                case 1: return p.w - p.x;
+                case 2: return p.w + p.x;
+                case 3: return p.w - p.y;
+                default: return p.w + p.y;
+                }
+            };
+            for (int plane = 0; plane < 5 && n; ++plane)
+            {
+                int m = 0;
+                for (int i = 0; i < n; ++i)
+                {
+                    const Corner &p = in[i], &q = in[i + 1 == n ? 0 : i + 1];
+                    const float dp = inside(p, plane), dq = inside(q, plane);
+                    if (dp >= 0.0f)
+                        out[m++] = p;
+                    if ((dp >= 0.0f) != (dq >= 0.0f))
+                    {
+                        const float t = dp / (dp - dq);
+                        const auto mix = [t](float x, float y) { return x + (y - x) * t; };
+                        const auto mix8 = [t](uint8_t x, uint8_t y) { return static_cast<uint8_t>(x + (static_cast<float>(y) - x) * t + 0.5f); };
+                        Corner o = p;
+                        o.x = mix(p.x, q.x), o.y = mix(p.y, q.y), o.w = mix(p.w, q.w);
+                        o.v.x = mix(p.v.x, q.v.x), o.v.y = mix(p.v.y, q.v.y), o.v.z = mix(p.v.z, q.v.z);
+                        o.v.nx = mix(p.v.nx, q.v.nx), o.v.ny = mix(p.v.ny, q.v.ny), o.v.nz = mix(p.v.nz, q.v.nz);
+                        o.v.u = mix(p.v.u, q.v.u), o.v.v = mix(p.v.v, q.v.v);
+                        o.v.r = mix8(p.v.r, q.v.r), o.v.g = mix8(p.v.g, q.v.g), o.v.b = mix8(p.v.b, q.v.b), o.v.a = mix8(p.v.a, q.v.a);
+                        out[m++] = o;
+                    }
+                }
+                std::swap(in, out);
+                n = m;
+            }
+            for (int i = 1; i + 1 < n; ++i)
+                emit(in[0].v), emit(in[i].v), emit(in[i + 1].v);
+        };
+        const auto tri = [&](const native_renderer::Vertex &a, const native_renderer::Vertex &b, const native_renderer::Vertex &c)
+        {
+            constexpr float kNear = 0.1005f;
+            const float w[3] = {clipW(a), clipW(b), clipW(c)};
+            if (fogClear > 0.0f && frustumCuts < kFrustumCuts && std::min({w[0], w[1], w[2]}) < fogClear && std::max({w[0], w[1], w[2]}) > fogClear)
+            {
+                ++frustumCuts;
+                frustumTri(a, b, c);
+                return;
+            }
+            if (!nearCut || (w[0] >= kNear && w[1] >= kNear && w[2] >= kNear))
+            {
+                emit(a), emit(b), emit(c);
+                return;
+            }
+            if (w[0] < kNear && w[1] < kNear && w[2] < kNear)
+                return; // wholly behind: the GPU drew none of it either
+            const native_renderer::Vertex *in[3] = {&a, &b, &c};
+            native_renderer::Vertex poly[4];
+            int n = 0;
+            for (int i = 0; i < 3; ++i)
+            {
+                const int j = i == 2 ? 0 : i + 1;
+                if (w[i] >= kNear)
+                    poly[n++] = *in[i];
+                if ((w[i] >= kNear) != (w[j] >= kNear))
+                {
+                    const native_renderer::Vertex &p = *in[i], &q = *in[j];
+                    const float t = (kNear - w[i]) / (w[j] - w[i]);
+                    native_renderer::Vertex o = p;
+                    o.x = p.x + (q.x - p.x) * t, o.y = p.y + (q.y - p.y) * t, o.z = p.z + (q.z - p.z) * t;
+                    o.nx = p.nx + (q.nx - p.nx) * t, o.ny = p.ny + (q.ny - p.ny) * t, o.nz = p.nz + (q.nz - p.nz) * t;
+                    o.u = p.u + (q.u - p.u) * t, o.v = p.v + (q.v - p.v) * t;
+                    o.r = static_cast<uint8_t>(p.r + (static_cast<float>(q.r) - p.r) * t + 0.5f);
+                    o.g = static_cast<uint8_t>(p.g + (static_cast<float>(q.g) - p.g) * t + 0.5f);
+                    o.b = static_cast<uint8_t>(p.b + (static_cast<float>(q.b) - p.b) * t + 0.5f);
+                    o.a = static_cast<uint8_t>(p.a + (static_cast<float>(q.a) - p.a) * t + 0.5f);
+                    poly[n++] = o;
+                }
+            }
+            emit(poly[0]), emit(poly[1]), emit(poly[2]);
+            if (n == 4)
+                emit(poly[0]), emit(poly[2]), emit(poly[3]);
+        };
+        const auto put = [&](const auto &...corners)
+        {
+            const native_renderer::Vertex vs[] = {corners...};
+            for (size_t k = 0; k + 2 < sizeof...(corners); k += 3)
+                tri(vs[k], vs[k + 1], vs[k + 2]);
         };
         auto mul3 = [&](const float *dir, float x, float y, float out[3])
         {
@@ -11421,8 +8628,8 @@ namespace sotc_native
         // SOTC_PTCL_DRAWLOG=1 (debugging, round 11's dust report): each type 7
         // draw's header, texture, blend and its particles' colour / size / cell
         // ranges; =2 every type.
-        static const bool drawLog = std::getenv("SOTC_PTCL_DRAWLOG") != nullptr;
-        if (drawLog && (e.type == 7u || std::getenv("SOTC_PTCL_DRAWLOG")[0] == '2'))
+        static const bool drawLog = ps2_diag::env("SOTC_PTCL_DRAWLOG") != nullptr;
+        if (drawLog && (e.type == 7u || ps2_diag::env("SOTC_PTCL_DRAWLOG")[0] == '2'))
         {
             float lo[7], hi[7];
             for (int k = 0; k < 7; ++k)
@@ -11448,9 +8655,8 @@ namespace sotc_native
         // never write Z. Written natively, the clouds of mist over the bridge
         // hid the sky from the bloom's mask (Z <= threshold + 1): 42% of the
         // picture masked where the GS masks 95%, the sky grey instead of the
-        // GS's bright haze. SOTC_PTCL_DEPTH=1: they write depth, as before.
-        static const bool ptclDepth = std::getenv("SOTC_PTCL_DEPTH") && std::atoi(std::getenv("SOTC_PTCL_DEPTH")) != 0;
-        state.noDepthWrite = !ptclDepth;
+        // GS's bright haze.
+        state.noDepthWrite = true;
         native_renderer::draw(mesh, camera, state);
         ++g_frameDraws;
     }
@@ -11470,7 +8676,6 @@ namespace sotc_native
     // joins first, as before.
     void screenBlurHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         syncFrame(rdram);
         // Default: the join at every call, as before (the lazy join measured
         // no gain and the title screen's world a little worse, round 59).
@@ -11505,7 +8710,7 @@ namespace sotc_native
         // smeared the Vita's picture while the camera moved (fine as soon as
         // it stopped: no more calls). Left out; real zoom / shift blurs are
         // drawn as before. SOTC_SBLUR_IDENTITY=1: drawn anyway (debugging).
-        static const bool drawIdentity = std::getenv("SOTC_SBLUR_IDENTITY") && std::atoi(std::getenv("SOTC_SBLUR_IDENTITY")) != 0;
+        static const bool drawIdentity = ps2_diag::env("SOTC_SBLUR_IDENTITY") && std::atoi(ps2_diag::env("SOTC_SBLUR_IDENTITY")) != 0;
         const float corner = 340.2f; // PS2 pixels from the centre to a corner (256, 224)
         const float moved = std::fabs(b.scale - 1.0f) * corner + (std::fabs(b.angle) >= 0.01570796f ? std::fabs(b.angle) * corner : 0.0f) + std::fabs(b.dx) + std::fabs(b.dy);
         const bool identity = !(moved >= 1.0f / 16.0f); // (NaN: left out too)
@@ -12429,79 +9634,6 @@ namespace sotc_native
             shape->packetCount = walked;
     }
 
-    // SOTC_MODELDISP_CHECK=1 (debugging): modelDispState against the
-    // recompiled modelDisp on the same input, on what it leaves behind: the
-    // values modelDispState writes are taken, put back, then modelDisp runs
-    // to its return and its values are compared (a log line per mismatch).
-    void modelDispCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t instance, const float model[16])
-    {
-        static uint64_t checks = 0, mismatches = 0;
-        std::vector<uint32_t> at;
-        const uint32_t header = word(word(instance) + 0x20u);
-        for (uint32_t i = 0; i < 32u; ++i)
-            at.push_back(word(0x118BFC8u) + i * 4u);
-        at.push_back(0x1186294u);
-        at.push_back(word(instance + 0xCu) + 0xD0u);
-        at.push_back(word(instance + 0xCu) + 0xDCu);
-        for (uint32_t lod = 0; lod < 4u; ++lod)
-        {
-            const uint32_t table = word(header + 0x30u + lod * 4u);
-            if (!table || (word(header + 0x18u) & 1u) || word(header + 0x54u) == 1u)
-                continue;
-            std::vector<uint32_t> todo{0u};
-            std::set<uint32_t> seen;
-            while (!todo.empty() && seen.size() < 4096u)
-            {
-                const uint32_t node = todo.back();
-                todo.pop_back();
-                if (!seen.insert(node).second)
-                    continue;
-                at.push_back(table + node * 0x30u + 0x2Cu);
-                for (uint32_t link : {0x20u, 0x24u})
-                    if (word(table + node * 0x30u + link) != 0xFFFFFFFFu)
-                        todo.push_back(word(table + node * 0x30u + link));
-            }
-        }
-        std::vector<uint32_t> before(at.size()), mine(at.size());
-        for (size_t i = 0; i < at.size(); ++i)
-            before[i] = word(at[i]);
-        const uint32_t clipBefore = ctx->vu0_clip_flags;
-        modelDispState(ctx, instance, model);
-        const uint32_t clipMine = ctx->vu0_clip_flags;
-        ctx->vu0_clip_flags = clipBefore;
-        for (size_t i = 0; i < at.size(); ++i)
-        {
-            mine[i] = word(at[i]);
-            std::memcpy(rdram + (at[i] & 0x1FFFFFCu), &before[i], 4);
-        }
-        // modelDisp to its return (it can leave on a continuation).
-        const uint32_t ra = GPR_U32(ctx, 31), sp = GPR_U32(ctx, 29);
-        { g_modelDisp(rdram, ctx, runtime); runtime->checkTransfer(); }
-        while (!(ctx->pc == ra && GPR_U32(ctx, 29) == sp))
-        {
-            PS2Runtime::RecompiledFunction next = runtime->hasFunction(ctx->pc) ? runtime->lookupFunction(ctx->pc) : nullptr;
-            if (!next)
-                break;
-            { next(rdram, ctx, runtime); runtime->checkTransfer(); }
-        }
-        ++checks;
-        if ((ctx->vu0_clip_flags & 0xFFFFFFu) != (clipMine & 0xFFFFFFu))
-        {
-            ++mismatches;
-            if (mismatches < 200u)
-                std::fprintf(stderr, "[modeldisp-check] header %08x CLIP recompiled %06x native %06x\n", header, ctx->vu0_clip_flags & 0xFFFFFFu, clipMine & 0xFFFFFFu);
-        }
-        for (size_t i = 0; i < at.size(); ++i)
-            if (word(at[i]) != mine[i])
-            {
-                ++mismatches;
-                if (mismatches < 200u)
-                    std::fprintf(stderr, "[modeldisp-check] header %08x at %08x (#%zu) recompiled %08x native %08x before %08x\n", header, at[i], i, word(at[i]), mine[i], before[i]);
-            }
-        if ((checks & (checks - 1u)) == 0u || checks % 10000u == 0u)
-            std::fprintf(stderr, "[modeldisp-check] %llu checks, %llu mismatched values\n", (unsigned long long)checks, (unsigned long long)mismatches);
-    }
-
     // spriteTexFast (0x1c5548): a textured sprite of the screen effects
     // (reflection, bloom, refraction copies...) written as GS registers
     // straight into the gsReg packet, never through gsReg (the 2D hooks do
@@ -12512,7 +9644,7 @@ namespace sotc_native
 
     void spriteTexFastHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        if (native_renderer::tuning().ps2Lists || !GS::skipRaster())
+        if (!GS::skipRaster())
         {
             g_spriteTexFast(rdram, ctx, runtime);
             return;
@@ -12667,7 +9799,7 @@ namespace sotc_native
         uint32_t skipLayers = [] // debugging: SOTC_NATIVE_SKIPLAYERS=12,18
         {
             uint32_t mask = 0;
-            if (const char *env = std::getenv("SOTC_NATIVE_SKIPLAYERS"))
+            if (const char *env = ps2_diag::env("SOTC_NATIVE_SKIPLAYERS"))
                 for (const char *p = env; *p;)
                 {
                     mask |= 1u << (std::strtoul(p, const_cast<char **>(&p), 10) & 31u);
@@ -12679,10 +9811,10 @@ namespace sotc_native
         int logLayer = ps2_diag::env("SOTC_LOG_LAYER") ? std::atoi(ps2_diag::env("SOTC_LOG_LAYER")) : -1;
         // Debugging: who drew what. SOTC_NATIVE_IDCOLOR=1 every model, =<n> > 1
         // only surfaces in layers >= n (the rest drawn as usual).
-        int idFrom = std::getenv("SOTC_NATIVE_IDCOLOR") ? std::max(1, std::atoi(std::getenv("SOTC_NATIVE_IDCOLOR"))) : 0;
+        int idFrom = ps2_diag::env("SOTC_NATIVE_IDCOLOR") ? std::max(1, std::atoi(ps2_diag::env("SOTC_NATIVE_IDCOLOR"))) : 0;
         float tintAlpha = std::getenv("SOTC_REFLECT_ALPHA") ? static_cast<float>(std::atof(std::getenv("SOTC_REFLECT_ALPHA"))) : 1.0f;
         float refractAlpha = std::getenv("SOTC_REFRACT_ALPHA") ? static_cast<float>(std::atof(std::getenv("SOTC_REFRACT_ALPHA"))) : 1.0f;
-        bool showRefraction = std::getenv("SOTC_REFRACT_SHOW") != nullptr; // debugging: where it lands, in red
+        bool showRefraction = ps2_diag::env("SOTC_REFRACT_SHOW") != nullptr; // debugging: where it lands, in red
     };
 
     // Round 34 (SOTC_KICK_DEFER): the plan's texture scroll rows into the job
@@ -12778,8 +9910,7 @@ namespace sotc_native
     // and model header (the instances of one model drawn in a frame: the
     // same surfaces, so the same addresses as the per-surface memo gives
     // within the frame, which already takes them as fixed for the frame);
-    // the two words still read at each hook. SOTC_SCROLL_CHECK=1: both ways,
-    // compared ([scroll-check] every 600 frames).
+    // the two words still read at each hook.
     struct ScrollPlanMemo
     {
         const ModelPlan *plan = nullptr;
@@ -12788,7 +9919,6 @@ namespace sotc_native
         std::vector<uint32_t> at;
     };
     ScrollPlanMemo g_scrollPlanMemo[256];
-    uint64_t g_scrollChecks = 0, g_scrollDiffer = 0;
     // ---- Round 127 (SOTC_SCROLL127, default on; A/B `scroll127`, `r127all`):
     // the plan's rows kept across frames. A row's address is the chain
     // surface record +0x2c (the index) -> the header's object table (+0x40,
@@ -12800,7 +9930,6 @@ namespace sotc_native
     // not a dependent chain a surface); the indices are the model's own
     // surface records (the plan is checked against its packet list every
     // frame). The rows' two words are read at every hook as before.
-    // SOTC_SCROLL_CHECK=1 compares against the per-surface walk.
     struct ScrollChain127
     {
         uint32_t index = 0, object = 0, nto2 = 0, row = 0;
@@ -12945,24 +10074,6 @@ namespace sotc_native
             for (const ScrollRow &r : job.scrolls)
                 pm.at.push_back(r.at);
         }
-        }
-        static const bool check = ps2_diag::env("SOTC_SCROLL_CHECK") != nullptr;
-        if (check)
-        {
-            std::vector<ScrollRow> ref;
-            hookScrollRows(plan, job.header, ref);
-            bool same = ref.size() == job.scrolls.size();
-            for (size_t i = 0; same && i < ref.size(); ++i)
-                same = ref[i].at == job.scrolls[i].at && ref[i].w0 == job.scrolls[i].w0 && ref[i].w1 == job.scrolls[i].w1;
-            ++g_scrollChecks;
-            g_scrollDiffer += !same;
-            static uint64_t told = ~0ull;
-            if (g_frame % 600u == 0u && told != g_frame)
-            {
-                told = g_frame;
-                std::fprintf(stderr, "[scroll-check] frame %llu: %llu draws compared, %llu differ\n", (unsigned long long)g_frame, (unsigned long long)g_scrollChecks,
-                             (unsigned long long)g_scrollDiffer);
-            }
         }
     }
 
@@ -13142,47 +10253,18 @@ namespace sotc_native
         // Round 72: job `seq` run (by the token's holder); its slot must hold
         // it and it must not have run (counted, the [mdslane] help line).
         std::atomic<uint64_t> g_orderErrors{0};
-        // SOTC_LANE_HELP_CHECK=1 (checking): at each hand-over the game
-        // thread first runs every job before it, then runs the new job on a
-        // copy as the lane would at once (its memory put back after) and
-        // keeps a digest of its results: the register, the out-of-view
-        // decision, the parts and what it wrote (the part table's +0x2c
-        // words, the layer cache, the flag). When the job really runs later
-        // (a join's help, the hook worker, the lane: whoever has the token)
-        // the same digest is made and compared: a job whose results depend
-        // on when or where it runs would differ.
-        bool g_check = false;
-        struct Digest
-        {
-            uint64_t part[5] = {};
-            bool operator!=(const Digest &o) const { return !A9_MEMEQ(part, o.part, sizeof(part)); }
-        };
-        Digest g_checkDigest[kRing];
-        bool g_checkHave[kRing] = {};
-        std::atomic<uint64_t> g_checks{0}, g_checkDiffer{0};
-        Digest checkDigest(const Job &j);
         inline void runSeq(uint64_t seq)
         {
             Job &j = g_ring[seq % kRing];
             if (j.seq != seq || g_done.load(std::memory_order_relaxed) != seq)
                 g_orderErrors.fetch_add(1, std::memory_order_relaxed);
             run(j);
-            if (g_check && g_checkHave[seq % kRing])
-            {
-                g_checkHave[seq % kRing] = false;
-                g_checks.fetch_add(1, std::memory_order_relaxed);
-                const Digest now = checkDigest(j), then = g_checkDigest[seq % kRing];
-                if (now != then && g_checkDiffer.fetch_add(1, std::memory_order_relaxed) < 20u)
-                    std::fprintf(stderr, "[mdslane] help check: job %llu instance %08x table %08x DIFFERS from its run at the hand-over (parts: clip %d decision %d tree %d cache %d flag %d), run by %s; chained %d clip in %06x\n",
-                                 (unsigned long long)seq, j.instance, j.table, now.part[0] != then.part[0], now.part[1] != then.part[1], now.part[2] != then.part[2],
-                                 now.part[3] != then.part[3], now.part[4] != then.part[4],
-                                 hookjobs::t_hookWorker ? "the hook worker" : g_helpWanted.load(std::memory_order_relaxed) ? "a join" : "the lane", j.chained ? 1 : 0, j.in.clipIn);
-            }
         }
 
         void loop()
         {
             native_renderer::threads::place(native_renderer::threads::kLane);
+            ps2_hang::iam(ps2_hang::kLane); // round HW1
             ThreadNaming::SetCurrentThreadName("mdslane");
             static const uint32_t delayUs = std::getenv("SOTC_MDS_LANE_DELAY_US") ? static_cast<uint32_t>(std::atoi(std::getenv("SOTC_MDS_LANE_DELAY_US"))) : 0u;
             for (;;)
@@ -13382,7 +10464,6 @@ namespace sotc_native
             {
                 g_switch = !std::getenv("SOTC_MDS_LANE") || std::atoi(std::getenv("SOTC_MDS_LANE")) != 0;
                 g_verify = ps2_diag::env("SOTC_MDS_LANE_VERIFY") != nullptr;
-                g_check = ps2_diag::env("SOTC_LANE_HELP_CHECK") != nullptr;
                 g_help.store(std::getenv("SOTC_LANE_HELP") ? std::atoi(std::getenv("SOTC_LANE_HELP")) & 3 : 3, std::memory_order_relaxed);
                 std::fprintf(stderr, "[mdslane] help (SOTC_LANE_HELP): %d (bit 0 the game thread's joins run the jobs left, bit 1 the hook worker runs the ones its models need)\n",
                              g_help.load(std::memory_order_relaxed));
@@ -13406,10 +10487,9 @@ namespace sotc_native
                 for (int k = 0; k < kJSites && n > 0 && n < static_cast<int>(sizeof(line)); ++k)
                     n += std::snprintf(line + n, sizeof(line) - n, " %s %llu", kJoinNames[k], (unsigned long long)g_joinCount[k]);
                 std::fprintf(stderr, "%s\n", line);
-                std::fprintf(stderr, "[mdslane] help: the game thread's joins ran %llu jobs in %llu joins (%.2f ms), the hook worker %llu jobs; out of order %llu; check %llu jobs, %llu differ\n",
+                std::fprintf(stderr, "[mdslane] help: the game thread's joins ran %llu jobs in %llu joins (%.2f ms), the hook worker %llu jobs; out of order %llu\n",
                              (unsigned long long)g_helpJobs600, (unsigned long long)g_helpJoins600, g_helpUs600 / 1000.0,
-                             (unsigned long long)g_workerHelpJobs.exchange(0, std::memory_order_relaxed), (unsigned long long)g_orderErrors.load(std::memory_order_relaxed),
-                             (unsigned long long)g_checks.load(std::memory_order_relaxed), (unsigned long long)g_checkDiffer.load(std::memory_order_relaxed));
+                             (unsigned long long)g_workerHelpJobs.exchange(0, std::memory_order_relaxed), (unsigned long long)g_orderErrors.load(std::memory_order_relaxed));
                 g_helpJobs600 = g_helpJoins600 = g_helpUs600 = 0;
                 if (g_verify)
                     std::fprintf(stderr, "[mdslane] verify: %llu jobs made both ways, %llu differ (memory, CLIP); decisions %llu, %llu differ; CLIP records %llu checked, %llu differ\n",
@@ -13449,11 +10529,8 @@ namespace sotc_native
             }
             return j;
         }
-        void checkAtPush();
         void push(R5900Context *ctx)
         {
-            if (g_check)
-                checkAtPush();
             sotc_decomp::LazyClip &c = sotc_decomp::g_lazyClip;
             c.ctx = ctx;
             c.pending = true;
@@ -13513,67 +10590,6 @@ namespace sotc_native
             std::memcpy(ram + cache, s.cache.data(), s.cache.size());
             std::memcpy(ram + 0x1186294u, &s.flag, 4);
         }
-
-        // Round 72's check (SOTC_LANE_HELP_CHECK), above.
-        // Its parts (8 bits each in the digest): the register, the decision
-        // and parts, the part tree's +0x2c words (the nodes reached from the
-        // root by the 0x20 / 0x24 links, as the walks go), the layer cache,
-        // the flag.
-        Digest checkDigest(const Job &j)
-        {
-            Digest d;
-            uint64_t *const part = d.part;
-            const auto mix = [](uint64_t &h, uint64_t v) { h = (h ^ v) * 1099511628211ull + 1u; };
-            mix(part[0], j.in.clipOut);
-            mix(part[1], j.skip ? 1u : 0u);
-            mix(part[1], j.parts.size());
-            for (uint8_t p : j.parts)
-                mix(part[1], p);
-            if (j.table && j.table < PS2_RAM_SIZE - 4096u * 0x30u)
-            {
-                static std::vector<uint32_t> stack;
-                static std::vector<uint8_t> seen;
-                seen.assign(4096u, 0u);
-                stack.assign(1u, 0u);
-                uint32_t budget = 4096u;
-                while (!stack.empty() && budget--)
-                {
-                    const uint32_t i = stack.back();
-                    stack.pop_back();
-                    if (i >= 4096u || seen[i])
-                        continue;
-                    seen[i] = 1u;
-                    const uint32_t node = j.table + i * 0x30u;
-                    mix(part[2], (static_cast<uint64_t>(i) << 32) | word(node + 0x2Cu));
-                    for (uint32_t link : {0x20u, 0x24u})
-                        if (word(node + link) != 0xFFFFFFFFu)
-                            stack.push_back(word(node + link));
-                }
-            }
-            if (j.in.cache && j.in.cache < PS2_RAM_SIZE - 256u)
-                for (uint32_t a = 0; a < 256u; a += 4u)
-                    mix(part[3], word(j.in.cache + a));
-            mix(part[4], word(0x1186294u));
-            return d;
-        }
-        void checkAtPush()
-        {
-            // Every job before it run first (here, with the token).
-            g_helpWanted.store(true, std::memory_order_seq_cst);
-            while (g_done.load(std::memory_order_acquire) != g_pushed)
-                if (!runTo(g_pushed))
-                    std::this_thread::yield();
-            g_helpWanted.store(false, std::memory_order_seq_cst);
-            Job copy = g_ring[g_pushed % kRing];
-            static Snap pre;
-            snap(pre, copy.table, copy.in.cache);
-            const uint32_t lastClip = g_lastClipOut;
-            run(copy);
-            g_checkDigest[g_pushed % kRing] = checkDigest(copy);
-            g_checkHave[g_pushed % kRing] = true;
-            unsnap(pre, copy.table, copy.in.cache);
-            g_lastClipOut = lastClip;
-        }
     }
 
     // Round X3 (x3_draw.h kWakePart): the draw loop's end: a hook worker / lane left asleep with hand-overs pending woken.
@@ -13584,7 +10600,7 @@ namespace sotc_native
         mdslane::x3Flush();
     }
 
-    // ---- Round DT1 (docs/decomp_dt1.md; SOTC_DT1=1, off by default): modelDisp's per-draw host part off the game thread ----
+    // ---- Round DT1 (docs/decomp_dt1.md; on by default since round F1, SOTC_DT1=0 the kill switch): modelDisp's per-draw host part off the game thread ----
     //
     // arch_plan item 1, phase 1, the model path's first cut. With the lane on (round 61), the game thread's part of each
     // model hook after the frame change was still ~15 k cycles on the console (P3 / wx brackets: modelDisp's self 1.06 M a
@@ -13604,39 +10620,28 @@ namespace sotc_native
     // start) drains the records first, and the kick drains them (its palette list, its join flag; the records read the
     // frame's guest state, which the next frame's logic may change after the kick). The lane is idle in a DT1 frame.
     //
-    // SOTC_DT1_CHECK=1: at one hook every SOTC_DT1_CHECK_EVERY (default 40) from frame SOTC_DT1_CHECK_FROM, on the game thread
-    // with the records drained: the old code (the hook's lines, the lane's job run inline) and the DT1 record path on one
-    // state, the job compared field by field, the CLIP register, and every guest word either leg wrote (one 32 MB copy; only
-    // the words the first leg changed are put back). SOTC_DT1_CHECK_CONTROL=1: the old code in both legs. SOTC_DT1_VERIFY=1:
-    // the guest inputs the worker reads after the hook (the chain's tags, lights and palette packet, the header's lists, the
-    // globals) hashed at the hook and again when the record is made. SOTC_DT1_LOG=<frames> (default 600): [dt1] lines.
+    // SOTC_DT1_VERIFY=1: the guest inputs the worker reads after the hook (the chain's tags, lights and palette packet, the header's lists, the
+    // globals) hashed at the hook and again when the record is made. SOTC_DT1_LOG=<frames> (round F1: default 0, none): [dt1]
+    // lines. Round F1: DT1 on with no env (SOTC_DT1=0 the kill switch, read in every build); its knobs are constants: the
+    // worker pinned to core 1 at priority 140, the palette copied at the hook, no wake-ups from the hook.
     uint64_t modelDispInputsOf(uint32_t own, uint32_t header);
     namespace dt1
     {
         signed char g_on = -1;
-        bool g_check = false, g_control = false, g_verify = false, g_pin = true, g_paletteAtHook = true, g_wake = false, g_skipEnv = false;
-        uint64_t g_checkFrom = 0, g_checkEvery = 40;
-        uint32_t g_log = 600;
+        bool g_verify = false, g_skipEnv = false;
+        constexpr bool g_pin = true, g_paletteAtHook = true, g_wake = false; // round F1: constants (the PIN / PALETTE / WAKE knobs are gone)
+        constexpr int kWorkerPrio = 140;                                     // round F1: a constant (SOTC_DT1_PRIO is gone)
+        uint32_t g_log = 0;
         void readEnv()
         {
-            const char *e = std::getenv("SOTC_DT1");
-            g_on = (e && e[0] == '1') ? 1 : 0;
-            g_check = (e = std::getenv("SOTC_DT1_CHECK")) && e[0] == '1';
-            g_control = (e = std::getenv("SOTC_DT1_CHECK_CONTROL")) && e[0] == '1';
-            g_verify = (e = std::getenv("SOTC_DT1_VERIFY")) && e[0] == '1';
-            g_pin = !((e = std::getenv("SOTC_DT1_PIN")) && e[0] == '0');
-            g_paletteAtHook = !((e = std::getenv("SOTC_DT1_PALETTE")) && e[0] == 'w'); // SOTC_DT1_PALETTE=worker: the copy in the record's make
-            g_wake = (e = std::getenv("SOTC_DT1_WAKE")) && e[0] == '1'; // 1: the hook wakes a sleeping worker (p3's batched wake-ups)
-            g_skipEnv = std::getenv("SOTC_NATIVE_SKIP") != nullptr; // (modelDispHook's debugging skip: the old path)
-            if ((e = std::getenv("SOTC_DT1_CHECK_FROM")))
-                g_checkFrom = std::strtoull(e, nullptr, 10);
-            if ((e = std::getenv("SOTC_DT1_CHECK_EVERY")))
-                g_checkEvery = std::max<uint64_t>(1u, std::strtoull(e, nullptr, 10));
-            if ((e = std::getenv("SOTC_DT1_LOG")))
+            const char *e = std::getenv("SOTC_DT1"); // the kill switch
+            g_on = (e && e[0] == '0') ? 0 : 1;
+            g_verify = (e = ps2_diag::env("SOTC_DT1_VERIFY")) && e[0] == '1';
+            g_skipEnv = ps2_diag::env("SOTC_NATIVE_SKIP") != nullptr; // (modelDispHook's debugging skip: the old path)
+            if ((e = ps2_diag::env("SOTC_DT1_LOG")))
                 g_log = static_cast<uint32_t>(std::strtoul(e, nullptr, 10));
             if (g_on)
-                std::fprintf(stderr, "[dt1] on: check %d (from frame %llu, every %llu hooks, control %d) verify %d pin %d log %u palette at the %s, wake-ups %d\n", g_check ? 1 : 0,
-                             static_cast<unsigned long long>(g_checkFrom), static_cast<unsigned long long>(g_checkEvery), g_control ? 1 : 0, g_verify ? 1 : 0,
+                std::fprintf(stderr, "[dt1] on: verify %d pin %d log %u palette at the %s, wake-ups %d\n", g_verify ? 1 : 0,
                              g_pin ? 1 : 0, g_log, g_paletteAtHook ? "hook" : "worker", g_wake ? 1 : 0);
         }
         inline bool on()
@@ -13659,6 +10664,7 @@ namespace sotc_native
             float model[16] = {}, camera[16] = {}, projection[16] = {};
             uint32_t boss = 0, cache = 0, fog = 0;
             float ripple0 = 0.0f, ripple1 = 0.0f, lodScale = 0.0f;
+            int32_t mirrorLevels = 0; // round W1
             uint32_t slot = 0;          // the hook ring's index of its job (the verify's copy hash)
             HookJob *hook = nullptr;    // its job (none: the hook hands no job over; the state still runs)
             uint64_t inputs = 0;        // SOTC_DT1_VERIFY
@@ -13682,7 +10688,6 @@ namespace sotc_native
             uint64_t hooks = 0, records = 0, jobs = 0, noJob = 0, skipped = 0;
             uint64_t drains = 0, drainWaits = 0, drainUs = 0, gameMade = 0;
             uint64_t verified = 0, verifyDiffer = 0, verifyPart[4] = {};
-            uint64_t checks = 0, bad = 0, voided = 0, words = 0, unrepeatable = 0, checkNoJob = 0;
             uint64_t ringDrains = 0;
         };
         Stats g_st;
@@ -13724,7 +10729,7 @@ namespace sotc_native
         }
 
         // A record made: the plan, the lane's state, the job's fields (the worker's, or a helper's holding the token).
-        // `out` is the job to fill (the record's own, or the check's), `planOut` / `clipOut` the check's.
+        // `out` is the job to fill (the record's own).
         void make(const Rec &r, ModelDispJob *out, mdslane::Job &lj)
         {
             const uint32_t h = r.header;
@@ -13789,6 +10794,7 @@ namespace sotc_native
             std::memcpy(job.projection, r.projection, sizeof(job.projection));
             job.ripple[0] = r.ripple0;
             job.ripple[1] = r.ripple1;
+            job.mirrorLevels = r.mirrorLevels;
             job.lodScale = r.lodScale;
             if (hookjobs::g_on && g_kickDefer)
                 hookScrolls(job);
@@ -13843,6 +10849,19 @@ namespace sotc_native
             }
         }
 
+        // Round HW1 (docs/decomp_hw1.md): a worker's wait gives its core away. std::this_thread::yield() is empty in the Vita's
+        // libstdc++ (no _GLIBCXX_USE_SCHED_YIELD), so waitDone and the loop below ran on at priority 150 / 140, and the Vita
+        // keeps the higher priority running. The freeze: the hook worker, moved onto core 2 in the middle of the render
+        // thread's malloc / free (191, core 2 alone), waited here for a record; the DT1 worker making that record waited for
+        // the heap's lock; the render thread, which held it, never ran again; every other thread stopped at its next malloc.
+        inline void giveWay()
+        {
+#if defined(__vita__)
+            sceKernelDelayThread(50);
+#else
+            std::this_thread::yield();
+#endif
+        }
         // Records up to `end` made by the caller when the token is free (false: someone else holds it). The worker and the
         // hook worker give the token up after a record when the game thread wants it (g_helpWanted).
         bool runTo(uint64_t end, uint64_t *made)
@@ -13869,17 +10888,16 @@ namespace sotc_native
         {
             native_renderer::threads::place(native_renderer::threads::kLane);
 #if defined(__vita__)
-            // Core 1 (arch_plan item 1: never core 2, the render thread's). SOTC_DT1_PIN=0: the lane's cores 1-2.
+            // Core 1 (arch_plan item 1: never core 2, the render thread's).
             if (g_pin)
             {
                 const int rc = sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1);
                 std::fprintf(stderr, "[dt1] worker on core 1 (rc %d)\n", rc);
             }
             // The hook worker waits for the records (and the kick drains them): above the hook worker's priority (150), as
-            // round 91's guest worker (140). SOTC_DT1_PRIO=<64..191>; 0: the lane's (the default).
+            // round 91's guest worker (140).
             {
-                const char *e = std::getenv("SOTC_DT1_PRIO");
-                const int prio = e ? std::atoi(e) : 140;
+                constexpr int prio = kWorkerPrio;
                 if (prio >= 64 && prio <= 191)
                 {
                     const int rc = sceKernelChangeThreadPriority(sceKernelGetThreadId(), prio);
@@ -13888,6 +10906,7 @@ namespace sotc_native
             }
 #endif
             ThreadNaming::SetCurrentThreadName("dt1");
+            ps2_hang::iam(ps2_hang::kDt1); // round HW1
             ::sotc_prof::t_offGameThread = true;
             uint32_t idle = 0; // polls in a row without a record (SOTC_DT1_WAKE=0)
             for (;;)
@@ -13920,15 +10939,17 @@ namespace sotc_native
                 }
                 if (g_helpWanted.load(std::memory_order_seq_cst))
                 {
-                    std::this_thread::yield();
+                    giveWay();
                     continue;
                 }
                 idle = 0;
                 uint64_t made = 0;
+                ps2_hang::mark(ps2_hang::kDt1, "makes records");
                 if (runTo(pushed, &made))
                     g_workerMade.fetch_add(made, std::memory_order_relaxed);
                 else
-                    std::this_thread::yield();
+                    giveWay();
+                ps2_hang::mark(ps2_hang::kDt1, "looks for records");
             }
         }
         void start()
@@ -14011,333 +11032,7 @@ namespace sotc_native
                     continue;
                 }
                 if (spin >= 256u)
-                    std::this_thread::yield();
-            }
-        }
-
-        // ---- the check (SOTC_DT1_CHECK) ----
-        uint8_t *g_snap = nullptr;
-        bool g_snapFailed = false;
-        std::vector<uint32_t> g_diffAt, g_diffA, g_diffB, g_atB;
-        constexpr uint32_t kVBlankCount = 0x001E1314u, kVBlankCount2 = 0x001E133Cu;
-        uint64_t vblanks()
-        {
-            uint32_t a, b;
-            std::memcpy(&a, g_ram + kVBlankCount, 4);
-            std::memcpy(&b, g_ram + kVBlankCount2, 4);
-            return static_cast<uint64_t>(a) << 32 | b;
-        }
-        // The words that differ from the copy (8-byte steps, then the two words).
-        template <typename Fn>
-        void forDiff(Fn fn)
-        {
-            const uint8_t *ram = g_ram;
-            for (uint32_t a = 0; a < PS2_RAM_SIZE; a += 64u)
-            {
-                if (std::memcmp(ram + a, g_snap + a, 64u) == 0)
-                    continue;
-                for (uint32_t w = a; w < a + 64u; w += 4u)
-                {
-                    uint32_t x, y;
-                    std::memcpy(&x, ram + w, 4);
-                    std::memcpy(&y, g_snap + w, 4);
-                    if (x != y)
-                        fn(w);
-                }
-            }
-        }
-        void putWord(uint32_t w, uint32_t v) { std::memcpy(const_cast<uint8_t *>(g_ram) + w, &v, 4); }
-        uint32_t getWord(uint32_t w)
-        {
-            uint32_t v;
-            std::memcpy(&v, g_ram + w, 4);
-            return v;
-        }
-
-        // The old code for this hook (modelDispHook's lines from the plan to the hand-over, lean, the lane on; the lane's job
-        // run inline, as its token holder would run it): every input read from guest memory now, as the hook read it.
-        void oldLeg(const Rec &r, ModelDispJob *out, mdslane::Job &lj)
-        {
-            const uint32_t instance = r.instance, matrix = r.matrix;
-            float model[16];
-            guestBlock(matrix, 64u, model);
-            float camera[16], clip[16];
-            guestBlock(g_cameraContext + 0x5A0u, 64u, camera);
-            for (int c = 0; c < 4; ++c)
-                for (int rr = 0; rr < 4; ++rr)
-                {
-                    float sum = 0.0f;
-                    for (int k = 0; k < 4; ++k)
-                        sum += camera[k * 4 + rr] * model[c * 4 + k];
-                    clip[c * 4 + rr] = sum;
-                }
-            const bool planOn = g_planOn && native_renderer::tuning().fastHooks && g_surfaceMemo && native_renderer::tuning().packetQuickCheck;
-            ModelPlan *gamePlan = nullptr;
-            if (planOn)
-            {
-                const uint32_t h = word(word(instance) + 0x20u);
-                uint64_t lw;
-                std::memcpy(&lw, g_ram + ((instance + 0x250u) & 0x1FFFFF8u), 8);
-                uint32_t l = gameLodRaw(lw);
-                if ((word(h + 0x18u) & 1u) && l >= word(h + 0x1Cu) && word(h + 0x1Cu) != 0u)
-                    l = word(h + 0x1Cu) - 1u;
-                gamePlan = modelPlan(h, l);
-                ++g_planStats.uses;
-            }
-            {
-                const uint32_t h = word(word(instance) + 0x20u);
-                uint64_t lw;
-                std::memcpy(&lw, g_ram + ((instance + 0x250u) & 0x1FFFFF8u), 8);
-                uint32_t gl = gameLodRaw(lw);
-                if ((word(h + 0x18u) & 1u) && gl >= word(h + 0x1Cu) && word(h + 0x1Cu) != 0u)
-                    gl = word(h + 0x1Cu) - 1u;
-                uint32_t l = gl;
-                if (const int finer = static_cast<int>(native_renderer::tuning().modelDetail + 0.5f); finer > 0 && l > 0u)
-                {
-                    l = finer >= 2 ? 0u : l - 1u;
-                    if (word(h + 0x30u + l * 4u) == 0u && word(h + 0x30u + gl * 4u) != 0u)
-                        l = gl;
-                }
-                lj.instance = instance;
-                lj.table = word(h + 0x30u + l * 4u);
-                lj.useGame = l == gl;
-                std::memcpy(lj.clip, clip, sizeof(lj.clip));
-                lj.partCulled = (word(h + 0x18u) & 1u) == 0u && word(h + 0x54u) != 1u;
-                std::memcpy(lj.model, model, sizeof(lj.model));
-                lj.plan = gamePlan;
-                MdsIn &in = lj.in;
-                in.lane = true;
-                in.header = h;
-                in.lodWord = lw;
-                guestBlock(g_cameraContext + 0x5A0u, 64u, in.camera);
-                in.fading = 0.0f < real(instance + 0x244u);
-                in.boss = word(0x1186290u);
-                in.cache = word(0x118BFC8u);
-                in.fog = word(0x1186328u);
-                if (s10LaneSkipsCache())
-                    in.cache = 0u;
-                // (mdslane::take: the register as the record took it at this hook; the check runs right there)
-                lj.chained = r.chained;
-                lj.known = r.known;
-                lj.shifts = r.shifts;
-                if (!r.chained)
-                    in.clipIn = r.clipIn;
-                mdslane::run(lj);
-            }
-            const uint32_t header = word(word(instance) + 0x20u);
-            const bool fading = real(instance + 0x244u) > 0.0f;
-            float opacity = 1.0f - real(instance + 0x244u);
-            if (word(header + 0xCu) != 0u)
-                opacity *= 1.0f - real(instance + 0x248u);
-            if (!(opacity > 0.0f) || !out)
-                return;
-            opacity = std::min(opacity, 1.0f);
-            uint64_t lodWord;
-            std::memcpy(&lodWord, g_ram + ((instance + 0x250u) & 0x1FFFFF8u), 8);
-            uint32_t lod = gameLodRaw(lodWord);
-            if ((word(header + 0x18u) & 1u) && lod >= word(header + 0x1Cu) && word(header + 0x1Cu) != 0u)
-                lod = word(header + 0x1Cu) - 1u;
-            const uint32_t gameLod = lod;
-            if (const int finer = static_cast<int>(native_renderer::tuning().modelDetail + 0.5f); finer > 0 && lod > 0u)
-            {
-                lod = finer >= 2 ? 0u : lod - 1u;
-                if (word(header + 0x30u + lod * 4u) == 0u && word(header + 0x30u + gameLod * 4u) != 0u)
-                    lod = gameLod;
-            }
-            const uint32_t table = word(header + 0x30u + lod * 4u);
-            const bool partCulled = (word(header + 0x18u) & 1u) == 0u && word(header + 0x54u) != 1u;
-            if (partCulled && table == 0u)
-                return;
-            ModelDispJob &job = *out;
-            job.lane = false;
-            job.laneSeq = 0;
-            job.partVisible.swap(lj.parts);
-            job.dt1Skip = lj.skip;
-            job.instance = instance;
-            job.matrix = matrix;
-            job.header = header;
-            job.table = table;
-            job.lod = lod;
-            job.gameLod = gameLod;
-            job.fading = fading;
-            job.partCulled = partCulled;
-            job.opacity = opacity;
-            job.planOn = planOn;
-            job.plan = planOn ? (lod == gameLod ? gamePlan : modelPlan(header, lod)) : nullptr;
-            std::memcpy(job.clip, clip, sizeof(clip));
-            guestBlock(g_cameraContext + 0x40u, 64u, job.projection);
-            job.ripple[0] = real(0x0118C030u);
-            job.ripple[1] = static_cast<float>(static_cast<int32_t>(word(0x01192090u)));
-            job.lodScale = real(0x0118C180u);
-            if (hookjobs::g_on && g_kickDefer)
-                hookScrolls(job);
-            else
-            {
-                job.scrolls.clear();
-                job.scrollsTaken = false;
-            }
-            const uint32_t own = word(instance + 0xCu);
-            job.own = own;
-            uint32_t lo = 0, hi = 0, ret = 0, bytes = 0;
-            job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
-            job.paletteDeferred = mdslane::g_frameOn;
-            job.paletteLo = lo, job.paletteHi = hi;
-            if (!job.hasPalette)
-                job.palette.clear();
-            guestBlock(own + 0x10u, 128u, job.lights);
-        }
-
-        inline uint32_t fb(float f)
-        {
-            uint32_t b;
-            std::memcpy(&b, &f, 4);
-            return b;
-        }
-        // The two legs' jobs, field by field: the first differing field's name (nullptr: the same).
-        const char *jobDiff(const ModelDispJob &a, const ModelDispJob &b)
-        {
-            if (a.instance != b.instance) return "instance";
-            if (a.matrix != b.matrix) return "matrix";
-            if (a.header != b.header) return "header";
-            if (a.table != b.table) return "table";
-            if (a.lod != b.lod || a.gameLod != b.gameLod) return "lod";
-            if (a.own != b.own) return "own";
-            if (fb(a.lodScale) != fb(b.lodScale)) return "lodScale";
-            if (a.fading != b.fading || a.partCulled != b.partCulled || a.planOn != b.planOn) return "flags";
-            if (fb(a.opacity) != fb(b.opacity)) return "opacity";
-            if (std::memcmp(a.clip, b.clip, sizeof(a.clip)) != 0) return "clip";
-            if (std::memcmp(a.projection, b.projection, sizeof(a.projection)) != 0) return "projection";
-            if (std::memcmp(a.ripple, b.ripple, sizeof(a.ripple)) != 0) return "ripple";
-            if (a.plan != b.plan) return "plan";
-            if (a.scrollsTaken != b.scrollsTaken || a.scrolls.size() != b.scrolls.size()) return "scrolls";
-            for (size_t i = 0; i < a.scrolls.size(); ++i)
-                if (a.scrolls[i].at != b.scrolls[i].at || a.scrolls[i].w0 != b.scrolls[i].w0 || a.scrolls[i].w1 != b.scrolls[i].w1)
-                    return "scroll row";
-            if (a.dt1Skip != b.dt1Skip) return "out of view";
-            if (a.partVisible != b.partVisible) return "parts";
-            if (a.hasPalette != b.hasPalette || a.paletteDeferred != b.paletteDeferred) return "palette flags";
-            if (a.hasPalette && (a.paletteLo != b.paletteLo || a.paletteHi != b.paletteHi)) return "palette range";
-            if (a.palette.size() != b.palette.size() || (!a.palette.empty() && std::memcmp(a.palette.data(), b.palette.data(), a.palette.size() * 4u) != 0))
-                return "palette";
-            if (std::memcmp(a.lights, b.lights, sizeof(a.lights)) != 0) return "lights";
-            return nullptr;
-        }
-
-        // One hook checked (the game thread, the records drained, no other thread making a record): the old code, then the
-        // record path on the same state; the job, the CLIP register and every guest word either leg wrote compared. The
-        // state is left as the record path left it, its job is the hook's (`out`: the hook ring's slot, or none).
-        void check(const Rec &r, ModelDispJob *out)
-        {
-            if (!g_snap && !g_snapFailed)
-            {
-                g_snap = static_cast<uint8_t *>(std::malloc(PS2_RAM_SIZE));
-                g_snapFailed = g_snap == nullptr;
-                if (g_snapFailed)
-                    std::fprintf(stderr, "[dt1chk] no memory for the RAM copy: checks off\n");
-            }
-            static ModelDispJob jobA, jobB;
-            static mdslane::Job laneA, laneB;
-            if (!g_snap)
-            {
-                make(r, out, g_laneJob);
-                return;
-            }
-            const uint32_t clip0 = mdslane::g_lastClipOut;
-            std::memcpy(g_snap, g_ram, PS2_RAM_SIZE);
-            const uint64_t vb0 = vblanks();
-            // leg A: the old code
-            oldLeg(r, r.noJob ? nullptr : &jobA, laneA);
-            const uint32_t clipA = mdslane::g_lastClipOut;
-            g_diffAt.clear();
-            g_diffA.clear();
-            forDiff([&](uint32_t w) { g_diffAt.push_back(w), g_diffA.push_back(getWord(w)); });
-            for (uint32_t w : g_diffAt)
-                std::memcpy(const_cast<uint8_t *>(g_ram) + w, g_snap + w, 4);
-            mdslane::g_lastClipOut = clip0;
-            // leg B: the record (or the old code again: the control run)
-            ModelDispJob &b = out ? *out : jobB;
-            if (g_control)
-                oldLeg(r, r.noJob ? nullptr : &b, laneB);
-            else
-                make(r, r.noJob ? nullptr : &b, laneB);
-            const uint32_t clipB = mdslane::g_lastClipOut;
-            if (vblanks() != vb0)
-            {
-                if (g_st.voided++ < 20u)
-                    std::fprintf(stderr, "[dt1chk] check void (frame %llu): the VBlank count moved\n", static_cast<unsigned long long>(g_frame));
-                return;
-            }
-            ++g_st.checks;
-            g_st.checkNoJob += r.noJob;
-            const char *bad = nullptr;
-            if (!r.noJob)
-                bad = jobDiff(jobA, b);
-            if (!bad && clipA != clipB)
-                bad = "CLIP register";
-            // The guest words: either leg's writes, the same values (words another thread wrote while a leg ran are told
-            // apart by a repeat of the first leg, below).
-            g_atB.clear();
-            g_diffB.clear();
-            forDiff([&](uint32_t w) { g_atB.push_back(w), g_diffB.push_back(getWord(w)); });
-            g_st.words += g_diffAt.size();
-            uint32_t badAt = 0, va = 0, vbv = 0;
-            bool ramBad = g_atB != g_diffAt || g_diffB != g_diffA;
-            if (ramBad)
-            {
-                // Repeat probe: back to the copy, the first leg again; a word whose first-leg value it does not repeat was
-                // written by another thread: not a mismatch. Then the record path's state put back (the hook's job is `out`'s).
-                std::vector<uint32_t> at2, v2;
-                for (uint32_t w : g_atB)
-                    std::memcpy(const_cast<uint8_t *>(g_ram) + w, g_snap + w, 4);
-                mdslane::g_lastClipOut = clip0;
-                oldLeg(r, nullptr, laneA);
-                forDiff([&](uint32_t w) { at2.push_back(w), v2.push_back(getWord(w)); });
-                for (uint32_t w : at2)
-                    std::memcpy(const_cast<uint8_t *>(g_ram) + w, g_snap + w, 4);
-                auto valueIn = [](const std::vector<uint32_t> &at, const std::vector<uint32_t> &v, uint32_t w, bool &has) -> uint32_t
-                {
-                    const auto it = std::lower_bound(at.begin(), at.end(), w);
-                    has = it != at.end() && *it == w;
-                    return has ? v[static_cast<size_t>(it - at.begin())] : 0u;
-                };
-                ramBad = false;
-                std::vector<uint32_t> all(g_diffAt);
-                all.insert(all.end(), g_atB.begin(), g_atB.end());
-                std::sort(all.begin(), all.end());
-                all.erase(std::unique(all.begin(), all.end()), all.end());
-                for (uint32_t w : all)
-                {
-                    bool hA, hB, h2;
-                    const uint32_t a = valueIn(g_diffAt, g_diffA, w, hA), bb = valueIn(g_atB, g_diffB, w, hB), a2 = valueIn(at2, v2, w, h2);
-                    uint32_t snapV;
-                    std::memcpy(&snapV, g_snap + w, 4);
-                    const uint32_t va1 = hA ? a : snapV, vb1 = hB ? bb : snapV, va2 = h2 ? a2 : snapV;
-                    if (va1 == vb1)
-                        continue;
-                    if (va1 != va2)
-                    {
-                        ++g_st.unrepeatable;
-                        continue;
-                    }
-                    ramBad = true;
-                    badAt = w, va = va1, vbv = vb1;
-                    break;
-                }
-                // the record path's writes back
-                mdslane::g_lastClipOut = clip0;
-                for (size_t i = 0; i < g_atB.size(); ++i)
-                    putWord(g_atB[i], g_diffB[i]);
-                mdslane::g_lastClipOut = clipB;
-            }
-            if (!bad && ramBad)
-                bad = "guest word";
-            if (bad)
-            {
-                ++g_st.bad;
-                if (g_st.bad <= 20u)
-                    std::fprintf(stderr, "[dt1chk] MISMATCH (check %llu, frame %llu): instance %08x header %08x %s: %s (at %08x: old %08x dt1 %08x; clip %06x / %06x)\n",
-                                 static_cast<unsigned long long>(g_st.checks), static_cast<unsigned long long>(g_frame), r.instance, r.header,
-                                 r.noJob ? "(no job)" : "", bad, badAt, va, vbv, clipA, clipB);
+                    giveWay();
             }
         }
 
@@ -14348,8 +11043,7 @@ namespace sotc_native
             const Stats &s = g_st;
             std::fprintf(stderr,
                          "[dt1] frame %llu: hooks %llu, records %llu (jobs %llu, no job %llu, out of view %llu), made by the worker %llu / the game thread %llu / the hook "
-                         "worker %llu (its waits %llu); drains %llu (waited %llu, %.2f ms, %.3f ms a frame), ring drains %llu; verify %llu, %llu differ (tags %llu lights %llu palette %llu header %llu); check %llu "
-                         "(no job %llu), %llu bad, %llu void, %llu words compared, %llu unrepeatable\n",
+                         "worker %llu (its waits %llu); drains %llu (waited %llu, %.2f ms, %.3f ms a frame), ring drains %llu; verify %llu, %llu differ (tags %llu lights %llu palette %llu header %llu)\n",
                          static_cast<unsigned long long>(g_frame), static_cast<unsigned long long>(s.hooks), static_cast<unsigned long long>(s.records),
                          static_cast<unsigned long long>(s.jobs), static_cast<unsigned long long>(s.noJob), static_cast<unsigned long long>(s.skipped),
                          static_cast<unsigned long long>(g_workerMade.load(std::memory_order_relaxed)), static_cast<unsigned long long>(s.gameMade),
@@ -14357,20 +11051,16 @@ namespace sotc_native
                          static_cast<unsigned long long>(s.drains), static_cast<unsigned long long>(s.drainWaits), s.drainUs / 1000.0,
                          s.drainUs / 1000.0 / std::max<double>(1.0, static_cast<double>(g_log)), static_cast<unsigned long long>(s.ringDrains),
                          static_cast<unsigned long long>(s.verified), static_cast<unsigned long long>(s.verifyDiffer), static_cast<unsigned long long>(s.verifyPart[0]),
-                         static_cast<unsigned long long>(s.verifyPart[1]), static_cast<unsigned long long>(s.verifyPart[2]), static_cast<unsigned long long>(s.verifyPart[3]),
-                         static_cast<unsigned long long>(s.checks),
-                         static_cast<unsigned long long>(s.checkNoJob), static_cast<unsigned long long>(s.bad), static_cast<unsigned long long>(s.voided),
-                         static_cast<unsigned long long>(s.words), static_cast<unsigned long long>(s.unrepeatable));
+                         static_cast<unsigned long long>(s.verifyPart[1]), static_cast<unsigned long long>(s.verifyPart[2]), static_cast<unsigned long long>(s.verifyPart[3]));
             g_st.drainUs = 0;
         }
 
         // The hook's switch: the lane's conditions (the hook worker on, lean) and none of the checks / tracers that read the
         // hook's own steps.
-        inline bool wanted(bool lean, bool leanCheck, bool leanStats, bool check, bool ps2Lists, bool viewChecks)
+        inline bool wanted(bool lean, bool leanStats, bool ps2Lists)
         {
-            return on() && hookjobs::g_on && mdslane::g_frameOn && lean && !leanCheck && !leanStats && !check && !ps2Lists && !viewChecks && !mdslane::g_verify &&
-                   !mdslane::g_check && !mdsTraceOn() && !s14hook::on(s14hook::kPalette) && !sotc_decomp::switchOn(sotc_decomp::kS16Plan) &&
-                   !sotc_decomp::p4moveOn() && !sotc_decomp::p3parOn() && !g_skipEnv;
+            return on() && hookjobs::g_on && mdslane::g_frameOn && lean && !leanStats && !ps2Lists && !mdslane::g_verify && !mdsTraceOn() &&
+                   !g_skipEnv;
         }
 
         // SOTC_P2BRACKET >= 3: the hook's game-thread part in four phases (the record and the CLIP chain, the draw decision,
@@ -14415,9 +11105,6 @@ namespace sotc_native
                 ++g_st.ringDrains;
                 drain(-2);
             }
-            const bool checking = g_check && g_frame >= g_checkFrom && g_st.hooks % g_checkEvery == 0u;
-            if (checking)
-                drain(-3);
             Rec &r = g_ring[g_pushed % kRing];
             r.seq = g_pushed;
             r.chained = c.pending;
@@ -14462,7 +11149,8 @@ namespace sotc_native
             {
                 r.own = word(instance + 0xCu);
                 guestBlock(g_cameraContext + 0x40u, 64u, r.projection);
-                r.ripple0 = real(0x0118C030u);
+                r.ripple0 = real(kRippleTime);
+                r.mirrorLevels = static_cast<int32_t>(word(kRippleTime - 0x30u)); // round W1: the blur levels (0x118c000)
                 r.ripple1 = static_cast<float>(static_cast<int32_t>(word(0x01192090u)));
                 r.lodScale = real(0x0118C180u);
                 if (g_verify)
@@ -14473,7 +11161,7 @@ namespace sotc_native
                 ph.next(2);
                 HookJob &hj = hookjobs::next();
                 hj.kind = kJobModel;
-                hj.model.dt1 = !checking;
+                hj.model.dt1 = true;
                 hj.model.dt1Seq = r.seq;
                 hj.model.dt1Skip = false;
                 r.hook = &hj;
@@ -14510,19 +11198,6 @@ namespace sotc_native
                     g_kickOwns.push_back(r.own);
             }
             ph.next(3);
-            if (checking)
-            {
-                // Made here, both ways, on one state (no record handed over: the records are drained, the order kept).
-                check(r, r.hook ? &r.hook->model : nullptr);
-                if (r.hook && hookjobs::g_verify)
-                {
-                    r.hook->model.inputs = modelDispInputs(r.hook->model);
-                    r.hook->model.runInputs = modelRunInputs(r.hook->model);
-                }
-                if (r.hook)
-                    hookjobs::push();
-                return;
-            }
             publish();
             if (r.hook)
                 hookjobs::push();
@@ -14534,47 +11209,38 @@ namespace sotc_native
     // still made at the hook's first call, as the statics' initialisers made them.
     struct MdhSwitches
     {
-        bool lean = false, leanCheck = false, leanStats = false, check = false, viewChecks = false;
+        bool lean = false, leanStats = false;
         uint32_t hideHeader = 0u, skipHeader = 0u;
         bool operator==(const MdhSwitches &o) const
         {
-            return lean == o.lean && leanCheck == o.leanCheck && leanStats == o.leanStats && check == o.check && viewChecks == o.viewChecks &&
-                   hideHeader == o.hideHeader && skipHeader == o.skipHeader;
+            return lean == o.lean && leanStats == o.leanStats && hideHeader == o.hideHeader && skipHeader == o.skipHeader;
         }
     };
     MdhSwitches readMdhSwitches()
     {
         MdhSwitches s;
         s.lean = !std::getenv("SOTC_HOOK_LEAN") || std::atoi(std::getenv("SOTC_HOOK_LEAN")) != 0;
-        s.leanCheck = ps2_diag::env("SOTC_HOOK_LEAN_CHECK") != nullptr;
-        s.leanStats = s.leanCheck || ps2_diag::env("SOTC_HOOK_LEAN_STATS") != nullptr;
-        s.check = ps2_diag::env("SOTC_MODELDISP_CHECK") != nullptr;
-        s.hideHeader = std::getenv("SOTC_HIDE_HEADER") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_HIDE_HEADER"), nullptr, 16)) : 0u;
-        s.viewChecks = ps2_diag::env("SOTC_VIEW_CHECK") != nullptr;
-        s.skipHeader = std::getenv("SOTC_NATIVE_SKIP") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_NATIVE_SKIP"), nullptr, 16)) : 0u;
+        s.leanStats = ps2_diag::env("SOTC_HOOK_LEAN_STATS") != nullptr;
+        s.hideHeader = ps2_diag::env("SOTC_HIDE_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_HIDE_HEADER"), nullptr, 16)) : 0u;
+        s.skipHeader = ps2_diag::env("SOTC_NATIVE_SKIP") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_NATIVE_SKIP"), nullptr, 16)) : 0u;
         return s;
     }
     MdhSwitches g_a9sMdh;
     ModelDispEnv g_a9sMdEnv;
     bool g_a9sMdhSeen = false;
     VuPalette g_a9sMdhNow;                 // (both paths: state kept from call to call; was a function-local static)
-    std::vector<uint8_t> g_a9sMdhPartsLean; // (both paths; was a function-local static)
     static const ::a9sweep::Hoist g_a9sMdhHoist([]
     {
         g_a9sMdh = readMdhSwitches();
         g_a9sMdEnv = ModelDispEnv();
         ::a9sweep::logNew("modelDispHook.lean", g_a9sMdh.lean);
-        ::a9sweep::logNew("modelDispHook.leanCheck", g_a9sMdh.leanCheck);
         ::a9sweep::logNew("modelDispHook.leanStats", g_a9sMdh.leanStats);
-        ::a9sweep::logNew("modelDispHook.check", g_a9sMdh.check);
-        ::a9sweep::logNew("modelDispHook.viewChecks", g_a9sMdh.viewChecks);
         ::a9sweep::logNew("modelDispHook.hideHeader", g_a9sMdh.hideHeader);
         ::a9sweep::logNew("modelDispHook.skipHeader", g_a9sMdh.skipHeader);
     });
 
     void modelDispHook(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        ++g_s4Emits;
         const bool a9s = ::a9sweep::on();
         // Round 132: the hook's phases as prof129 zones (0x2000 | phase; a
         // relaxed store each on the game thread, put back at the way out).
@@ -14595,12 +11261,12 @@ namespace sotc_native
         const uint32_t instance = GPR_U32(ctx, 4), matrix = GPR_U32(ctx, 5);
         float model[16];
 #if defined(SOTC_HOOK_ASM_LEAN)
-        constexpr bool lean = true, leanCheck = false, leanStats = false;
+        constexpr bool lean = true, leanStats = false;
 #else
-        bool lean, leanCheck, leanStats;
+        bool lean, leanStats;
         if (__builtin_expect(a9s, 1))
         {
-            lean = g_a9sMdh.lean, leanCheck = g_a9sMdh.leanCheck, leanStats = g_a9sMdh.leanStats;
+            lean = g_a9sMdh.lean, leanStats = g_a9sMdh.leanStats;
             if (__builtin_expect(!g_a9sMdhSeen, 0))
             {
                 g_a9sMdhSeen = true;
@@ -14611,9 +11277,8 @@ namespace sotc_native
         else
         {
             static const bool leanS = g_hookLean = !std::getenv("SOTC_HOOK_LEAN") || std::atoi(std::getenv("SOTC_HOOK_LEAN")) != 0;
-            static const bool leanCheckS = ps2_diag::env("SOTC_HOOK_LEAN_CHECK") != nullptr;
-            static const bool leanStatsS = g_leanStats.on = leanCheckS || ps2_diag::env("SOTC_HOOK_LEAN_STATS") != nullptr;
-            lean = leanS, leanCheck = leanCheckS, leanStats = leanStatsS;
+            static const bool leanStatsS = g_leanStats.on = ps2_diag::env("SOTC_HOOK_LEAN_STATS") != nullptr;
+            lean = leanS, leanStats = leanStatsS;
         }
 #endif
         g_leanStats.draws += leanStats;
@@ -14624,10 +11289,9 @@ namespace sotc_native
             {
                 told = g_frame;
                 const LeanStats &l = g_leanStats;
-                std::fprintf(stderr, "[hook-lean] frame %llu (%s): parts %llu checked, %llu differ; palette, lights and projection %llu checked, %llu differ | "
+                std::fprintf(stderr, "[hook-lean] frame %llu (%s): "
                              "draws %llu, second-walk nodes %llu, palette host bytes %llu, queued lines asked for %llu, dropped %llu\n",
-                             (unsigned long long)g_frame, lean ? "lean" : "round 31", (unsigned long long)l.partChecks, (unsigned long long)l.partDiffer,
-                             (unsigned long long)l.paletteChecks, (unsigned long long)l.paletteDiffer, (unsigned long long)l.draws, (unsigned long long)l.walkNodes,
+                             (unsigned long long)g_frame, lean ? "lean" : "round 31", (unsigned long long)l.draws, (unsigned long long)l.walkNodes,
                              (unsigned long long)l.paletteHostBytes, (unsigned long long)l.queuePumped, (unsigned long long)l.queueDropped);
             }
         }
@@ -14637,27 +11301,25 @@ namespace sotc_native
             for (int i = 0; i < 16; ++i)
                 model[i] = real(matrix + i * 4u);
         // The lists are built while the GS draws (the emulated picture shown).
-        const bool ps2Lists = native_renderer::tuning().ps2Lists || !GS::skipRaster();
-        const bool check = A9S_VAL(a9s, g_a9sMdh.check, bool, ps2_diag::env("SOTC_MODELDISP_CHECK") != nullptr);
-        if (ps2Lists && !check)
-            { SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); runtime->checkTransfer(); } // the emulated drawing goes on as before
+        const bool ps2Lists = !GS::skipRaster();
+        if (ps2Lists)
+            { SOTC_PROF_SCOPE(kHookPs2List); g_modelDisp(rdram, ctx, runtime); } // the emulated drawing goes on as before
         else
         {
             // iosgluGetCameraContext -> get_cur_camera_context, as modelDisp asks.
             g_cameraContext = word(0x0122A8F0u + word(0x0118FE4Cu) * 4u);
-            if (!check)
-                ctx->pc = GPR_U32(ctx, 31); // jr ra
+            ctx->pc = GPR_U32(ctx, 31); // jr ra
         }
         HookTimer hookTimer;
         SOTC_PROF_SCOPE(kHookModelDisp);
         if (!g_cameraContext)
             return;
         // SOTC_HIDE_HEADER=<hex> (debugging, round 12): that model left out.
-        const uint32_t hideHeader = A9S_VAL(a9s, g_a9sMdh.hideHeader, uint32_t, std::getenv("SOTC_HIDE_HEADER") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_HIDE_HEADER"), nullptr, 16)) : 0u);
+        const uint32_t hideHeader = A9S_VAL(a9s, g_a9sMdh.hideHeader, uint32_t, ps2_diag::env("SOTC_HIDE_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_HIDE_HEADER"), nullptr, 16)) : 0u);
         if (hideHeader && word(word(instance) + 0x20u) == hideHeader)
             return;
         // Round DT1 (dt1 above): the rest of the hook made by the DT1 worker from a record.
-        if (dt1::wanted(lean, leanCheck, leanStats, check, ps2Lists, A9S_VAL(a9s, g_a9sMdh.viewChecks, bool, ps2_diag::env("SOTC_VIEW_CHECK") != nullptr)))
+        if (dt1::wanted(lean, leanStats, ps2Lists))
         {
             x3ph.next(x3::bMdState);
             dt1::hook(ctx, instance, matrix, model);
@@ -14690,25 +11352,9 @@ namespace sotc_native
                     sum += camera[k * 4 + r] * model[c * 4 + k];
                 clip[c * 4 + r] = sum;
             }
-        const bool viewChecks = A9S_VAL(a9s, g_a9sMdh.viewChecks, bool, ps2_diag::env("SOTC_VIEW_CHECK") != nullptr);
-        if (viewChecks)
-        {
-            const uint32_t own = word(instance + 0xCu);
-            if (((word(own) >> 28) & 7u) == 2u)
-            {
-                const uint32_t ret = word(own + 4u);
-                if ((word(ret) & 0xFFFFu) == 5u)
-                {
-                    float vu[16];
-                    for (int i = 0; i < 16; ++i)
-                        vu[i] = real(ret + 16u + i * 4u);
-                    viewCheck(0, clip, vu);
-                }
-            }
-        }
         // The draw plan of the game's LOD (round 8): modelDispState's packet
         // tests and the packet loop below go through it.
-        const bool planOn = g_planOn && !check && native_renderer::tuning().fastHooks && g_surfaceMemo && native_renderer::tuning().packetQuickCheck;
+        const bool planOn = g_planOn && native_renderer::tuning().fastHooks && g_surfaceMemo && native_renderer::tuning().packetQuickCheck;
         ModelPlan *gamePlan = nullptr;
         if (planOn)
         {
@@ -14736,14 +11382,12 @@ namespace sotc_native
         uint64_t laneSeq = 0;
         zone(0x2003u);
         x3ph.next(x3::bMdState);
-        if (check)
-            modelDispCheck(rdram, ctx, runtime, instance, model);
-        else if (!ps2Lists)
+        if (!ps2Lists)
         {
             SOTC_PROF_SCOPE(kHookState);
             // Round 61: on the lane when the hook's own part decision can go
             // with it (lean, the game's own LOD: no finer "Model detail").
-            const bool laneOk = mdslane::g_frameOn && hookJob && lean && !leanCheck;
+            const bool laneOk = mdslane::g_frameOn && hookJob && lean;
             if (laneOk)
             {
                 mdslane::Job &lj = mdslane::take(ctx);
@@ -14838,7 +11482,7 @@ namespace sotc_native
         x3ph.next(x3::bMdDecide);
 
         const uint32_t header = word(word(instance) + 0x20u);
-        const uint32_t skipHeader = A9S_VAL(a9s, g_a9sMdh.skipHeader, uint32_t, std::getenv("SOTC_NATIVE_SKIP") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_NATIVE_SKIP"), nullptr, 16)) : 0u); // debugging
+        const uint32_t skipHeader = A9S_VAL(a9s, g_a9sMdh.skipHeader, uint32_t, ps2_diag::env("SOTC_NATIVE_SKIP") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_NATIVE_SKIP"), nullptr, 16)) : 0u); // debugging
         if (header == skipHeader)
             return;
         const bool fading = real(instance + 0x244u) > 0.0f; // modelDisp: param_1[0x91]
@@ -14895,11 +11539,8 @@ namespace sotc_native
         std::vector<uint8_t> &partVisible = job.partVisible;
         // Round 32: modelDispState's walk made the parts (the game's level,
         // the same table, each node once): the second walk below would give
-        // the same vector. SOTC_HOOK_LEAN_CHECK=1 makes it anyway and compares.
-        const bool partsReady = partCulled && lean && partsTaken && partsTable == table && !ps2Lists && !check && lod == gameLod;
-        std::vector<uint8_t> &partsLean = g_a9sMdhPartsLean; // (round A9 sweep: was a function-local static)
-        if (partsReady && leanCheck)
-            partsLean = partVisible;
+        // the same vector.
+        const bool partsReady = partCulled && lean && partsTaken && partsTable == table && !ps2Lists && lod == gameLod;
         job.lane = laneUsed; // round 61: the lane makes the parts and the out-of-view decision
         job.laneSeq = laneSeq;
         // SOTC_MDS_LANE_VERIFY: the lane's decision against the hook's (below).
@@ -14918,7 +11559,7 @@ namespace sotc_native
         if (laneUsed)
         {
         }
-        else if (partsReady && !leanCheck)
+        else if (partsReady)
         {
             if (partVisible.empty())
             {
@@ -14936,7 +11577,7 @@ namespace sotc_native
             // test already (left at +0x2c, as modelDisp would): taken as is.
             const auto test = [&](uint32_t node) -> uint32_t
             {
-                if (!ps2Lists && !check && lod == gameLod)
+                if (!ps2Lists && lod == gameLod)
                     return word(node + 0x2Cu); // modelDispState's (the game's own) result
                 uint32_t all = 0x3Fu, any = 0u;
                 for (int c = 0; c < 8; ++c)
@@ -14976,34 +11617,15 @@ namespace sotc_native
                         self(self, word(node + link), state, depth + 1);
             };
             const uint32_t root = test(table);
-            if (partsReady) // SOTC_HOOK_LEAN_CHECK
-            {
-                ++g_leanStats.partChecks;
-                std::vector<uint8_t> ref;
-                if (root != 1u)
-                {
-                    partVisible.assign(1u, static_cast<uint8_t>(root));
-                    for (uint32_t link : {0x20u, 0x24u})
-                        if (word(table + link) != 0xFFFFFFFFu)
-                            visit(visit, word(table + link), root, 1);
-                    ref = partVisible;
-                }
-                if (ref != partsLean)
-                    ++g_leanStats.partDiffer;
-                partVisible = ref;
-            }
             if (root == 1u)
             {
                 verifyDecision(true);
                 return; // modelDisp returns: nothing of the model is drawn
             }
-            if (!partsReady)
-            {
-                partVisible.assign(1u, static_cast<uint8_t>(root));
-                for (uint32_t link : {0x20u, 0x24u})
-                    if (word(table + link) != 0xFFFFFFFFu)
-                        visit(visit, word(table + link), root, 1);
-            }
+            partVisible.assign(1u, static_cast<uint8_t>(root));
+            for (uint32_t link : {0x20u, 0x24u})
+                if (word(table + link) != 0xFFFFFFFFu)
+                    visit(visit, word(table + link), root, 1);
         }
         verifyDecision(false);
         job.instance = instance;
@@ -15024,7 +11646,8 @@ namespace sotc_native
         else
             for (int i = 0; i < 16; ++i)
                 job.projection[i] = real(g_cameraContext + 0x40u + i * 4u);
-        job.ripple[0] = real(0x0118C030u);
+        job.ripple[0] = real(kRippleTime);
+        job.mirrorLevels = static_cast<int32_t>(word(kRippleTime - 0x30u)); // round W1: the blur levels (0x118c000)
         job.ripple[1] = static_cast<float>(static_cast<int32_t>(word(0x01192090u)));
         job.lodScale = real(0x0118C180u);
         if (hookjobs::g_on && g_kickDefer)
@@ -15049,35 +11672,14 @@ namespace sotc_native
                 // in the jobs' order: a job the lane finds out of view keeps it.)
                 uint32_t &lastLo = g_palLastLo, &lastHi = g_palLastHi;
                 uint32_t lo = lastLo, hi = lastHi, ret = 0, bytes = 0;
-                // Round S14 (s14hook.h kPalette): dispSkinned's host record of this chain's palette when it wrote it this frame.
-                const bool s14 = s14hook::on(s14hook::kPalette);
-                if (const s14hook::Chain *host = s14 ? s14hook::take(own) : nullptr)
+                if (sotc_p2::g_direct[sotc_p2::kW1Palette] >= 0 && ((word(own) >> 28) & 7u) == 2u && (word(word(own + 4u)) & 0xFFFFu) > 5u)
                 {
-                    ++s14hook::g_st.taken;
-                    job.hasPalette = true;
-                    lo = host->lo, hi = host->hi, ret = host->ret, bytes = host->bytes;
-                    job.palette.assign(host->rows.begin(), host->rows.end());
-                    if (__builtin_expect(s14hook::g_check, 0))
-                        s14Check(own, lo, hi, ret, bytes, job.palette);
+                    // Round W1: the palette copy's counters (both halves; only the models that have one).
+                    const sotc_p2::DirectScope bracketPalette(sotc_p2::kW1Palette);
+                    job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
                 }
                 else
-                {
-                    if (sotc_p2::g_direct[sotc_p2::kW1Palette] >= 0 && ((word(own) >> 28) & 7u) == 2u && (word(word(own + 4u)) & 0xFFFFu) > 5u)
-                    {
-                        // Round W1: the palette copy's counters (both halves; only the models that have one).
-                        const sotc_p2::DirectScope bracketPalette(sotc_p2::kW1Palette);
-                        job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
-                    }
-                    else
-                        job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
-                    if (s14 && job.hasPalette)
-                    {
-                        ++s14hook::g_st.missed; // a palette read the old way (not skinned by dispSkinned's loop, or no layout yet)
-                        s14hook::learn(g_ram, own);
-                    }
-                }
-                if (s14hook::g_log)
-                    s14hook::noteFrame();
+                    job.hasPalette = readChainPaletteLean(own, lo, hi, job.palette, ret, bytes);
                 if (job.hasPalette)
                     s4disp::paletteRead(own); // round S4: the serial this read saw
                 x3::g_st.hookPalette += job.hasPalette;
@@ -15108,25 +11710,6 @@ namespace sotc_native
                 if (record)
                     record->palette = ret, record->paletteBytes = bytes;
                 guestBlock(own + 0x10u, 128u, job.lights);
-                if (leanCheck)
-                {
-                    // The old way into `now` (kept in step) and compared.
-                    ++g_leanStats.paletteChecks;
-                    const bool had = readPalette(instance, now);
-                    float lights[32];
-                    for (uint32_t i = 0; i < 32u; ++i)
-                        lights[i] = real(own + 0x10u + i * 4u);
-                    const bool same = had == job.hasPalette && now.lo == job.paletteLo && now.hi == job.paletteHi &&
-                                      (!had || now.hi <= now.lo ? job.palette.empty()
-                                                                : job.palette.size() == (now.hi - now.lo) * 4u &&
-                                                                      std::memcmp(job.palette.data(), now.data() + now.lo * 4u, job.palette.size() * 4u) == 0) &&
-                                      A9_MEMEQ(lights, job.lights, sizeof(lights));
-                    g_leanStats.paletteDiffer += same ? 0u : 1u;
-                    float projection[16];
-                    for (int i = 0; i < 16; ++i)
-                        projection[i] = real(g_cameraContext + 0x40u + i * 4u);
-                    g_leanStats.paletteDiffer += A9_MEMEQ(projection, job.projection, sizeof(projection)) ? 0u : 1u;
-                }
             }
             else
             {
@@ -15375,9 +11958,6 @@ namespace sotc_native
         }
     }
 
-#if PS2X_P4_CHECK
-    void p4NoteRead(uint32_t addr, uint32_t bytes) { hookjobs::p4NoteReadImpl(addr, bytes); } // round P4's check (noteRead)
-#endif
     void modelDispDraw(const ModelDispJob &job, const bool onWorker)
     {
         SOTC_READ_SITE(1);
@@ -15421,15 +12001,6 @@ namespace sotc_native
                 palette.lo = job.paletteLo;
                 palette.hi = job.paletteHi;
             }
-            if (g_staleCheck)
-            {
-                staleRecord(matrix, 64u, instance, 0);
-                if (hasPalette)
-                {
-                    const uint32_t ret = word(word(instance + 0xCu) + 4u);
-                    staleRecord(ret + 16u, (word(ret) & 0xFFFFu) * 16u, instance, 1);
-                }
-            }
         }
         const bool fast = native_renderer::tuning().fastHooks;
         const bool memo = fast && g_surfaceMemo;
@@ -15454,7 +12025,7 @@ namespace sotc_native
         float lights[32];
         bool haveLights = false;
         // Runs (g_planRun) only without the per-packet debugging outputs.
-        const bool runs = g_planRuns && !env.logPasses && !env.logMat && env.logLayer < 0 && !r2Check().on;
+        const bool runs = g_planRuns && !env.logPasses && !env.logMat && env.logLayer < 0;
         // One packet's draws (both walks below).
         const auto drawPacket = [&](uint32_t k, uint32_t surface, uint32_t s, SurfaceInfo *info, uint32_t size, uint32_t data, uint64_t id, bool changedInPlace,
                                     PlanPacket *e)
@@ -15712,59 +12283,6 @@ namespace sotc_native
                 if (told.insert((static_cast<uint64_t>(header) << 16) | surface).second)
                     std::fprintf(stderr, "[row] header %08x surface %u layer %u offset %g %g\n", header, surface, surfaceLayer(header, s, fading), state.uvOffset[0], state.uvOffset[1]);
             }
-            if (R2Check &c = r2Check(); c.on && !full && g_frame % 600u == 0u)
-            {
-                static uint64_t lastFrame = 0;
-                if (lastFrame != g_frame)
-                {
-                    lastFrame = g_frame;
-                    std::fprintf(stderr, "[r2-check] frame %llu (old paths): %llu quick packets, %llu stale; %u garbage moves\n", (unsigned long long)g_frame,
-                                 (unsigned long long)c.packetQuick, (unsigned long long)c.packetStale, sotc_decomp::g_guestMoveSerial);
-                }
-            }
-            if (R2Check &c = r2Check(); c.on && full)
-            {
-                ++c.surfaces;
-                native_renderer::DrawState ref;
-                surfaceLod(header, surface, ref);
-                native_renderer::DrawState mine;
-                applyLod(full->lod[0], mine);
-                float row[2] = {0.0f, 0.0f};
-                surfaceRow(header, surface, row);
-                uint64_t f;
-                noteRead((s + 0x18u) & ~7u, 8u), std::memcpy(&f, g_ram + ((s + 0x18u) & 0x1FFFFF8u), 8);
-                c.note("texture", surfaceTexture(header, surface) != full->texture);
-                c.note("blend", surfaceBlend(s) != full->blend);
-                c.note("clamp", surfaceClamp(s) != full->clamp);
-                c.note("layer", surfaceLayer(header, s, fading) != layer);
-                c.note("lod", std::memcmp(&ref.lodK, &mine.lodK, 4) || ref.lodScale != mine.lodScale || ref.maxLod != mine.maxLod);
-                c.note("row", !noRow && (row[0] != state.uvOffset[0] || row[1] != state.uvOffset[1]));
-                c.note("flags", f != full->flags || word(s + 0x1Cu) != full->texMode);
-                c.note("drawn", !surfaceDrawn(s));
-                if (full->texMode == 2u)
-                {
-                    native_renderer::DrawState ref2, mine2;
-                    surfaceLod(header, surface, ref2, 0x3Cu);
-                    applyLod(full->lod[1], mine2);
-                    c.note("texture2", surfaceTexture(header, surface, 0x3Cu) != full->texture2);
-                    c.note("blend2", surfaceBlend(s, 0x43u) != full->blend2);
-                    c.note("clamp2", surfaceClamp(s, 0x09u) != full->clamp2);
-                    c.note("lod2", std::memcmp(&ref2.lodK, &mine2.lodK, 4) || ref2.lodScale != mine2.lodScale || ref2.maxLod != mine2.maxLod);
-                }
-                if (g_frame % 600u == 0u)
-                {
-                    static uint64_t lastFrame = 0;
-                    if (lastFrame != g_frame)
-                    {
-                        lastFrame = g_frame;
-                        std::fprintf(stderr, "[r2-check] frame %llu: %llu surface draws checked, %llu mismatches; %llu quick textures, %llu stale; "
-                                     "%llu quick packets, %llu stale; %u garbage moves\n",
-                                     (unsigned long long)g_frame, (unsigned long long)c.surfaces, (unsigned long long)c.surfaceMismatches,
-                                     (unsigned long long)c.texQuick, (unsigned long long)c.texStale, (unsigned long long)c.packetQuick,
-                                     (unsigned long long)c.packetStale, sotc_decomp::g_guestMoveSerial);
-                    }
-                }
-            }
             const int idFrom = env.idFrom; // SOTC_NATIVE_IDCOLOR
             if (idFrom && (idFrom == 1 || static_cast<int>(state.order) >= idFrom) && state.blend != native_renderer::Blend::Additive) // glows keep their look
             {
@@ -15778,6 +12296,7 @@ namespace sotc_native
                                  static_cast<int>(surfaceBlend(s)), static_cast<unsigned long long>(state.texture), surface, word(s + 0x18u));
             }
             state.background = state.order == 1u;            // the sky
+            state.noVertexFog = !state.background && (full ? full->noFog : surfaceNoFog(s)) && w1On(); // round W1
             // Its GIF tag (+0xd0, PRE: PRIM in bits 47-57): FGE, bit 5 of
             // PRIM, set on the far scenery, not on the sky (round 65e).
             if (state.background)
@@ -15855,9 +12374,15 @@ namespace sotc_native
             // being 0x20; the splash rings drawn after on the surface stay visible.
             if (((full ? static_cast<uint32_t>(full->flags) : word(s + 0x18u)) & 0x2200u) == 0x2200u)
                 state.noDepthWrite = true;
+            // Round W2: the rest of layer 17 (the lake's foam and highlights,
+            // two-texture surfaces) has TEST 0x51401 on the GS: ATST NEVER,
+            // AFAIL FB_ONLY, so no Z. Written natively, the foam's Z hid the
+            // rings round Wander, which lie 2e-5 under the surface.
+            if (layer == 17u && w2WaterOn())
+                state.noDepthWrite = true;
             const bool twoTextures = (full ? full->texMode : word(s + 0x1Cu)) == 2u && !posed && !state.debugColour;
             // SOTC_LOG_HEADER=<hex> (debugging, round 38): that model's surfaces as drawn.
-            static const uint32_t logHeader = std::getenv("SOTC_LOG_HEADER") ? static_cast<uint32_t>(std::strtoul(std::getenv("SOTC_LOG_HEADER"), nullptr, 16)) : 0u;
+            static const uint32_t logHeader = ps2_diag::env("SOTC_LOG_HEADER") ? static_cast<uint32_t>(std::strtoul(ps2_diag::env("SOTC_LOG_HEADER"), nullptr, 16)) : 0u;
             if (logHeader && header == logHeader && g_frame % 30u == 0u)
                 std::fprintf(stderr, "[header] frame %llu surface %u texMode %u posed %d lit %d blend %d layer %u ALPHA_2 %d tex2 %llx\n", (unsigned long long)g_frame, surface,
                              full ? full->texMode : word(s + 0x1Cu), posed ? 1 : 0, state.lit ? 1 : 0, (int)state.blend, layer,
@@ -15966,16 +12491,27 @@ namespace sotc_native
                 std::memcpy(refl.light, mv ? mv : identity4, 16 * sizeof(float));
                 const float tintAlpha = env.tintAlpha;
                 refl.reflectionTint[0] = refl.reflectionTint[1] = refl.reflectionTint[2] = 1.0f;
-                refl.reflectionTint[3] = std::clamp(real(data + 0x3Cu) / 128.0f, 0.0f, 2.0f) * tintAlpha;
+                // The packet unpacks four qwords to VU 0x3f0-0x3f3 from data + 0x10 (V4-32):
+                // 0x3f3 w, an integer (ITOF0), is at + 0x4c. Round W2: + 0x3c is 0x3f2 w,
+                // the material's 128.0 (SOTC_WATER2=0: read as before): the lake's 75 of
+                // 128, so its reflection was 1.7 times as strong as the GS's.
+                refl.reflectionTint[3] = std::clamp(w2WaterOn() ? static_cast<float>(static_cast<int32_t>(word(data + 0x4Cu))) / 128.0f : real(data + 0x3Cu) / 128.0f, 0.0f, 2.0f) * tintAlpha;
                 // reflectionBegin's ripple: the mirror copied to fbp + 0x20 in 32
                 // bands of 8 rows, band i shifted by (sin(2 (12 i + t) x 24 pi / H)
                 // + 1) (0.8 x 8 i / H + 0.2) texels, t = *0x118c030 (+0.1 x the
                 // frame step), H = *0x1192090.
                 refl.mirrorRipple[0] = job.ripple[0];
                 refl.mirrorRipple[1] = job.ripple[1];
+                // Round W1: reflectionBegin blurs the mirror at the start of
+                // layer 15 (*0x118c000 levels: 1 down to 128 x 128 and back,
+                // 2 or more down to 64 x 64 and back), before the ripple.
+                // Round W2: and that blur copies the colour as it is (ABE 0),
+                // and the passes of layers 9 and 15 take the vertex fog.
+                refl.mirrorBlur = static_cast<uint8_t>(w1On() ? std::clamp(job.mirrorLevels, 0, 2) | (w2WaterOn() ? native_renderer::kWater2 : 0) : 0);
                 if (layer14)
                 {
                     refl.mirrorRipple[1] = 0.0f;
+                    refl.mirrorBlur = 0; // (layer 14 reads the mirror before layer 15's blur)
                     refl.blend = native_renderer::Blend::Opaque;
                 }
                 native_renderer::draw(mesh, transform, refl);
@@ -16185,9 +12721,6 @@ namespace sotc_native
 //   - still tied to the PS2 (next rounds): the part tree's results at +0x2c and the VU0 CLIP register's chain
 //     (the lane), the palette in the instance chain's VU1 UNPACKs (dispSkinned -> readChainPaletteLean), the lights in
 //     the instance's VU1 packet, the scroll rows, the plans built from and validated against the guest packet lists.
-// SOTC_S10DRAW_CHECK=1: every modelSetSurface runs the old way (the join, the recompiled function with the cache)
-// and the texture note it leaves is compared with the one the new way computes from the same entry state
-// ([s10draw] lines: calls, cache hits, differ).
 namespace sotc_native
 {
     namespace s10draw
@@ -16197,40 +12730,33 @@ namespace sotc_native
         {
             bool read = false;
             uint32_t parts = 7u; // SOTC_S10DRAW_PARTS (bit 0 surface, bit 1 texture, bit 2 lockonce)
-            bool check = false;  // SOTC_S10DRAW_CHECK
             uint32_t log = 600u; // SOTC_S10DRAW_LOG (frames between [s10draw] lines, 0 none)
         };
         Config g_cfg;
         struct Stats
         {
-            uint64_t setCalls = 0, resetCalls = 0, checks = 0, hits = 0, differ = 0, multi = 0, plain = 0, none = 0, texLean = 0, lockSkipped = 0;
+            uint64_t setCalls = 0, resetCalls = 0, multi = 0, plain = 0, none = 0, texLean = 0, lockSkipped = 0;
         };
         Stats g_stats;
         uint64_t g_logFrame = 0;
-        // The check: the new way's note for the next cloth draw record.
-        bool g_armed = false, g_expectHit = false;
-        uint32_t g_expect = 0, g_expectHeader = 0, g_expectIndex = 0;
-        uint64_t g_meshChecks = 0;
         void readConfig()
         {
             g_cfg.read = true;
             if (const char *e = std::getenv("SOTC_S10DRAW_PARTS"))
                 g_cfg.parts = static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
-            const char *c = ps2_diag::env("SOTC_S10DRAW_CHECK");
-            g_cfg.check = c && std::atoi(c) != 0;
-            if (const char *e = std::getenv("SOTC_S10DRAW_LOG"))
+            if (const char *e = ps2_diag::env("SOTC_S10DRAW_LOG"))
                 g_cfg.log = static_cast<uint32_t>(std::strtoul(e, nullptr, 10));
-            std::fprintf(stderr, "[s10draw] parts %u check %d log %u\n", g_cfg.parts, g_cfg.check ? 1 : 0, g_cfg.log);
+            std::fprintf(stderr, "[s10draw] parts %u log %u\n", g_cfg.parts, g_cfg.log);
         }
         // Part `surface` in force (the switch, the native renderer drawing).
         bool surfaceOn()
         {
             if (__builtin_expect(!g_cfg.read, 0))
                 readConfig();
-            return (g_cfg.parts & 1u) && sotc_decomp::s10DrawOn() && !native_renderer::tuning().ps2Lists && GS::skipRaster();
+            return (g_cfg.parts & 1u) && sotc_decomp::s10DrawOn() && GS::skipRaster();
         }
-        // The lane's jobs leave the cache alone (not while the check runs the old way, which reads it).
-        bool laneSkipsCache() { return surfaceOn() && !g_cfg.check; }
+        // The lane's jobs leave the cache alone.
+        bool laneSkipsCache() { return surfaceOn(); }
 
         void logLine()
         {
@@ -16239,10 +12765,9 @@ namespace sotc_native
             g_logFrame = g_frame;
             const Stats &t = g_stats;
             std::fprintf(stderr, "[s10draw] frame %llu: modelSetSurface %llu (texture note: plain %llu, two textures %llu, none %llu), modelResetSurface %llu; "
-                                 "check %llu calls (cloth records compared %llu), cache hits %llu, records differ %llu; texture requests lean %llu (locks skipped %llu)\n",
+                                 "texture requests lean %llu (locks skipped %llu)\n",
                          (unsigned long long)g_frame, (unsigned long long)t.setCalls, (unsigned long long)t.plain, (unsigned long long)t.multi,
-                         (unsigned long long)t.none, (unsigned long long)t.resetCalls, (unsigned long long)t.checks, (unsigned long long)g_meshChecks, (unsigned long long)t.hits,
-                         (unsigned long long)t.differ, (unsigned long long)t.texLean, (unsigned long long)t.lockSkipped);
+                         (unsigned long long)t.none, (unsigned long long)t.resetCalls, (unsigned long long)t.texLean, (unsigned long long)t.lockSkipped);
         }
 
         // modelSetSurface(a0 the model header, a1 the surface index) as the renderer sees it: the surface record
@@ -16279,8 +12804,6 @@ namespace sotc_native
             if (address == kResetSurface)
             {
                 ++g_stats.resetCalls;
-                if (g_cfg.check)
-                    return false; // (the old way: the join, then the store)
                 orig(rdram, ctx, runtime); // a store of 0 into the cache: no join (nothing reads it)
                 return true;
             }
@@ -16291,25 +12814,6 @@ namespace sotc_native
             g_stats.plain += kind == 1;
             g_stats.multi += kind == 2;
             g_stats.none += kind == 0;
-            if (g_cfg.check)
-            {
-                // The old way for real (the picture as before), the new note compared with what it leaves.
-                mdslane::join(mdslane::kJCache);
-                const uint32_t layer = word(0x002132D8u + 0x1Cu); // iosDlGetLayer
-                const uint32_t surface = word(header + 0x50u) + index * 0x120u;
-                const bool hit = word(word(0x0118BFC8u) + layer * 4u) == surface;
-                // The texture the new way leaves for the cloth's draw record; compared at that record (meshDispHook,
-                // s10CheckMesh): the old way's request can land after this returns (the recompiled function resumed
-                // past a checkpoint), so the record, not this call's return, is the place to compare.
-                g_expect = kind == 1 ? note : g_requested;
-                g_expectHit = hit;
-                g_expectHeader = header, g_expectIndex = index;
-                g_armed = true;
-                ++g_stats.checks;
-                g_stats.hits += hit;
-                orig(rdram, ctx, runtime);
-                return true;
-            }
             if (kind == 1)
                 g_requested = note;
             ctx->pc = GPR_U32(ctx, 31); // jr ra (its one caller keeps nothing of v0 / the scratch registers)
@@ -16317,17 +12821,6 @@ namespace sotc_native
         }
     }
     bool s10LaneSkipsCache() { return s10draw::laneSkipsCache(); }
-    void s10CheckMesh(uint32_t header)
-    {
-        using namespace s10draw;
-        if (!g_armed)
-            return;
-        g_armed = false;
-        ++g_meshChecks;
-        if (header != g_expect && g_stats.differ++ < 20u)
-            std::fprintf(stderr, "[s10draw] check: the cloth's record after modelSetSurface(%08x, %u) (cache %s): texture %08x the old way, %08x the new\n",
-                         g_expectHeader, g_expectIndex, g_expectHit ? "hit" : "miss", header, g_expect);
-    }
     // Part `texture` (bit 1): texTransRequest (decomp_isys48.cpp) without its GS upload request (the packets, the
     // owner count, the layer's request list: texTransResolve's input, GS VRAM only); its hook's note and the lock stay.
     bool s10TexRequestLean()
@@ -16335,7 +12828,7 @@ namespace sotc_native
         if (__builtin_expect(!s10draw::g_cfg.read, 0))
             s10draw::readConfig();
         s10draw::logLine();
-        if (!(s10draw::g_cfg.parts & 2u) || s10draw::g_cfg.check || !sotc_decomp::s10DrawOn() || native_renderer::tuning().ps2Lists || !GS::skipRaster())
+        if (!(s10draw::g_cfg.parts & 2u) || !sotc_decomp::s10DrawOn() || !GS::skipRaster())
             return false;
         ++s10draw::g_stats.texLean;
         return true;
@@ -16470,36 +12963,14 @@ namespace mdsjoin
 namespace sotc_native
 {
     // The native renderer draws (no PS2 lists, the GS rasterises nothing): the screen passes' packets have no reader.
-    bool s4NativeDrawing() { return !native_renderer::tuning().ps2Lists && GS::skipRaster(); }
-    uint64_t s4Emits() { return g_s4Emits; }
-    // The host state a screen pass's hooks may change (the layer mirror, the requested texture, the camera note, the bloom
-    // flag, the fog), hashed.
-    uint64_t s4HostDigest()
-    {
-        uint64_t h = 1469598103934665603ull;
-        const auto mix = [&h](uint64_t v) { h = (h ^ v) * 1099511628211ull; };
-        mix(g_layers.size());
-        for (uint32_t l : g_layers)
-            mix(l);
-        mix(g_requested);
-        mix(g_cameraContext);
-        mix(g_bloomRan ? 1u : 0u);
-        mix(g_fog.enabled ? 1u : 0u);
-        uint32_t b;
-        std::memcpy(&b, &g_fog.width, 4);
-        mix(b);
-        std::memcpy(&b, &g_fog.start, 4);
-        mix(b);
-        mix(static_cast<uint32_t>(g_fog.steps));
-        return h;
-    }
+    bool s4NativeDrawing() { return GS::skipRaster(); }
     // iosgluGetCameraContext's note (getCameraContextHook) without the guest call.
     void s4NoteCamera(uint32_t context)
     {
         g_cameraContext = context;
         sotc_decomp::g_cameraContextAddr = context;
     }
-    void s4BloomRan() { g_bloomRan = true, ++g_s4Emits; }
+    void s4BloomRan() { g_bloomRan = true; }
     void s4SkipZFog(bool on) { g_s4SkipZFog = on; }
 }
 
@@ -16525,40 +12996,9 @@ namespace a1record
 }
 namespace s8cloth
 {
-    void install(PS2Runtime &runtime);
-}
-namespace b1sound
-{
-    void install(PS2Runtime &runtime); // round B1 (b1_sound.cpp)
-}
-namespace b2load
-{
-    void install(PS2Runtime &runtime); // round B2 (b2_load.cpp)
-}
-namespace b3threads
-{
-    void install(PS2Runtime &runtime); // round B3 (b3_threads.cpp)
-}
-namespace b6sync
-{
-    void install(PS2Runtime &runtime); // round B6 (b6_sync.cpp)
-    void installLate(PS2Runtime &runtime); // round B6: t12's carrier (after b3threads::install)
-}
-namespace b7irq
-{
-    void install(PS2Runtime &runtime); // round B7 (b7_irq.cpp)
-}
-namespace b8sched
-{
-    void install(PS2Runtime &runtime); // round B8 (b8_sched.cpp)
-}
-namespace b9loop
-{
-    void install(PS2Runtime &runtime); // round B9 (b9_loop.cpp)
-}
-namespace b10switch
-{
-    void install(PS2Runtime &runtime); // round B10 (b10_switch.cpp)
+    // Round S8's cloth jobs were deleted (round F1 turned them off, round X1 deleted s8_cloth.cpp); decomp_walk.cpp
+    // still calls the display walk's join, which has nothing to join: empty until that file drops the call.
+    void displayJoin() {}
 }
 // After sotc_decomp::install (the natives at these addresses wrapped too).
 void installSotcNativeLate(PS2Runtime &runtime)
@@ -16573,28 +13013,23 @@ void installSotcNativeLate(PS2Runtime &runtime)
         mdsjoin::installAll(runtime, std::make_integer_sequence<int, mdsjoin::kFnCount>{});
     mdstrace::install(runtime);
     s4disp::install(runtime);            // round S4: the screen passes' host-only variants (SOTC_S4DISP)
-    s8cloth::install(runtime);           // round S8: the cloth jobs' joins (SOTC_S8CLOTH)
     s9rt::init();                        // round S9: the runtime costs' parts, check and log (SOTC_S9RT_*)
     s11rt::init(runtime);                // round S11: the PS2 machinery's parts and log (SOTC_S11RT_*)
-    s13mot::init();                      // round S13: the motion getters' / time slice's parts and log (SOTC_S13MOT_*)
-    s14hook::init();                     // round S14: the model hook's palette record's parts, check and log (SOTC_S14HOOK_*)
-    s17iop::init();                      // round S17: the dispatch nested at the checkpoint (SOTC_S17IOP_*)
-    s17iop::apply(0);
     {
         // Round N5: n5sched (round N5b: on unless SOTC_N5SCHED=0; it takes effect once GAMECORE runs); SOTC_N5_LOG=<frames>.
         const char *e = std::getenv("SOTC_N5SCHED");
         sotc_decomp::g_switch[sotc_decomp::kN5Sched] = (e && e[0] == '0') ? 0 : 1; // round N5b: on by default (SOTC_N5SCHED=0 off)
         g_ps2xN5Sched = 0u; // round N5b: from the first frame after GAMECORE's entry (above)
-        e = std::getenv("SOTC_N5_LOG");
+        e = ps2_diag::env("SOTC_N5_LOG");
         g_ps2xN5Log = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
         // Round N5b: n5sched's spin limit in time slices (0, the default: none, the kernel's rule only).
         e = std::getenv("SOTC_N5_SPIN");
         g_ps2xN5Spin = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
         // Round N6: n6nochk's log (SOTC_N6_LOG=<frames>); NOCHK from the frame after n5sched takes effect (endFrame).
-        e = std::getenv("SOTC_N6_LOG");
+        e = ps2_diag::env("SOTC_N6_LOG");
         g_n6Log = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
         // Round N4b: n4native's log (SOTC_N4_LOG=<frames>).
-        e = std::getenv("SOTC_N4_LOG");
+        e = ps2_diag::env("SOTC_N4_LOG");
         g_n4Log = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
         // Round A1: a1typed's flag from the start (endFrame keeps it) and its log (SOTC_A1_LOG=<frames>).
         g_a1Typed = sotc_decomp::switchOn(sotc_decomp::kA1Typed);
@@ -16608,27 +13043,10 @@ void installSotcNativeLate(PS2Runtime &runtime)
         g_a9Typed = a9TypedNow();                                 // round A9
         a10FlagsNow();                                            // round A10
         a11FlagsNow();                                            // round A11
-        a12FlagsNow();                                            // round A12
-        a13FlagsNow();                                            // round A13
-        a14FlagsNow();                                            // round A14
-        e = std::getenv("SOTC_A1_LOG");
+        e = ps2_diag::env("SOTC_A1_LOG");
         g_a1Log = e ? static_cast<uint32_t>(std::atoi(e)) : 0u;
     }
-    s16plan::init();                     // round S16: the draw plans' check and log (SOTC_S16PLAN_*)
-    b6sync::install(runtime);            // round B6: the host message boxes / semaphore calls (SOTC_B6SYNC; before b1sound..b3threads:
-                                         // their count wrappers wrap it)
-    b1sound::install(runtime);           // round B1: the VBlank / sound thread's carrier and host tick functions (SOTC_B1SOUND)
-    b2load::install(runtime);            // round B2: the loader / CD streaming thread's carrier (SOTC_B2LOAD; after b1sound: shares its check flag)
-    b3threads::install(runtime);         // round B3: t4 / t5 / t10 / t9's carriers (SOTC_B3THREADS; after b2load: its count wrappers chain)
-    b6sync::installLate(runtime);        // round B6: t12's carrier (with b6sync)
-    b7irq::install(runtime);             // round B7: the interrupt handlers' host forms (SOTC_B7IRQ)
-    b8sched::install(runtime);           // round B8: record-less deliveries, the gate at timer reads (SOTC_B8SCHED)
-    b9loop::install(runtime);            // round B9: a delivery in one loop turn, the ready bitmap (SOTC_B9LOOP)
-    b10switch::install(runtime);         // round B10: the thread switch without the loop top (SOTC_B10SWITCH)
     g_ps2xIopBatchEeCycles = s11rt::on(s11rt::kIop) ? s11rt::g_iopBatch : 2048u;
-    g_ps2xSliceStretch = s13mot::on(s13mot::kSlice) ? s13mot::g_stretch : 1u;
-    g_ps2xFpuZeroFast = s13mot::on(s13mot::kZeroDiv);
-    native_renderer::g_s9Check = s9rt::g_check;
 }
 namespace sotc_native
 {
@@ -16648,8 +13066,6 @@ void installSotcNative(PS2Runtime &runtime)
         return;
     }
     g_runtimeForLog = &runtime;
-    if (ps2_diag::env("SOTC_HOOK_ORDER_CHECK"))
-        native_renderer::setDrawCheck(hookjobs::drawOrderCheck);
     if (ps2x::iop::audio_stats::level() && runtime.hasFunction(0x001B0FC0u) && runtime.hasFunction(0x001B1138u))
     {
         g_sendMsg = runtime.lookupFunction(0x001B0FC0u);
@@ -16661,30 +13077,7 @@ void installSotcNative(PS2Runtime &runtime)
     runtime.registerFunction(kModelDisp, modelDispHook);
     sotc_decomp::g_beforeGuestMove = [] // the jobs' memos by address
     {
-        // Round P3 (p3_par.h): with p3par on, this join need not wait for a last kick job that reads no guest memory.
-        if (hookjobs::g_on && sotc_decomp::p3parOn())
-            ++hookjobs::g_p3.moves;
-        // Round P4 (p4_move.h): with p4move on, this join waits only for the queued jobs whose reads may meet the move.
-        const bool p4 = sotc_decomp::p4moveOn();
-        if (hookjobs::g_on && p4)
-            ++hookjobs::g_p4.moves;
-        hookjobs::g_p3AtMove = true;
         sotc_native::hookJoin(hookjobs::k_move);
-        hookjobs::g_p3AtMove = false;
-        if (!hookjobs::g_p4Made.empty()) // the plans whose spans the move meets make theirs again (this frame's)
-        {
-            const uint32_t src = sotc_decomp::g_moveSrc & PS2_RAM_MASK, dst = sotc_decomp::g_moveDst & PS2_RAM_MASK;
-            const uint32_t bytes = std::min<uint32_t>(sotc_decomp::g_moveBytes, PS2_RAM_SIZE);
-            const uint32_t m[4] = {dst, std::min<uint32_t>(dst + bytes, PS2_RAM_SIZE), src, std::min<uint32_t>(src + bytes, PS2_RAM_SIZE)};
-            hookjobs::p4Forget(m);
-        }
-    };
-    sotc_decomp::g_afterGuestMove = [](uint32_t src, uint32_t dst, uint32_t bytes)
-    {
-        hookjobs::p3AfterMove(src, dst, bytes); // round P3's check
-#if PS2X_P4_CHECK
-        hookjobs::p4AfterMove(src, dst, bytes); // round P4's
-#endif
     };
     g_getCameraContext = sotc_decomp::behindHook(runtime, kGetCameraContext); // its native when registered (round 42)
     runtime.registerFunction(kGetCameraContext, getCameraContextHook);
@@ -16733,7 +13126,7 @@ void installSotcNative(PS2Runtime &runtime)
         g_meshDisp = runtime.lookupFunction(kMeshDisp);
         runtime.registerFunction(kMeshDisp, meshDispHook);
         // At each display list's kick: the skinned parts as its DMA reads them
-        // (skinAtKick), and the debugging checks.
+        // (skinAtKick).
         ps2_stats::kickHook = []
         {
             // Round DT1: the frame's records made before the kick (the DT1 worker reads the frame's guest state; the
@@ -16742,7 +13135,7 @@ void installSotcNative(PS2Runtime &runtime)
             // Round 34 (SOTC_KICK_DEFER): no join; the kick's palettes copied
             // and its skinned pass a job behind the frame's model jobs, joined
             // at the next frame's first hook.
-            if (hookjobs::g_on && sotc_native::g_kickDefer && !sotc_native::g_staleCheck && !sotc_native::g_kickMustJoin)
+            if (hookjobs::g_on && sotc_native::g_kickDefer && !sotc_native::g_kickMustJoin)
             {
                 if (sotc_native::g_skinAtKick && !sotc_native::g_kickOwns.empty())
                 {
@@ -16755,19 +13148,8 @@ void installSotcNative(PS2Runtime &runtime)
                     sotc_native::HookJob &job = hookjobs::next();
                     job.kind = sotc_native::kJobKick;
                     job.kick = k;
-                    // Round P3: a kick job handed over with p3par on (the ring index a garbage move looks for).
-                    job.p3 = sotc_decomp::p3parOn();
-                    hookjobs::g_p3KickIdx = job.p3 ? hookjobs::g_head.load(std::memory_order_relaxed) : ~0u;
-                    if (job.p3)
-                        ++hookjobs::g_p3.kicksFlagged;
-                    if (job.p3 && hookjobs::g_p3Check) // round P3's check: every flagged kick pass is run again alone once joined
-                        hookjobs::g_p3VerifyIdx = hookjobs::g_p3KickIdx;
                     hookjobs::push();
                 }
-#if !defined(__vita__)
-                if (hookjobs::g_deferCheck)
-                    hookjobs::deferCheckKick();
-#endif
                 return;
             }
             // The frame's model jobs done before the game goes on to the next
@@ -16775,11 +13157,6 @@ void installSotcNative(PS2Runtime &runtime)
             if (hookjobs::g_on && sotc_native::g_kickDefer && sotc_native::g_kickMustJoin)
                 ++sotc_native::g_kickJoined;
             sotc_native::hookJoin(hookjobs::k_kick);
-            if (sotc_native::g_staleCheck)
-            {
-                sotc_native::staleCompare("kick");
-                sotc_native::staleCompare("kick2 (the frame before's)", sotc_native::g_stalePrevious);
-            }
             if (sotc_native::g_skinAtKick)
                 sotc_native::skinAtKick();
         };
@@ -16789,86 +13166,10 @@ void installSotcNative(PS2Runtime &runtime)
         g_zFog = runtime.lookupFunction(kZFog);
         runtime.registerFunction(kZFog, zFogHook);
     }
-    // Round S16: the model display class init noted for the draw plans (s16plan.h; installed in both states: the A/B
-    // turns only change whether a plan is taken unchecked).
-    {
-        const PS2Runtime::RecompiledFunction hooks[kS16Inits] = {s16InitHook<kS16Initialize>, s16InitHook<kS16ReInitialize>, s16InitHook<kS16InitDisp>};
-        for (int i = 0; i < kS16Inits; ++i)
-            if (runtime.hasFunction(kS16InitAddr[i]))
-            {
-                g_s16InitOrig[i] = runtime.lookupFunction(kS16InitAddr[i]);
-                runtime.registerFunction(kS16InitAddr[i], hooks[i]);
-            }
-    }
     std::cerr << "[sotc:native] models drawn by the native renderer" << std::endl;
 }
 
-// ---- Round S12 (SOTC_S12DRAW, A/B `s12draw`; s12_draw.h): the immediate quads as host vertex records -----------
-// Parts SOTC_S12DRAW_PARTS (bit 0 `strips`: decomp_walk.cpp quad12Body / imm12, the record fed by s12Feed; bit 1
-// `reuse`: quad12Body takes a vertex's three products from the quad before when its position and the three matrices
-// are the same bits; default 3). SOTC_S12DRAW_CHECK=1: every quad both ways (prim128), [s12draw] lines every SOTC_S12DRAW_LOG frames (600).
-namespace s12draw
-{
-    struct Config
-    {
-        bool read = false;
-        uint32_t parts = 3u; // bit 0 strips, bit 1 reuse
-        bool check = false;
-        uint32_t log = 600u;
-    };
-    Config g_cfg;
-    struct Stats
-    {
-        uint64_t fast = 0, declined = 0, checks = 0, clipped = 0, differ = 0;
-    };
-    uint64_t g_reused = 0, g_vertices = 0; // (part reuse: decomp_walk's quad12Body counts them)
-    Stats g_stats;
-    uint64_t g_logFrame = 0;
-    void readConfig()
-    {
-        g_cfg.read = true;
-        if (const char *e = std::getenv("SOTC_S12DRAW_PARTS"))
-            g_cfg.parts = static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
-        const char *c = ps2_diag::env("SOTC_S12DRAW_CHECK");
-        g_cfg.check = c && std::atoi(c) != 0;
-        if (const char *e = std::getenv("SOTC_S12DRAW_LOG"))
-            g_cfg.log = static_cast<uint32_t>(std::strtoul(e, nullptr, 10));
-        std::fprintf(stderr, "[s12draw] parts %u check %d log %u\n", g_cfg.parts, g_cfg.check ? 1 : 0, g_cfg.log);
-    }
-    bool stripsOn()
-    {
-        if (__builtin_expect(!g_cfg.read, 0))
-            readConfig();
-        return (g_cfg.parts & 1u) && sotc_decomp::s12DrawOn();
-    }
-    bool reuseOn() { return (g_cfg.parts & 2u) != 0u; }
-    bool checkOn() { return g_cfg.check; }
-    void feed(uint8_t *rdram, const Quad12 &q) { sotc_native::s12Feed(rdram, q); }
-    void record(std::vector<uint64_t> &rec, const Quad12 &q) { sotc_native::s12Record(rec, q); }
-    void armOld(std::vector<uint64_t> *rec) { sotc_native::g_s12OldRec = rec; }
-    void noteQuad(bool fast, bool clipped, bool checked, bool differ)
-    {
-        Stats &s = g_stats;
-        if (fast)
-            ++s.fast;
-        else if (!checked)
-            ++s.declined;
-        if (checked)
-            ++s.checks;
-        if (clipped)
-            ++s.clipped;
-        if (differ)
-            ++s.differ;
-        const uint64_t frame = sotc_native::g_frame;
-        if (g_cfg.log && frame >= g_logFrame + g_cfg.log)
-        {
-            g_logFrame = frame;
-            std::fprintf(stderr, "[s12draw] frame %llu: quads fast %llu, declined %llu; checked %llu (clipped %llu), differ %llu; vertices %llu, reused %llu\n",
-                         (unsigned long long)frame, (unsigned long long)s.fast, (unsigned long long)s.declined, (unsigned long long)s.checks,
-                         (unsigned long long)s.clipped, (unsigned long long)s.differ, (unsigned long long)g_vertices, (unsigned long long)g_reused);
-        }
-    }
-}
+// (Round F1: round S12 / s12draw deleted.)
 
 #if defined(__vita__)
 // Round 55: room for vita-elf-create. It appends the module's SCE data
@@ -16882,15 +13183,6 @@ namespace s12draw
 // ~4.5 KB away from the boundary below it). Round 73: 16 KB. Round 85: 24 KB.
 // Round mem99: 32 KB. Round 105 (with round 104): 40 KB. Round 120: 56 KB. Round 122: 64 KB. Round S3: 72 KB. Decomp D11: 80 KB. Round S5: 88 KB. Round N2: 96 KB. Round 121: SOTC_VITA_ELF_ROOM
 // overrides it (the instrumented PGO build, CMake PS2X_VITA_PGO=gen, sets its own).
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A8_CHECK // round A8's check build: A7's plus stage 8's check
-#define SOTC_VITA_ELF_ROOM 131072
-#endif
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A7_CHECK // round A7's check build: "segment 1 overlaps" at 112 KB
-#define SOTC_VITA_ELF_ROOM 122880
-#endif
-#if !defined(SOTC_VITA_ELF_ROOM) && PS2X_A3_CHECK // round A3's check build: its text ended < 4.5 KB below a boundary at 96 KB
-#define SOTC_VITA_ELF_ROOM 114688
-#endif
 #ifndef SOTC_VITA_ELF_ROOM
 #if SOTC_RELEASE // round 130: the release build's smaller text needs more ("segment 1 overlaps" at 64 KB)
 #define SOTC_VITA_ELF_ROOM 98304
@@ -16901,7 +13193,7 @@ namespace s12draw
 extern "C" __attribute__((used)) const unsigned char sotc_vita_elf_room[SOTC_VITA_ELF_ROOM] = {1};
 #endif
 
-// Round P4 (p4_move.h; declared in sotc_decomp.h): the hook worker's view of the garbage moves (set per job).
+// Round P4 (docs/perf_p4.md; declared in sotc_decomp.h): the hook worker's view of the garbage moves (set per job).
 namespace sotc_decomp
 {
     thread_local bool t_moveView = false;
