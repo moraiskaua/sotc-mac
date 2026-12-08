@@ -20,6 +20,7 @@
 // The VU0 arithmetic of the pose itself is the recompiled code's own, on
 // locals, written back to the context. Recursion is native.
 #include "sotc_decomp.h"
+#include "runtime/ps2_diag.h" // round F1: debug / player switches through ps2_diag::env
 #include "d1_native.h"
 
 #include "ps2_runtime_macros.h"
@@ -28,8 +29,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
-
-extern int g_a12MmPath; // round A12 (below)
 
 namespace pose82
 {
@@ -784,7 +783,7 @@ namespace decomp_skeleton
     {
         // SOTC_SKELETON_FAST=0: bone() always; SOTC_SKELETON_FAST_AB=<n>: the two in turns of n game frames.
         static const bool fastOn = !std::getenv("SOTC_SKELETON_FAST") || std::atoi(std::getenv("SOTC_SKELETON_FAST")) != 0;
-        static const uint64_t ab = std::getenv("SOTC_SKELETON_FAST_AB") ? std::strtoull(std::getenv("SOTC_SKELETON_FAST_AB"), nullptr, 10) : 0u;
+        static const uint64_t ab = ps2_diag::env("SOTC_SKELETON_FAST_AB") ? std::strtoull(ps2_diag::env("SOTC_SKELETON_FAST_AB"), nullptr, 10) : 0u;
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31);
         if (fastOn && (!ab || (sotc_decomp::g_gameFrame / ab) % 2u == 0u) && fastSites(rdram))
         {
@@ -1070,7 +1069,6 @@ namespace decomp_skeleton
                                 vmaxq_u32(vmaxq_u32(mag(out.n1), mag(out.n2)), vmaxq_u32(mag(out.n3), mag(out.n4))));
             return out;
         }
-        inline bool same(__m128 a, __m128 b) { return std::memcmp(&a, &b, 16) == 0; }
 #if PS2X_VU_NEON_A32
         // vuFree (the Vita): ARMv7 NEON flushes denormal operands and results
         // to signed zero itself, so a VU0 op's clamp (ps2VuResult, Inf / NaN
@@ -1079,41 +1077,13 @@ namespace decomp_skeleton
         // when every lane of their results is finite: an overflow in a lane
         // that is kept reaches some result lane as Inf or NaN (mul / add /
         // sub only: Inf x 0 and Inf - Inf are NaN), so all finite means no
-        // op overflowed and each clamp was the identity. Otherwise (and with
-        // SOTC_FASTNATIVE_CHECK=1, which compares the two) the clamped form.
+        // op overflowed and each clamp was the identity. Otherwise the clamped form.
         // m: the results' lanes' mag()s, max'ed.
         inline __attribute__((always_inline)) bool finite(uint32x4_t m)
         {
             uint32x2_t d = vpmax_u32(vget_low_u32(m), vget_high_u32(m));
             d = vpmax_u32(d, d);
             return vget_lane_u32(d, 0) < 0xFF000000u;
-        }
-        // The clamped forms (a result was not finite, or SOTC_FASTNATIVE_CHECK=1:
-        // then the clamp-free ones again, compared).
-        __attribute__((noinline)) McqOut mcqChecked(__m128 c11, __m128 c12, bool chk)
-        {
-            const McqOut e = mcq<false>(c11, c12);
-            const McqOut f = mcq<true>(c11, c12);
-            if (chk && finite(vmaxq_u32(mag(f.tw), mag(f.s13))))
-            {
-                static sotc_decomp::FastCheck fc("GetMotionMatrix.mcq");
-                const u4 mW = {0u, 0u, 0u, ~0u};
-                fc.note(same(sel(mW, e.tw, e.s13), sel(mW, f.tw, f.s13)));
-            }
-            return e;
-        }
-        __attribute__((noinline)) void boneCheck(const BbOut &eo, const ColOut &ec, __m128 quat, __m128 vf12xyz, __m128 z12, __m128 vf0sq,
-                                                 __m128 r1, __m128 r2, __m128 r3, __m128 r4, __m128 P, __m128 vf0, __m128 vf0w, __m128 vf0x4)
-        {
-            uint32x4_t fm;
-            const BbOut o = bb<true>(quat, vf12xyz, z12, vf0sq, &fm);
-            const ColOut co = cols<true>(r1, r2, r3, r4, P, o, vf0, vf0w, vf0x4, &fm);
-            static sotc_decomp::FastCheck fc("GetMotionMatrix.bone");
-            const u4 mXyz = {~0u, ~0u, ~0u, 0u};
-            auto xyz = [&](__m128 v) { return sel(mXyz, v, vdupq_n_f32(0.0f)); };
-            fc.note(same(xyz(eo.v11), xyz(o.v11)) && same(xyz(eo.v10), xyz(o.v10)) && same(xyz(eo.v13), xyz(o.v13)) && same(xyz(eo.A), xyz(o.A)) &&
-                    same(xyz(eo.B), xyz(o.B)) && same(xyz(eo.C), xyz(o.C)) && same(ec.n1, co.n1) && same(ec.n2, co.n2) && same(ec.n3, co.n3) &&
-                    same(ec.n4, co.n4) && same(ec.acc, co.acc));
         }
 #endif
 
@@ -1285,7 +1255,6 @@ namespace decomp_skeleton
                 wA0 = wA1 = wArgs = true;
             };
 
-            [[maybe_unused]] const bool chk = sotc_decomp::fastCheckOn();
             constexpr uint32_t kCap = 96u;
             Frame buf[kCap];
             Frame *stk = buf;
@@ -1351,8 +1320,8 @@ namespace decomp_skeleton
                     const __m128 c11 = vu::clamp(x), c12 = vu::clamp(vf12m);
 #if PS2X_VU_NEON_A32
                     McqOut mo = mcq<true>(c11, c12);
-                    if (__builtin_expect(!finite(vmaxq_u32(mag(mo.tw), mag(mo.s13))) || chk, 0))
-                        mo = mcqChecked(c11, c12, chk);
+                    if (__builtin_expect(!finite(vmaxq_u32(mag(mo.tw), mag(mo.s13))), 0))
+                        mo = mcq<false>(c11, c12);
 #else
                     const McqOut mo = mcq<false>(c11, c12);
 #endif
@@ -1406,14 +1375,11 @@ namespace decomp_skeleton
                     const BbOut o = bb<true>(quat, vf12xyz, z12, vf0sq, &fm);
                     frame(o);
                     co = cols<true>(r1, r2, r3, r4, P, o, vf0, vf0w, vf0x4, &fm);
-                    if (__builtin_expect(!finite(fm) || chk, 0))
+                    if (__builtin_expect(!finite(fm), 0))
                     {
-                        const bool fin = finite(fm);
                         const BbOut eo = bb<false>(quat, vf12xyz, z12, vf0sq);
                         frame(eo);
                         co = cols<false>(r1, r2, r3, r4, P, eo, vf0, vf0w, vf0x4);
-                        if (chk && fin)
-                            boneCheck(eo, co, quat, vf12xyz, z12, vf0sq, r1, r2, r3, r4, P, vf0, vf0w, vf0x4);
                     }
                 }
 #else
@@ -1525,18 +1491,13 @@ namespace decomp_skeleton
     void motionMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (s3chara::motionMatrix(rdram, ctx, runtime))
-        {
-            g_a12MmPath = 1; // round A12: the path this call took (A12_NCHK's per-path counts, typed_a12_check_rt.h)
             return;
-        }
         const uint64_t t0 = s3chara::timing() && !s3chara::on() ? s3chara::nowUs() : 0u;
         if (!pose82::motionMatrix(rdram, ctx, runtime))
         {
             motionMatrixPrev(rdram, ctx, runtime);
             pose82::after(rdram);
         }
-        else
-            g_a12MmPath = 2;
         if (t0 != 0u)
             s3chara::offTime(s3chara::nowUs() - t0);
     }
@@ -1546,16 +1507,9 @@ namespace decomp_skeleton
         count.hit();
         static const bool fastOn = !std::getenv("SOTC_SKELETON_FAST") || std::atoi(std::getenv("SOTC_SKELETON_FAST")) != 0;
         if (!sotc_decomp::motionOn() || !fastOn || GPR_U64(ctx, 5) == 0u || !fastSites(rdram) || !motionMatrixSites(rdram))
-        {
-            g_a12MmPath = 3;
             return sotc_decomp::recompiled(0x010B1D60u)(rdram, ctx, runtime);
-        }
         if (sotc_decomp::fastNativeOn() && r49::motionMatrix(rdram, ctx, runtime))
-        {
-            g_a12MmPath = 4;
             return;
-        }
-        g_a12MmPath = 5;
         const uint32_t sp0 = GPR_U32(ctx, 29), ra0 = GPR_U32(ctx, 31), sp = sp0 - 0x100u;
         Fast f;
         f.rdram = rdram;
@@ -1608,9 +1562,6 @@ namespace decomp_skeleton
 }
 SOTC_DECOMP_FUNCTION(0x010B1D60u, GetMotionMatrix, decomp_skeleton::motionMatrixSw);
 D1_ALIAS(0x010B1D60u, GetMotionMatrix, decomp_skeleton::motionMatrixSw, decomp_skeleton::motionMatrix);
-// Round A12: the path GetMotionMatrix's native took last (1 S3's rig, 2 pose82 / pose136, 3 the recompiled MIPS, 4 round 49's fast
-// native, 5 the Fast walk); a check build's A12_NCHK counts its checks per path (typed_a12_check_rt.h). A plain store per call.
-int g_a12MmPath = 0;
 
 namespace decomp_skeleton
 {
@@ -1768,18 +1719,19 @@ namespace decomp_skeleton
 // S3's host core (s3chara::pose: the rig, the flat visit-order loop, round 82's NEON operations in their order; no guest
 // context), called directly; then what S3 leaves: the quaternion stack's top = the root quaternion (0x1e0f40 relocated),
 // v0 = -1 when the root has no sibling, vf1..vf4 the unit matrix moved to t0 (the adapter). Gates at the entry, before any
-// side effect: S3 off, its log / timing (SOTC_S3CHARA_LOG), its check (SOTC_S3CHARA_CHECK), its jobs (SOTC_S3CHARA_JOBS),
+// side effect: S3 off, its log / timing (SOTC_S3CHARA_LOG), its jobs (SOTC_S3CHARA_JOBS),
 // a1 == 0, SOTC_MOTION off, the quaternion stack's top out of range: the old body. A skeleton S3 does not take (pose < 0:
 // nothing written) runs the old body's remaining paths (pose82 / the older natives), as it does after S3's refusal.
 namespace s3chara
 {
     int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
-    // Round R1 (r1char): the same pose for the A9's caches (s3_chara.cpp, r1_chara.h).
-    int poseR1(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
     // Round W2 (w2): the same pose with its normalisations batched (s3_chara.cpp, w2_chara.h).
     int poseW2(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
-    int checkMode();
     bool jobsOn();
+}
+namespace t2b
+{
+    int pose(uint8_t *ram, int lane, uint32_t mats, uint32_t quats, uint32_t skel, uint32_t locals, uint32_t pos, uint32_t scaleAt, float32x4_t rootQ);
 }
 namespace decomp_skeleton
 {
@@ -1800,8 +1752,10 @@ namespace decomp_skeleton
     int d3MotionMatrixCore(const d1::Mem &m, const D3MmArgs &a, D3MmOut &o)
     {
         const __m128 rq = m.q(a.rootQAt & ~0xFu);
-        const int n = sotc_decomp::w2On()       ? s3chara::poseW2(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
-                      : sotc_decomp::r1charOn() ? s3chara::poseR1(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
+        // Round T2 (SOTC_T2, on; t2_chara.h): the native pose on the host skeleton first; declined (< 0): the paths below.
+        int nT2 = t2b::pose(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq);
+        const int n = nT2 >= 0                  ? nT2
+                      : sotc_decomp::w2On()     ? s3chara::poseW2(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq)
                                               : s3chara::pose(m.base, a.lane, a.mats, a.quats, a.skel, a.locals, a.pos, a.scaleAt, rq);
         if (n < 0)
             return n;
@@ -1818,7 +1772,7 @@ namespace decomp_skeleton
         const d1::Mem m{rdram};
         const int32_t top = m.s32(Ctx::kQuatTop);
         const int lane = sotc_decomp::lane(runtime);
-        if (__builtin_expect(top < 0 || top >= 0x40 || (lane == 0 && (s3chara::jobsOn() || s3chara::checkMode() > 0)), 0))
+        if (__builtin_expect(top < 0 || top >= 0x40 || (lane == 0 && s3chara::jobsOn()), 0))
             return motionMatrix(rdram, ctx, runtime);
         ++c_d3MotionMatrix.n;
         D3MmArgs a;
@@ -1840,11 +1794,8 @@ namespace decomp_skeleton
                 motionMatrixPrev(rdram, ctx, runtime);
                 pose82::after(rdram);
             }
-            else
-                g_a12MmPath = 2;
             return;
         }
-        g_a12MmPath = 1;
         ctx->vu0_vf[1] = d1::make(1.0f, 0.0f, 0.0f, 0.0f);
         ctx->vu0_vf[2] = d1::make(0.0f, 1.0f, 0.0f, 0.0f);
         ctx->vu0_vf[3] = d1::make(0.0f, 0.0f, 1.0f, 0.0f);

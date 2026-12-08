@@ -11,8 +11,6 @@
 #include "typed_a6.h" // a6
 #include "typed_a7.h" // a7
 #include "typed_a9.h" // a9
-#include "typed_a12.h" // a12
-#include "typed_a14.h" // a14
 
 #include "ps2_runtime_macros.h"
 #include "ps2_runtime.h"
@@ -51,3791 +49,12 @@ namespace lift_d1
 
 
 
-// N3 direct-call declarations (tools/n3_direct.py)
+#include "lift_decls.h" // Z1: every lifted function's declaration, once (tools/lift_decls.py)
 namespace lift_d1
 {
-    void AddObjectManagerSheetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetVSMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void change_main_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void checkFadeParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013455F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345980(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFadeParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadBootData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadRootSegment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadStageTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrCheckSegInitList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-}
-// N3 direct-call declarations end
-namespace lift_d1
-{
-    void sub_00100010(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void OutputLinkerScriptFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00100D48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001013C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RelocateSelfSymbol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetHeapStartPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetHeapCurrentPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00101AF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00101B88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _execProgWithThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void execProgWithThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitException(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysEntryExternalIntcHandlerList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysEntryExternalThreadList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysEntryExternalSemaList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysEntryExternalIopMemoryList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysDeleteExternalIntcHandlerList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysDeleteExternalThreadList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysDeleteExternalSemaList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysDeleteExternalIopMemoryList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysInitExternalIntcHandlerList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysInitExternalSemaList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysInitExternalThreadList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysInitExternalIopMemoryList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysPrintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysCheckCDBootMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysFOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysFClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysFRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysFWrite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysGetstat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysGetMemoryInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysSendAbort(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysFlushPrint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setNewIopIdentifier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001033B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loaderLoop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00103B40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysGetBootArg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysHookPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void memprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void imemprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initmemprintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void padsysInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void padSysGet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void padSysVibSetAcrParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoaderSysSetPowerOffCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PreparePowerOff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00104FF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void usbSerialSysInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PutString(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PutStringS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReinitDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLocate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ScrollDisplay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClearDisplay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PutChar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetVTLBRefillHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetVCommonHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00107C70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00107D90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00108D10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00109268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00109640(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetDebugHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010F360(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010F370(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010F3A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010F3B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitTLBFunctions(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DIntr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EIntr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FB88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___sceKernlGetEhSemaId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FC08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FC40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FC80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FCC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__InitSys(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FE50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FE98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitExecPS2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0010FFC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00110270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetT2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetT2_COUNT(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetT2_MODE(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetT2_COMP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitTimer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTimerPreScaleFactor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void StartTimerSystemTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00110780(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00110910(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00110998(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001109D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iGetTimerSystemTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iAllocTimerCounter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iGetTimerUsedUnusedCounters(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iGetTimerBaseTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__InitAlarm(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceSifInitRebootNotify(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceSifRemoveRebootNotifyHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ioctl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isatty(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00112358(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00112380(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001123C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001128A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001128C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceVif1PkAddGsData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceGsSetDefTexEnv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceGsSetDefAlphaEnv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceGsSetHalfOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001148B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scePad2GetButtonInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001157D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceVibSetActParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00115A30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceDbcInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceDbcSetWorkAddr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceDbcSendData2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00116C58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceCdPOffCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceCdSC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00119AA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2Init(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2CreateSocket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2GetInfoAsync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2ReadFileAsync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2GetDirAsync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2ChdirAsync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011B458(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011B670(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2Sync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2GetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2ReadFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2Chdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceMc2GetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BAE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BB48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BBB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BCC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BE48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BF68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011BFB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatInit2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C200(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C320(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C3B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C4C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C510(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011C8B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011CAC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatGetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011D8E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011D988(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011D9E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0011DC60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatReadFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatChDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcFatGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpGetCardSpec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpCheckNewCard(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpAuthentication(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpReadSysInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpReadClust(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpReadUserClustOnCache(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpReadUserClust(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpIsSpeckOutBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sceMcpIsSpeckOutClust(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SceMcComGetSysInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00121EC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceNetcnfifGetResult(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceNetcnfifSetFNoDecode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___udivdi3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___umoddi3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___fixunssfdi(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___do_global_ctors(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___main(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00125080(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void dptoul(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00125998(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001259E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00125A38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001262B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_001262F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00126388(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___muldi3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___floatdidf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___unpack_f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___pack_d(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___unpack_d(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___fpcmp_parts_d(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___pack_f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___errno(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_00128B00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void atof_lift(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sub_0012D7F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _localeconv_r(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__Bfree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _hi0bits(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _lo0bits(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___mcmp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _ulp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void strtod_lift(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AC9C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosIopRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStSectorAlignSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdSetErrorCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdSetMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdStInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCdInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitDebPc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosStopPc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDebPcVsyncCounterCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCnt0Pc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCnt1Pc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDebPc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosWaitIdleThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateIdleThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetClock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetClockSecond(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AD270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosAddIntcHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitIntrSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetTCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetTCountExtension(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetSecondFromTCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosResetCpuRapCounter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCpuRapCountPar1Int(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosEI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoaderResetEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AD850(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosEE2IopRequest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosEE2IopEndChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateIopMgr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AD958(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AE270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AE9B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AEE40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AF418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001AF658(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMallocSetExecGarbageCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitMallocSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetMallocPtn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetMallocRootPtnRemainSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addMemoryDebugCallback(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getMemorySafetyLockFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMcInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMcGetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMcChDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMcReadFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMcGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitMessageSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateMsgQueue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B1328(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B1340(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitNet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadGetXZInputL(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadGetXZInputLwithThreshold(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadGetXZInputLwithThresholdIndepAxis(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadGetXZInputR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadEntryTickFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadChkConnect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPadInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSPrintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreatePrintMgr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetPrintfMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMemToSprDmaAdrCopy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSprToMemDmaAdrCopy(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B2CA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitThreadSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateThreadS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosStartThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSleepThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosWakeupThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosiWakeupThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDeleteThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCallBackThreadMgr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ioskernel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B34A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void endSCEDemo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B34F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B3788(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B3A50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Init_ShockVoiceSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Init_Shock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Shock_SetShockVoiceSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Init_Player(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Init_Controler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Shock_Request(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Shock_Decode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B40C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B40D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B4118(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B4120(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B4170(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B42C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B44D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B48E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B4A68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysCreateModuleObjExisted(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysResolveAllModuleObjHasUndefSymbol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B5320(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B5510(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B5640(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysLaunchModule(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IosCdvdManagerSimulation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetXffEntryPointPreRelocation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IosLoadIrxSimulation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IosGetMergeDataFileName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysResolveOneModuleObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysResolveAllProgramModule(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitModuleObjExisted(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysFlushModuleObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSymbolByIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysRelocateModuleObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetXffWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetModuleObjMallocSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysDisposeModuleObjRelocationElement(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetExecModuleSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getModuleSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B6A00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B6B08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B6BB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B6C20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B6CB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001B70A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoaderFOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoaderFClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoaderFRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoaderGetFileSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initDldSys(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysCreateExceptionThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCubicBezier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCubicInterVectorXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFourthBezier(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCubicBezierVectorXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitMath(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CompareString16(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosUnitCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPushCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPopCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPushVu0RegistersToWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPopVu0RegistersFromWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetTransCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosClearTransCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetRotYVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotCurrentMatrixX(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotCurrentMatrixY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotCurrentMatrixZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCurrentMatrixTrans(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMulCurrentMatrixR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMulCurrentMatrixL(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosApplyCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosApplyRotCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotTransPersCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransposeCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransposeRotationCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInverseCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPushVu0Registers(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosPopVu0Registers(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitPushPosVuSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosApplyRotMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosUnitMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosUnitRotation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransposeMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInverseMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleMatrixV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFloatModulo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetCameraMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMakeNormalLightMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleNormalLightMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMakeLightColorMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransMatrixF(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMulRotMatrixXInt16(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotMatrixY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotMatrixZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetYDirXYZFromMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetXDirXYZFromMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotTransCurrentMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMvecZero(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMvecAllOnes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMvecAllOne(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosAddMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosClampSW_AddMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosClampUW_AddMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSubMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCalcIcolorToBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosIColAddVec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSwClip255Mvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosIColAddVecXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosUcharColClampAdd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSWToMmColMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMmColToSWMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF15ToMmColMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMmColToITOF15Mvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSwClipMvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosIColToMvecSl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosIColToFvec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFastPowf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001BA690(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetEulerZXYFromQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetEulerXYZFromQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLastQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MultiCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MultiCurrentQuaternionL(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InvertCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCurrentQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PopQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitQuaternionDrive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByAxisRotate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByAxisRotateV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByAxisRotateVExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DivQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMirrorQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RotQuaternionXExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RotQuaternionZExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionFromMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionByAxisDirZX(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByCosineAxisRotateVWithNoRegularize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByAxisRotateVWithNoRegularizeRadian(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetYRotQuaternionFromDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStabYRotQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void StabilizeToYRotQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionByEulerYXZExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetEulerYXZFromQuaternionZHalfPI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionByEulerZXY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionByEulerXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLimitationQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetZDirFromQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionByDegEulerYXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionAxisRotInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetQuaternionByCosineAxisRotateV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetAlignSinCosf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetTanf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetACosf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetACos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetASinfExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetATanfExact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetASin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetATan2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void resetArcFuncCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetTableSin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetTableCos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFTOI15Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFTOI12Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFTOI0Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF15Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF12Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF4Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF0Vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetStabXZVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetReflectVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDumpFVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDumpIVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetScaleInverseVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetStabXYVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetStabYZVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetLengthPointToLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetInverseVectorXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetExceptAxisVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCalcFColorToBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosITOF15VectorXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleColorTo255(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosScaleColorToONE(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001BEC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDCParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDCClearParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDCViewPort(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDCViewPortCenter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetRootDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetRootDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetCurrentDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosResetDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitDC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetDCGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001BF430(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001BF438(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosUsedPacketBufferSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCreateIVArbitrationSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetTransAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetPacketPtrPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetPacketPtrPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosAllocPacketPtrPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlChainHead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlChainTail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlChainHeadCurrent(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlSwap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetWorkBufId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetTransBufId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetEndAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetLayerNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDL(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlCheckAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlCheckSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDlGetCreateAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosAllocPacketPtrPath1UnCachedA(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSyncPath(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C12A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C1538(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGsSetMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetRootContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCopyFrameBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetScreenEnv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDispScreenWidth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDispScreenHeight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDrawScreenWidth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDrawScreenHeight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFrameBufferSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFrameBufferSizeFBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFrameBufferSizeTBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDispBufferAddressTBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDispBufferAddressFBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDrawBufferAddressTBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDrawBufferAddressFBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZBufferAddressTBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZBufferAddressFBP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getScreenOffsetX(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getScreenOffsetY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getAntiAlias(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getProgressiveMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosDmaSendSChainPath1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSyncV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetField(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetBGColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGsResetCRTC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetSyncNoReturnFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosCheckDrawFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitGp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getCRTCoffsetU(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getCRTCoffsetV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_nowloadingflag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSyncGP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootGPThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosChkGpDlTransExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGPFrameInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetIStartFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetGpFinishFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetIFinishFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getIntrGpCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetDlTransFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetVSchedulerFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C37F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C38D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSpriteDrawFirst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gsReglist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosTransTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getTWH(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _isysDeleteGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysDeleteAllGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysSetObjImmediateDeleteFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysObjDeleteLock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitObjSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetLinkNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetLinkMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetObjIdentifierByObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C7AE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getVIntrCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setVIntrBaseTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getVIntrDiffTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addVIntrTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void waitVscheduler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootSchedulerThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosAddISchedulerTaskList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetISchedulerExecCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ischedStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ischedRestart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetISchedulerSubthreadTask(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSetIVSyncMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetIVSyncMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vschedSetNextFrameForceGarbage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGarbageTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C80A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C8180(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitISYSLetterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysFlushISYSLetterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetLetterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_letter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_letter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_hope_letter_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_letter_contents_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C84F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void increment_letter_refcount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void decrement_letter_refcount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_letter_reach_time(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_init_letter_called(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_reference_letter_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_letter_receiver_obj_group(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_letter_receiver_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_letter_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_letter_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void send_letter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C8790(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_letter_post(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void check_free_letter_post(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_total_letter_in_post(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_next_letter_in_post(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C8948(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void push_back_letter_in_post(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_letter_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entry_new_letter_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_letter_type_store(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_letter_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001C8B98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetDataSizeOfFont(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetFontDataWithJIS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetFontDataWithSJIS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetFontIDWithJIS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetFontIDWithSJIS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosEntryLocaleFontNoLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGetFontInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosGet2ByteCharCode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _isysCreateSubMsgQueue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _isysSendSubMsg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitSubThreadExecEnv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysStartSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysDeleteSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysInitSubThreadObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysJumpSubThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetSubThreadWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetSubThreadStackUse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysGetSubThreadStackSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysDumpSubThreadPC(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isysDebugSetSubThreadSleepProtection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CA5B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepPlayerSrh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepPlayerSrh2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepSetDefaultParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepPauseAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepPause(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepCont(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepStopTypeAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepInitTickParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndSepInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndVabCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndVabDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndVabHDOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndBDOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndBDClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sndVabInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSound(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void tickProcSound(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addAdpcmTickProcFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPcmTickProcFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void soundGetTickProcCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void soundSetRevMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void soundGetRevMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSoundMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSoundMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosFreeIopHeap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosLoadIopModule(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosWaitIopSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosSignalIopSema(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitIopDev(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosKeybdInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosKeybdSetCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMouseInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosMouseSetCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStrHashWorkBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitStrHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddStrHashKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteStrHashKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ChipSetDigitalOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ChipInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CC028(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlEntryTickProcById(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlSetTickMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlGetTickMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlSetTickTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlGetTickTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2CtrlInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DmaTransVoice(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DmaTransStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DmaInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspEffectSetEndAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspEffectSetType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspEffectSetDepth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspEffectChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspSetMasterVolumeMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspGetMasterVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2DspInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmStopMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSlotReserv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmWorkClear(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CCA50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmOpenFake(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSetFd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmGetFd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSetLsn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmGetLsn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmGetTargetLsn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSetUserParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmGetUserParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CCF30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmVolumePercent(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmTrkVolumeDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2_____VolReflection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2_____VolPerBackup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmPitchPercent(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmLoopSecNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmGetBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmSetSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CD748(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CD7F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CD930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CDAF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmPreLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExStAdpcmClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CDDE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001CDF38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void all_keyoff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModMidiout1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModCheckSndOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModGetParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ModInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D0730(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D0D78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D12A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D12E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1318(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1350(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1358(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D13E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1420(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1470(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D14C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1520(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1578(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1580(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D15B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1658(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1660(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1698(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1810(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D18D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1988(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1F08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1F10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1F18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1F20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D1F28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D2008(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteSendDmaCom(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteDmaTransStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteGetAdpStmAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteGetPcmStmTransOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteGetSlotReleaseLv(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteGetDspChangeStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteSyncStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2RemoteInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepPlaySelectCore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepSetParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepMidiOut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SepInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D3428(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D3430(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D34E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D3A48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotGetSlotClassIdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFreeSearchTerm(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotCheckSlotClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindLoop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindVab(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindVabCh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindVabChNote(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindVabChSsaBaseNote(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindSlotClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindSlotClassCh(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindSlotClassChNote(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotFindSlotClassChSsaBaseNote(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetSsa(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetMute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetMasVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetSeMasVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetBaseVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetMasPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetBasePan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetBendRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetBendValue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetPause(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetDirectPitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetMasTune(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetVolPhase(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetLoop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetDumperOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetLfoPitchTbl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetLfoPitchDepth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetLfoVolTbl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetTimeVolParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetTimePitchParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetTimePanParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetPoltamentParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotGetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotGetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotVabKeyOff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetKeyOnBit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetKeyOffBit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetNoiseOffBit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotSetVolShiftDownParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotGetVolShiftDownParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SlotTbl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D8250(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SmfpStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SmfpMidiOut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SmfpSetSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2SmfpInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D95C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D95D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D97F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmSetVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmSetPitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2StAdpcmInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_vabid(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001D9F08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_check_alive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_seseq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_seprogchunk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_splitchunk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_veltbl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_lfotbl_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_set_semastervol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vab_get_semastervol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2VabHdOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2VabBdOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2VabHdClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2VabInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DAAB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DAC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DB3C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DB418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DB440(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kernel_sub_001DB678(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmInputGetLipFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmInputSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmInputAutoFilterCtrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmOutputSetOutputMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmOutputGetLipFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmOutputAutoFilterCtrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmSetSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Sg2ExPcmInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IirInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IirFilter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void cosf_lift(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sinf_lift(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2___ieee754_fmodf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sceGsPutIMR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_move_radi_from_yaw1_to_yaw2_extend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_inside_of_region_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_inc_or_dec_for_near_to_aim_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_inc_or_dec_for_near_to_aim_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_nearly_equal_zero(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_nearly_equal_zero3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_diff_nearly_equal_zero(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_diff_nearly_equal_zero3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_answer_of_2jihouteishiki(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_cross_position_coefficient_t_by_dist_factor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_segment_num_and_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_check_parent_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_parent_collision_attribute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_parent_object(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_local_directionX(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_local_directionY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_local_directionZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_offset_position_by_option_space(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_node_posi_by_id(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_new_velocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_velocity_by_diff_move(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_vector_velocity_by_diff_move3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_mul_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_check_and_get_normalize_vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_motion_kind(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_divide_vector_value(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_except_axis_vector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_convert_from_cos_to_linear_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_act_axis_rot_root_quaternion_abs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_difference_value(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_increase_value(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_between_value(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_convert_from_lw_to_game_coord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_increase_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_increase_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_increase_pitch_limit_clip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_difference_yaw_and_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_difference_pitch_and_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_move_radi_from_yaw1_to_yaw2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_move_radi_from_pitch1_to_pitch2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_between_yaw_and_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_between_pitch_and_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_inside_of_region_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_reach_aim_yaw_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_reach_aim_pitch_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_near_to_aim_pitch_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_yaw_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_pitch_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_direction_by_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_direction_by_yaw_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_yaw_by_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_yaw_pitch_by_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_yaw_pitch_get_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_divide_yaw_pitch_dir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_nearly_equal_yaw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_nearly_equal_pitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01082B58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01082BD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01082C78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01082CD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initmanager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_fast_get_malloc_partition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entrymanager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initmanagerPartitionConf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_double_spring_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_dist_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_cos_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_value(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_value3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_value_ratio_pow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_spring_damp_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_spring_interpolate_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_spring_interpolate_value_extend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_spring_interpolate_offset3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_spring_interpolate_value3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_forward_timer_still_one_ratio_time_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_ratio_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_timer_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_act_interp_flag_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_act_max_zero_clip_flag_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_param_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_param_extend_interp_ratio_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_interp_value_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_interp_value_interp_value_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_hope_value_interp_value_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_param_double_spring_interp_common(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_double_spring_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_rot_radi_value_flag_double_spring_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_double_spring_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_reach_src_value_double_spring_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_double_spring_interp_cntrl3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_rot_radi_value_flag_double_spring_interp_cntrl3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_double_spring_interp_cntrl3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_double_spring_interp_cntrl3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_reach_src_value_double_spring_interp_cntrl3D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_interp_param_aim_angle_interp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01084978(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01084A70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01084C30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossDeathEffectBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getNowBossEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setShadowEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectBlurLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectColorR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectColorG(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectColorB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectBlendRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossEffectOutLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void clipBySphere(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void clipByMinMaxCube(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void depthOfField(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDepthOfFieldSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDepthOfFieldLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDepthOfFieldPlanes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDepthOfFieldNearZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010881D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void effectSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectSetParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectSetParamSheetSeg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void effectReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectCreateSetScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectManagerSetDemoParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectDefault(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fsEffectManagerInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initFsEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteFsEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initFogEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteFogEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01089288(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010892E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01089340(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void foginterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFogImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogNearDist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogFarDist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogNearRate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogFarRate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogUnderWater(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogColorR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogColorG(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogColorB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void changeFogParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SeemlessInitFogTargetParamWorldLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFogParamDefault(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fogSetFogColorMulRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogFactor0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFogFactor1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void screenBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void drawFrontFog(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fadeScreen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void drawDemoBar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void screenBlur(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetBlurRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void cameraBlur(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFadeColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFadeLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void cameraBlurClearIntensityArray(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getCameraBlurSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurAlsoChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getNBlurPlanes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurIntensity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurZBase(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurMinThreshold(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurMaxThreshold(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurShutterSpeed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurXYZRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlurCamMoveThreshold(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0108BDA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0108CD80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glBlendFuncParticle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glEnable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glDisable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glColor4f(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glLoadMatrixf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glZOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glSetReg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glSetLightVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gluSetWrapMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glSetFogFactor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void glSetFogFactorDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gluGetLookAtPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosgluGetViewCoordPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gluUpdateCameraContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gluGetBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0108F858(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void graphFrameFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void graphFrameBufferReInitialize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void graphSetFogParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getMBlur(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void graphFsEffectReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void graphInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010912C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kSetTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosInitKPrintfContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010919A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLightParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSpecularity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLightParamDefault(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void rotLightVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010934B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01093680(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01093848(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01093A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01093C40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01093E50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010942D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01094748(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01094B90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01094E08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01095070(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01095248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01095420(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void lineObjectInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010965D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelCreatePacketTransPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelGetDlLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelInitDispModelClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01097F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01098CC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01098E20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelResetSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelSetMatrixTransTag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelDeleteDispModelClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelGetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelInitialize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetDisplayModelNearClippingSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelSetEnviroment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void modelInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ModelDispGetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01099A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanBuildMatPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanBuildVtxPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclDisplayListPut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclDisplayListGet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanBuildEnvPacket(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanGet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanPut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclmanFrameInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclCounterInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ptclCounterGet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void meshCreate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMeshClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void meshFlip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void meshObjectFree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0109ACF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0109AD00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reflectionEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefBlurLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void refractionBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void waterRefractionBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void inWaterEffectInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void refractionEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void waterRefractionEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getIsInWater(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBlurSpeed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBlurSpeedRand(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBlurLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBlurLevelRand(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractLengthRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBlendRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRefractBrightness(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getShadowIntensity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetShadowLength(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowGetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowModelInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowModelReInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shadowDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0109FB08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void solarFlareReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void solarFlare(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareBlur(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareColorR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareColorG(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareColorB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareSolarLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarGlowLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSolarFlareSamplePix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteInitObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010A1F10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010A2040(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010A21F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteDrawSprite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010A4120(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteDrawSpriteUV2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteDrawSpriteST2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteCreateObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteDeleteObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetTextureCoordinateST(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetTextureCoordinateSTFromUV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetTextureCoordinateUV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetColor(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetScale(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetRotation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetBlendMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteSetPriority(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010A8E38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texGetTexTBPSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texTransRequestMulti(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void texGetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ABC48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vramCreateBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void vramInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void zFog(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZFogDivide(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZFogScissorMargin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setZFogFar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void zFogInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getZFogNear(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010AD418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010AD708(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ADA10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ADBD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionColSphereInfoIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010AE658(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010AFAE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B03B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B0CB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B0F08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetInitialInverseMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBlendBaseMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimObjResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionOptionNodeBooleanInfoFloatFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionResourceOriginalFrames(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionStretchRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionRootIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionOptionNodeIntFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionRootDirInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionGazeDirInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionColSphereInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B4AE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B5238(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B53F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B5738(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTRS_Onake_From_ObjectAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionFrameDirectResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionResourceFrames(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNodeQuaternionPosToolCoord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNodePos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNodeGeoToolCoord(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionFloatFrameWithLimitCaribration(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetObjectAnimationParentNodeId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionRootInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionRootShiftInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getAnimObjResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNS_RootInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNS_RootShiftInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionNS_RootDirInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsFullFixFormat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitMotionBoolInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotionResourceRotAngle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MultiGlobalQuaternionToRootSkeleton(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDissolveAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B84B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B8AB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_temp_parameter_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_type_parameter_segment_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_node_by_rotXYZ_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_animation_designer_node_rotXYZ_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void convert_from_quater_to_rotXYZ_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void convert_from_quater_to_rotXYZ_direct_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void convert_from_rotXYZ_to_quater_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void convert_from_rotXYZ_to_quater_direct_motion_ik_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_motion_ik_interest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010B9BA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_motion_ik_interest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void begin_motion_ik_interest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void request_end_motion_ik_interest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010BA140(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010BA150(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSizeGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitAnimationClassWithFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimationClassCurrentInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimationClassObjectAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateAnimationClassPastSimpleInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimationClassCurrentInfoDirectResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010BAAF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimationDefClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getAnimationDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateAnimationDefObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010BB208(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CharacterClassMalloc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharacterObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjDemoMotionMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitCharacterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCharacterClassMotSyncAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushCharacterObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushCharacterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExecCharaGeometryPreprocess(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharacterClassBaseQ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharacterClassMotionTopDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharacterClassControlFrontDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharacterClassMotionFrontDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassCtrlRelationInfos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassFallDownInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassIKInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassWaterStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCharacterClassMotSyncAnimForceDeleteGroupWithMotChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCharacterClassAddMotSyncAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DebugResetCharacterObjControlTarget(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateCharacterClassGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateCharacterClassPastGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterMotionShiftFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassSyncMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterClassMotionNormalSyncMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassMotInterpInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassSlideStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassMotionInterpRootOfs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScalableTurnQuaternionArray(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void acceptMotionShiftFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCalcNumObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharSuspension1D(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjControlCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjControlBypassFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ChangeCharacterObjCollisionEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjCollisionProcFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerCharColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetParentCharColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PredictMotionGeometryPotentialWithScaleElem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterClassRootQuaternionWithInterpolationGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjMotionShiftCallBackEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjParentPlaneDiscontinuousJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjParentPointXZFitGpChangeJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetInertiaRotInterpMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CallMotShiftCallBackElemLeaveFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CallMotShiftCallBackElemEntryFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C32E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C35F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddCharacterClassOptionNodeSubGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C3FD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterClassGazeAdditionChannelInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddCharacterClassSubGeometriesOfMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitGazeAddChannelDef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C6D30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C6EE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010C9888(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetControlCheckStatusFromGP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PredictMotionOrientByScriptCtrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ChangeCharacterObjControlTarget(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckControlDefByStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CharaCtrlPlayableControl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CharaCtrlResetCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CharaCtrlResetPlayableCtrlStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitScriptControlButtonCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsParentCharOrLwsOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceAcceptMotionControlChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassMailRelationalTriggerFlags(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RecvCharacterObjMail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SendCharaAttackMsg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SendCharaMotionSyncStartMsg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CCBE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CCCF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CCF30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceAcceptMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassAnimeFrameTableInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CD400(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CD518(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CDF18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CE2E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CE8B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010CEFA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D08A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void character_motchange_adjustrootrot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D1100(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D1D08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D21F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void OptimizeMotionOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassSlip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassAdditionMotionChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassMotionChangeWithParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassMotionDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassMotionTurnLevel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassRootOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassMotionPlaySpeedUp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassMotionPlaySpeedDown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RequestCharacterClassWindForceMove(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassMotionShiftInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DebugCallCharacterObjMotionLeaveFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjDemoCutFinishFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getTurnLimitInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRatioFromInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PredictMotionChangeState(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FinishCharacterObjAllAdditionMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void callEntryFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void entrySyncAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetMotionMinimumSpeed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetMotionMaximumSpeed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ContinueMotionCurrentSpeed(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterObjMotionJumpSpeedLimit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSubAnimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D3950(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_acceptMotionRootOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getCollisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getParentedEdgeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D48B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D4C48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D5308(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getChainStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getNipPlaneStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCharaVCollisionStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_HslidecollisionCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_setkeepcolhitstatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_slidecollisionCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D71C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D7FA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_setLandingStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010D8340(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void norootdynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassPositionMemoryInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterClassDynamicsElement(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_clipNoStopCollisionFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_slidecollision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getInterpVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getInterpPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getGPPlaneInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getGPPlaneInfoWithVPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_detectCharClimbableWall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_checkZplane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_setHColFindStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getLandingSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_addSlideElement(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getvelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_addWindDynamicsToRoot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getPlaneYFittingVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getLocalOffsetFromParentGP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getCompleteFittingYQFromYDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getCompleteFittingPlaneFromStabGPWithSlopeLimit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getGPRelativePositionWithQ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCharacterClassWindDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_resetHColFindFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_resetVColFindFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_resetVColEdgeFindFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_resetChainFindStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_resetkeepcolhitstatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_restoreposition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getRegularColFinderPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getCollisionAttribute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getNoLimitMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getLimitMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_checkSlopeLimit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetRootRotStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EnableCharacterObjMotionRootRotDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_detectCharEdge(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getLocalOffsetFromParentGPwithGPCoordinate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void charrootdyn_getEdgeEffectivityCheckRayPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void motrootdyn_startfreefall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010DFC58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010DFD18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010E0558(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010E0D38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010E1808(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void resetExpressionLocalHeightDiff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CalcRootFitting(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010E2A48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void edgepoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void motrootdyn_startedgepoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void motrootdyn_startxz(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EA718(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void xzfit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitChildGroupManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushChildGroupManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExecChildGroupManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDemoOrientNext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetDemoMotionOrientInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EBDB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EC9C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ECD80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitFogColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddCollMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteCollMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateFogColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetInitFogColClassFromStageData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetFogColAvailableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsEnvelopeFogType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getOutSideVectorXYZSquare(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ED778(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010ED780(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckPositionInsideOfJudgeVolumeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitJudgeVolumeClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushJudgeVolumeClassImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushJudgeVolumeObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushJudgeVolumeClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushJudgeVolumeObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetJudgeVolumeClassWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EntryJudgeVolumeClassObjectGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckPositionInsideOfJudgeVolumeObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetJudgeVolumeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SearchJudgeVolumeByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EF500(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EF660(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EF930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010EFD08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F0860(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitAliasLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjAccessSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateLayoutObjVU0Secure(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjSubDispFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceDeleteLayoutObjChildLink(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceParentLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutClassRootQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateLayoutClassPastGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjAccessSwitchThisObjOnly(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutClassWindGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutClassScaleElem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckLayoutObjChainExist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjDebugResetFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CallLayoutObjDebugResetFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutObjCollisionEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutObjCollisionEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutClassCollisionWorkAdr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutParentObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F3470(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateAliasLayoutObjClothGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F3668(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F3670(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F3780(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F3798(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F37B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F37C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCameraResetSw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSortDisplayObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetResetCameraFlagForDisplay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLayoutDisplayFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAmbientBrightnessOfLayoutObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoopExecPreLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitStageLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoopExecAfterLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void TaskExecLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCameraReverbFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeoDispClassLightColMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F6590(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteGameLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExecGameLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGameLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGameLightAvailable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddGaLightMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceGameLightFlagEnvelope(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsEnvelopeGameLightType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateGameLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F7900(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddGlLightMan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteGlobalLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F8088(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GlobalLightConsistencyWorkGrp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGlobalLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGlobalLightAvailable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ForceGlobalLightFlagEnvelope(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsEnvelopeGlobalLightType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateGlobalLightInRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateGlobalLightOutRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateGlobalLightAmbient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UpdateGlobalLightDistant(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsEnvelopeDistantLightType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void globalLightCalcLightNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CalcColorParamDistantLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CalcColorParamAmbientLight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetImpactWorstWorkLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateAmbientLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAmbientLightClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F9528(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F9560(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExecLwsDemoOrientManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitLwsDemoOrientManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateLwsDemoOrientManagerObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetLwoDemoOrientManagerObjCutFinishFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F9B78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010F9C08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FA3C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FA830(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLwsOrientWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FBAF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitLwsOrientObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMotKToMotP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExecScriptLwsOrientClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FC428(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FC618(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdNmoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdNsoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdNtoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdColResFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAnimDefSegOneElement(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FCF98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLayoutClassInitParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initLayoutObjVU0Secure(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_010FDAC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAliasLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptCharObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptLwsorientObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutObjGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetLayoutDispObjGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitObjectManagerResourceInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAnimationObjResource(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSkeletonFocusNodeDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SearchLayoutObjDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SearchScriptLayoutObjDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SearchLwsOrientObjDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptAnimationObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptSpriteMenuObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initParticleObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAmbientLightObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitBinarySize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createBinaryMemoryInfoWindow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AddObjectManagerSheetWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAmbientLightObjGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void skelSegInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void skelSegDel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void debugCreateAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void debugDeleteAnimObjSegmentDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void debugCreateAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void debugDeleteAnimObjSegmentDefDisp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdMotionFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdMotionFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void garbageNmoCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdNmoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void garbageNsoCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdNsoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void garbageNtoCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdNtoFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdWinTexFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdNfbFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdXffFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdXffFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void garbageColResCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdColResFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAnimDefSeg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteAnimDefSeg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initLwsOriDefSeg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteLwsOriDefSeg(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EntryObjectManagerCollisionGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void execScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void flushScriptObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptObjDeleteCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptObjDeleteCallBackFunc2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptPriorityGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setScriptObjArgument(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01102B40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01102BB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scriptIntrSignal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scriptIntrEntryJump(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scriptIntrAllDeleteJump(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scriptIntrEntryChildThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scriptIntrSegInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01103080(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011030D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011031F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011034E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void StartAnimationSubObjInfinitePart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01103908(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01103AE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PlayScriptAnimationSequence(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateParticleGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01104868(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01104BA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateWindGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateWindBoxGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01105938(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptAnimationObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptAnimationSequence(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kickLWS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01107090(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptAnimationGlobalBaseInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptAnimationWindParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyScriptAnimationWindParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyScriptAnimationWindGeometryPointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptAnimationClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptAnimationObjChildEntryGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateLayoutGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateLWSTriggerGeo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_camera_region_geometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kickParticle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void particleOnOff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsNonISysObjTypeRes(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EntryScriptAnimationObjJudgeVolumeGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ScriptAnimationObjCheckPositionInsideOfJudgeVolumeObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScariptAnimationObjMotSyncSlotId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteAllActiveScriptAnimationObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110BFB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110C150(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110C2C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110C328(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110C420(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptCharObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptCharDefaultScriptFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptCharacterObjReleaseCallBackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110CC98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110CCF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateAliasScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetScriptLayoutObjLetterProcMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitScriptLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptLayoutObjWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushScriptLayoutObjImmediate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110D250(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110D2A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110D380(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptLwsOri(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScrLwsOriClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptLwsOrientDefObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptLwsOrientDefinfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110DAB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110DC18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitSortObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateSortList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110DF78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110E3C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110E508(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110E938(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110EB10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110EDC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110F1D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110F9D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0110FFD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011104A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011106E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01110A40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01110E98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011111C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01111300(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011117C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSpriteMenuClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptSpriteMenuClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetDispFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetDispFlagAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetLayerPriorityAllLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetLayerStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetLayerByHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetLayerNoByHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetPartsParamByHashStr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetPartsDefByHashStr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetPartsDefValueByHashStr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetPartsDefValueByHashStrWithoutErrorCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetProgressiveOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetMenuIdByHash(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetSelectMenuIdBySpriteMenuClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetDefaultSelectMenu(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetNumPartsFormatByHashStr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetNumPartsFormatByPartsParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuSetAnimParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuIsFadeCheckLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SpriteMenuGetFadeByLayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteScriptSpriteMenuObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateScriptSpriteMenuObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDefaultMenuControlButton(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteMenuObjPadChangeHorse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01113BD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01113C60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01113D00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSpriteClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteScriptSpriteObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScriptSpriteClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011143A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01114478(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSubLinkClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetSubLinkObjDeleteFuncInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01114700(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ViewIntervalClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitViewIntervalClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushRequestViewIntervalClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01117798(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerGlobalVerticalPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerHVPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerOtherSideDBData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBNext3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBNext3Direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBEdgeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerWithCollisionDBDataGlobalPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerWithCollisionEdgeGlobalPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0111DDC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0111F430(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0111F688(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011202B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RelocateCollisionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitCollisionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CollisionPlaneJudgeCallbackArrow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipEdgeLinkDBFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ConstructorCollisionPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ConstructorCollisionDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyCollisionPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyCollisionDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FilterCopyCollisionDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ConvertFromCollisionPointToDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__CalcCollisionMultiDepSurfBoundary(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCollisionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionFinderWithVariableKeepCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionFinderWithVariableKeep4DCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBCurrentPointOnLastPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBRegion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBPositionWithST(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBPositionWithNodeLocalPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBAttribute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionFinderWithKeepSlopeLimitCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SlideCollisionFinder4DCB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionVariableXZSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckUnderVariableXZSurface(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetWaterSurfacePositionY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerVertexPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerVertexPoint3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePointerOtherSideCollisionEdge(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBEdgeVertexPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyCollisionEdge(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgePositionWithS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsClusterCollision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MakeGeometryPointerCollisionEdgeInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDBLastPointOnCurrentPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CollisionObjectJudgeCallbackExceptOneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ConstructorCollisionObjectJudgeCallbackData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckCollisionInsideOfObjectBoundary(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getBossDBInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01129258(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011292F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011293E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01129AC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01129AE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushCollisionEdgeLinkDBVWallFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionEdgeLinkDBWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitCollisionEdgeLinkDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCollisionEdgeLinkDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReconstructCollisionEdgeLinkDBVWallFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCollisionEdgeLinkDBFinderCollectStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitCollisionFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitCollisionFinderWithRelyNumber(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionFinderWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseCollisionFinder(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckCollisionFinderAlive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionDirectCallBackOneObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipCollisionDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CopyGeometryPointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerSurfaceSlopeDegree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerSurfacePlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitGeometryPointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeometryPointerGlobalState(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerScale(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeometryPointerGlobalStatePointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerObjectParentNodeId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerSurfaceAttribute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerSurfaceYTopZMinusPlaneCoordQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeometryPointerNodePosState(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeometryPointerNodePosStateGlobalRot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetGeometryPointerChainPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGeometryPointerCollisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckLegalCollisionGP(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMultiLocalizeMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetMoveVectorOnWV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetXZVectorOnWV(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ClipPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetArbitraryDirectionMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotMatrixAxis(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void iosRotMatrixFromDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSpaceTransformMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSpaceTransformRotMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetVirtualVerticalPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPointDistanceSquareFromUnnormalizedPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPointDistanceFromPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MultiMatrixByPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CompletePlaneD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSTPositionOfVectorPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetYHeightOfPlaneXZProjection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneFittingDiffVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneFittingPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneFittingPointForUnnormalizedPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneSlopeDegree(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneTopDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneFittingVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneZTopYPlaneCoordQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneReflectionVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetNormalPlane(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneCrossPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCrossPositionPlaneLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTurnYAngleFromGlobalDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTurnYLimitAngleFromGlobalDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionAxisRot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetQuaternionFromDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlaneDistance(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDistanceSquare(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDistanceSquareXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ExchangeLWVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetOffsetPositionAxis(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetOffsetPositionQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsInsideOfRegion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckCubeVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetRateInOutEllipticalSphereVolumeWithInverseMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01137448(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011382E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateClothChildLayoutObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitClothWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckClothChainDetect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetClothWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushClothWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetClothAccessSwitch_SystemSetting(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetClothWorkDispFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetClothPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckClothChainExist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetClothDynamics(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetClothSingleFixedChainLeafFixGeometryPointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetClothSingleFixedChainLeafFixNodeOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RelocateModifiedManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitModifiedManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetSizeOfModifiedManagerWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DeleteAllTwoWayLink(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTwoWayLinkNext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RelocateTwoWayLinkHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetTwoWayLinkData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void kbInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01147F80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01148D38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcReqSetWaitFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetMainDataInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcLoadGameData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcLoadOptionData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetProcessPer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcReqGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetLastSaveGameDataIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetGameClearFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mcGetCompleteTimeAttack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initMcManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0114A4B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mouseGetStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mouseSetCursorPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mouseInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mouseMoveCursorPosition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EntryPadHistory(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitPadHistory(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void shockRequestCalcVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setVibrationEnableWorkAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void svdLoadFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void usbdevMouseGetStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void usbdevAddCallbackFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void usbdevInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowSetMouseStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01153758(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowSemiTransRate(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowGetCurrentWindowHandle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowDeleteAllObjByGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void windowSetTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011567C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _adpcmOpenReq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01156F18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011576D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmOpenChkComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmCloseReq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmCloseFadeReq(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmCloseChkComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmSetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmSetPitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmSetPan(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmMgrInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmGamePause(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01157B88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adpcmLoadStsFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sound3DCalc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01158180(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSoundManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seSetVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seStopLoopType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seSopStageTypeAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seLoadHDFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01158950(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void seLoadBDFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01158BC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01158D98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01159008(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01159070(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void dsysInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115B140(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsGetStageTexSegIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsAddStageTexSegIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsDecStageTexSegIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsSetStageTexSegTexSegDef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsGetStageTexSegTexSegDef(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsDataRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsSkipRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsSectorAlignSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadBootData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadRootSegment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadStageTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsLoadAdpcmInt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsGetDirectFileSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsSrhSpecialFs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFsSetSpecialFs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115C2C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileUnloadCallBack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115C500(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115CB00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115CD60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileGetDataAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileGetSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileLoadRootSegment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileLoadBootData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileLoadMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetFileLoadStageTex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetfileInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D140(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D158(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D460(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D5E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D7F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115D968(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115DA98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115DCD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115DF58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115E268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115E3E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115E4C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetHeaderObjSearchSheetId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrSheetHeaderSearchSheetDataObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrSearchSheetDataObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrAddSegLoadList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrGetSegLoadHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrAddSegInitList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrGetSegInitHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrCreateStageIndexSkipInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrChkStageIndexResolve(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrUnloadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrNopSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrMapDataLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrMapDataUnloadOneBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrStageTexLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrStageTexUnload(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrAdpcmIntLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrAllReqWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrSpecialFsStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrSpecialFsEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sheetMgrSetNoWaitMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FA30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FA50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FA90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FB30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FC20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FD20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_0115FE40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetScreenRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetVSMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_camera_context_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void push_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01160F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01161130(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_blend_sub_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void boot_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_lws_anime_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_lws_animation_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_lws_animation_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_boot_obj_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_loop_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_sub_type_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_main_type_camera_lws_animation_update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_main_type_camera_lws_animation_update_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_lws_animation_parameter_by_name(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_same_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_main_type_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_fixed_point_type_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_camera_lws_animation_by_paramID(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_camera_lws_animation_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_lws_animation_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_camera_lws_animation_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void free_camera_lws_animation_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162570(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162618(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162748(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162918(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011629B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011629E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162BC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_camera_obj_screen_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void dynamic_cast_to_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_camera_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_camera_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_camera_up_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_up_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_obj_layout_class(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_transform_matrix_set(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_original_view_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01162F38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_view_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_and_init_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void check_free_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_manage_object_id_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_parent_obj_boss_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_priority_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_change_grace_time_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_hit_region_ofst_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_region_type_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_have_region_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01163958(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_col_attr_table_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_this_camera_region_alive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_camera_region_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_region_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_region_resource_id_by_name(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_object_animation_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void delete_object_animation_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011641E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01164260(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_screen_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_screen_wide_and_progressive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_view_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_scissor_screen_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_screen_width(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_screen_height(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_aspect_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_view_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_dist_from_eye_to_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_near_clip_z_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_far_clip_z_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_z_buf_min_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_z_buf_max_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_directX_projection_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01164858(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011649C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01164A10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01164AC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01164BC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_clip_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_clip_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_clip_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_clip_matrix_fovignore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_screen_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_screen_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_screen_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_scissor_clip_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_WV_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_VC_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_CS_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_WVC_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_VCS_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_WVCS_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_scissor_VC_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_scissor_WVC_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_transform_matrix_set(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_transform_matrix_set(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01165DD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011662C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SendDamageBoxLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDamageClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckDamageLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDamageClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetDamageClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DecreaseDamageLockTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDamagerClassDamageSheetType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetDamageClassDamageTableType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitDamageLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01166FF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167010(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167060(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167108(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetDamageDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAttributeRelationEffectDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAnimationEffectDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCollisionDetectEffectWaterOnlyDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011676A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167928(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167C18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01167F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011683F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01168650(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011688A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetAnimeFrameTableInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void KickParticleGetResourceId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011697A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011697E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011698D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_011698F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SequenceKickWind(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SequenceKickWindBox(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void manager_sub_01169B20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void delLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getEditWorkInitData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void delPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPointDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getLineDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPointData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getConnectLineArray(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getLineData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRootDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getGoalDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSubDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getInterestDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getInterestPointData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDeadDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getLayoutDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getLayoutPointData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void rintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCharacterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DebugControl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DebugSetObjectGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DebugFindPlayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSnapShotFormat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_boss_interest_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_look_at_vs_offset_vec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_col_plane_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_col_plane_info_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_sight_on_angle_vel_ratio_float(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_first_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_camera_target_look_at_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_push_or_down_1p_button(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_1p_left_analog_input(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_1p_left_analog_input_extend(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_1p_right_analog_input(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_character_type(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_object_move_noise(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_object_move_noise_square(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_floating_now(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_player_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_player_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_horse_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_horse_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_riding_horse_object(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_horse_obj_contact_ground(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_horse_move_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_boss_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_boss_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_boss_booting(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_auto_get_flag_boss_interest_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_parameter_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_begin_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_update_and_get_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_cur_velocity_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_parameter_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_need_dir_ratio_flag_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_enable_side_change_angle_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_col_plane_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_col_plane_info_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_init_col_plane_info_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_parameter_col_plane_info_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_constructor_position_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_position_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_parameter_position_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_position_filter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_collision_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_set_data_by_dynamics_collision_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_init_record_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_data_record_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_reset_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_doit_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_is_status_change_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_status_continue_time_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_cur_status_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_pre_status_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_pre_changed_status_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSightOnRevCntrlLR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSightOnRevCntrlUD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFreeModeRevControlLR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFreeModeRevControlUD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFreeModeRevAngleVelRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013447C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01344B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void testGetCamPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_kimurateststart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01344F60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013450C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345110(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013451C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_defaultAI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345310(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345360(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345390(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initgcchartest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345410(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013454B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013455F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013457F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013458A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345980(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initgc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PauseGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ReleaseGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ChangeGameTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGameTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gcCreateScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gcCreateChildScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ChangeGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetCurrentGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetPlayerControlButtonContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void RestoreDefaultGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetDefaultGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFrameRateMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFrameRateMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345F18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345F60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01345FB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346000(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDefaultPlayerControlButton(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initgcmaingp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getFadeValue(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDemoBar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDemoBarFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346318(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346368(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013463D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346420(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initgcmain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346498(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346650(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01346818(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013469D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_yaw_pitch_input_border_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_offset_yaw_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_offset_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_base_yaw_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_base_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_max_min_pitch_parameter_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_reverse_input_yaw_flag_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_reverse_input_pitch_flag_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_yaw_parameter_effective_ratio_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_pitch_parameter_effective_ratio_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void begin_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_temp_stop_base_rot_flag_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_base_yaw_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_base_pitch_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_enable_base_yaw_rot_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_enable_base_pitch_rot_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_base_yaw_move_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_base_yaw_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_base_pitch_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_merge_yaw_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_merge_pitch_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347920(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347948(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347B88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347BF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347CF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01347FC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01348008(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013481A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01348218(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01348298(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void activeDemoAbort(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageGobjSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageGobjCheckEntry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageGobjLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageCheckPointSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageCheckPointLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void backStageInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatInitCloudLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01349D90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatSetDeadBoss(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatGetDeadBoss(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatGetDeadBossNum(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatBootChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatGetActiveBoss(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bossStatGetBossCloudPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckCamFinalizerReady(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCamFinalizerReady(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ResetCamFinalizer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PauseCamFinalizer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetCamFinalizerGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_camfinalizer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0134A8B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0134AAE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PlayDemoCameraOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FinishDemoCameraOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckDemoCameraOrientFinished(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getDemoEnableFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0134B278(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CancelCaptionSubThreadAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_ResetCharacterObjFallDownInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_SendPlayerFallDownDamageMail(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_GetPlayerCharacterRidingHorseObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_GetGeometryPointerAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_timeResume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRStartLwsDemoOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoscrCheckDemoFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoscrCheckDemoCutSkip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDefaultFsEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fadeTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFadeParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcFadeParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void checkFadeParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fadeIn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fadeOut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scrFadeBlackOut(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scrFadeIn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _omakeSelectFlagSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void omakeGetAndSelectCls(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void omakeStatInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameFlagCheckPointSave(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameFlagInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _optionWorkSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _optionWorkChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _optionWorkPtr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameFlagSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameFlagCls(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameWorkSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameWorkChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _gameFWorkChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void fruitsFlagSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setBossClearCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getGameClearCnt(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getGameHardMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSavedClock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSavedPlaceId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameFlagCheckPointLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void tailsFlagsAllClr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gexsFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _omakeGetFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _omakeSelectFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void omakeGetAndSelectSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gOptionMcLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void optionFlagInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getOptionDataAdrsAndSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0134FF10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013505E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_gameflow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowSheetMgrAllReqWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowSheetMgrSplFsStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowSheetMgrSplFsEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowSetPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowGetJumpSekiban(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameflowSetJumpSekiban(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01352888(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013529F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01352AC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameModeSet(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameModeCls(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gameModeInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01352C30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatCheckPointLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatLoadPlayerAccessories(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatRestartPlayerChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatReloadHorseChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatPlaceIdToSavePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatMcLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatGetOmakeStatAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatSaveDataGameFlagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatGObjDispChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatGobjDispGflagChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatSetGObjAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatGetGObjAdrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatGetPlayerAccessoriesDamgeRaitoToPlayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatLoadPlayerChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatLoadHorseChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatRestartHorseChara(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gStatInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gstatBootMcSetExistNicoData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gstatBootMcSetLastSaveOmakeStat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gstatBootMcSetExistIcoData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_WaitGPFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void parseHydeObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01354248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_jumphokoraflow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void jumphokoraflowDemoStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void jumphokoraflowDemoEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void jumphokoraGetDemoInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013549F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013557D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01355978(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void commonDataLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_reloadtask(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gcCheckStageLoadFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_collisionalias(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getStageLayoutGeometryPointer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void languageMenuLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void languageMenuUnload(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void StartLwsDemoManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013568B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_opflow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowOp1End(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowChkTitleDemoStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowTitleDmoeEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowSetDemoFrame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowChkAbort(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowChkLoadStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void opflowCompareOptionData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013577F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01357828(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkMotionList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerHp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPlayerHp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addPlayerHp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _getPlayerHpRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerHpRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerMaxHp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerGrip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPlayerGrip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void addPlayerGrip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerMaxGrip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerMaxGripRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initPowerWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getNowPowerRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPowerReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01358878(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getStageChipID(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01358A68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01358B88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01358D88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01359390(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01359668(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01359718(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01359898(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void EntrySeamlessStageObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135A680(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SeamlessStageLoadComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135B710(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135BDF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135BEF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135C5F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135C7B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135CB00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135CD28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void InitSeamlessStageLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135D280(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void loadCdSeamlessStageFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getAreaSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPosOnMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void forceLoadSeamlessStage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetSeamlessStageControlObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PauseSeamlessStageManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void UnloadAllSeamlessStageObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getStageIDWithOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135E468(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135E4F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isSeamlessStage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void unloadCdSeamlessStageFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initStageAlignParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0135E9D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSlowObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSlowManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createSpecialEffectObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateSpecialEffectManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSpecialEffectObjWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getstagenumber(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01360068(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initlayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013608E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01360AD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01360C68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01360EA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013610D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01361248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013613B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013615A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01361798(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013619A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01361CE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01362020(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01362208(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013649E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01364CD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013650E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStageContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01365668(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013658E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStageContextByPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetWorldLayoutSheetSegHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gcGetStageData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateStageManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetupStageManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetupStageManagerWithVariationId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStageAreaNumberByPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetStageManagerAreaPreload(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_getStageNumberWithStageDataStrptr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_loadstagecore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_unloadstagecore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetStageNumberNumber(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_restartstagecore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_checkstageAlreadyLoadedByStrptr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_changeSegmentVariation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_getSegmentVariation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void FlushStageManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_loadstage_nowait_norefcount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void stagemanager_unloadstageByStrptr_nowait_norefcount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initStageLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteStageLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initWorldLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initGameObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteGameObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01366EC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01366FC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01367090(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013671B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013672B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01367328(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_stageboundary(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01367778(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01367890(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PauseStageBoundaryManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateStageBoundaryManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_controltarget(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void time_attack_init_gstat_adrs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01368050(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void soundScriptTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAdpcmPackage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteAdpcmPackage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmMinPriorityForceClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmScriptTickProc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmEnvTickProckMask(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initBgmScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0136A388(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initAdpcmOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteAdpcmOrient(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmStandbyWithPri(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmStandby(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmChkStandbyComplete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmPlay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmStop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmChangeVol(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bgmStageInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CreateBgmThread(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0136B710(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void arrowManagerInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSoundBowPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkNearStickArrow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void allArrowRelease(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0136F2A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_mcBootChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootmccheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootmccheckscript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootscelogo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootscelogoscript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void character_ikcolsearch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_footPosCalc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_legGetLower(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_legSetLower(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_legSetLowerFit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_neckFitToParentInvDirIK(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_legGetUpper(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_recomputeAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_IK_idDetect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_neckFitToParentInvDirIKBankReverse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_boxtest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chooseLangScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void menuSelected(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootChooseLangScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRGetCollisionTwoBoneRay(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_parentAndScaleSync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRMallocAlign(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRGetCharNodePos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRSetCharaMotionPlaySpeedRatioDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRGetLocalDirZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRSetRootScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRSetupLWS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRStartLWS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRDeleteAllActiveScriptAnimationObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _setRootXYZHPB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getexpressiondatapoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_weaponUpdateGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void controllerAlertScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void controllerAlertDisable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_node_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_type_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_node_data_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_pre_type_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GAMEUTIL_get_cur_interp_ratio_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_expression_change(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_expression_change(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0138CCD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0138D910(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void arrowWaterInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void arrowWaterMain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getArrowWaterSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_horseRStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_horseBodyExpression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01393E58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01394150(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01394A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncHorseStandRundmSendkey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01395960(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01395BC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_hydeHorseByNearClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setHorseAIStopFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getHorseStandByMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01395E20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionHorseRiddenOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncHorseInterestInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncHorseInterestMain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionHorseInterestExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setHorseSemiAutomaticCtrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionOverHorseLife(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionPlayerNippingHorseAndWall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SRCConditionHorseBossChackAll(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SRCFuncHorseRayHitColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SRCConditionHorseHitColAttrChack(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncSetPlayerAttainForHorse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionHorseForceStandby(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_setHorseBridleObjToHorseWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_setHorseRidingStatusForHorseIndep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_resetHorseRidingStatusForHorse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_resetHorseBridleTerminalParentPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_execHorseCloth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_setHorseBridleTerminalParentPointIndep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_initHorseBriddle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_nico_horseBridle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Init_TimeFVECTORInter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Update_TimeFVECTORInter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont2_Update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SearchNearestObjByGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont_Reset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont_Update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont2_Init(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont2_Release(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont2_IsColStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ColCont2_IsEventColStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void IsGeoColStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0139ADA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_battle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setNowLoadingMessageDisplayFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nowLoadingScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0139EF20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0139F3B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0139F470(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0139FAA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A1E50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A20E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A2318(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A2410(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void memoryCardLoadScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootMemoryCardLoadScriptNoBlock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CalcFootVec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CalcDistancePointAndLine(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void MVHIST_Init(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void DirectTurn_Reset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A8BB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A8D58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A9060(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A93A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A9710(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013A9A88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_object_local_merge_yaw_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_radiate_direction_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_enable_reach_src_yaw_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_parameter_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_option_parameter_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void begin_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_doing_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_object_local_base_yaw_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_merge_pitch_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_predict_hit_position_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_hope_camera_direction_nico_sight_on(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AA500(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AA540(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AAC78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_op1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_op1_resetHorseBridle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_op1_setHorseBridle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void optionMenuParamSetDefault(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void optionMenuParamSetLoadData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AFB38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AFD20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013AFFB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B0168(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B02E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B04C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B0600(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B08B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B0B18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B0EB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B1F98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_player1(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B2A88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B2D60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B2E90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B3050(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerstart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B4720(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B49D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPlayerGetWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerGetSightOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerIsActingSightOn(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerSightOnDirection(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerSetAttentionHeadActFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerGetExpression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerGetExpressionChange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerBeginHoistSword(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerEndHoistSword(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerColCont2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerLastAttrStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPlayerLastParentObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void playerPlaneJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_hydePlayerByMagireManteau(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_hydePlayerByNearClip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void playerWeaponChangeIconMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerCheckNippingWithHorseAndWall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_setWeaponScriptSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_deletePlayerParachute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B5E08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B5F00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B5FF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPlayerCallHorse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPlayerCallHorseEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPlayerReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRWeaponReload(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B6530(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRPlayerCombatMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRWeaponSword(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerIK_attention_head(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerIK_attention_chest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SetPlayerDangerEdgePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerClothOverSurfDetectFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B7808(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B79D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013B7AB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_initAvoidDangerCliffWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_resetAvoidDangerCliffWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_setDangerEdgePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_AvoidDangerCliff(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_execPlayerFringe(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013BBE20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_player_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_playerExpression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void test(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013C6E38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_sight_on_cntrl_param_player_expression(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013C9050(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013C9158(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013CA238(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013CA508(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013CAEE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_updateAttrStatusAndFindHangPosWithFallDown(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_initHangPointWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_resetHangPointWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_player_avoid_ControlRootY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_updateSlipEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_initSlipEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_resetSlipEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void bootprogressivecheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void execObjectWithNonTaskSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_playObjAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRSetDispFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRSimpleExecCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scrInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_motionsyncanimation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013CFEF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013CFF98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void simpleExecCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initdefaultaitask(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initstage(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D0418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D0440(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D04B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void YattsukeGetSeamlessAreaCenter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void rootscripttest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void st_boss_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_sheathScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomSphereOfs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetGeometryPointerOfLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_InitAnimalOptimize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_OptFloatFrameSample(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_InitAnimalLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_SetAnimalLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckInAnimalLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_InitAnimalWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_SetSurprisedArea(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckNearArrow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_UpdateVelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomVelocity(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelA3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelA3XYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelB3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelB3XYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelC3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAccelC3XYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetTimeFromAccelC3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetVelocity3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetVelocity3XYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetPosition3(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetPosition3XYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetCurMotionKind(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetInterRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetHitPosPerpendicular(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAreaDistScale(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetAreaDistScale2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetTrgDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_PlayerParentFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckNormZero(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetSideSignalFromDirLev(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomCircleOfsXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomRectOfsXY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetRandomCylinderOfs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_GetNegaVector(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckDamage_Bow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckDamage_SoundBow(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckDamage_Impact(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckDamage_Sword(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckDamage_Reaction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckViewInCameraClipVolume(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D89A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D8FA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D92A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D9518(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D9660(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013D99B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DB780(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DB8F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DBC00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DC4A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DC5F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DCB80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DD8D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DDC38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DDDD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DDF00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DE1A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DE688(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DF090(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013DF490(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E0ED0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E1190(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E1460(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E1738(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E1AC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E2A78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E3B70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E3DD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E3F80(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_SmallKiteStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_SmallKiteSpecialStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void KiteGroundInitFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void KiteInitFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E4A18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_InitKitePathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E6C20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void KiteSpecial_SetNewPathPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E7240(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_GetPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_InitSpecialPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_CheckPathPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_CmpPathPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_InitKitePathPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_UpdateLeaderPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void AI_UpdateChildPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SetAnimalID_KitePathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SetEventIDList(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_InitEventCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_ResetEventFrameCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_StartEventCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_EndEventCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SetAnimalLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SetPathOfs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SetSpecialPathLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void Kite_SucceedKitePathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E82C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E8418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E8900(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E9B18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013E9F90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EA8C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EADC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EAF58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EB1A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EB9F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EBBB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EC6C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EE6D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EE8B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateSmallManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EF148(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013EF210(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F0888(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSmallManager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSObjNode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSmallManagerSystemLock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getNearInterestSmallAnimal(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F1190(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F1290(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F12F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F1330(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F1370(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F1430(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F6080(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_soundScriptStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setEventScriptEnable(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRStartSpriteAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ps2__SCRStartSpriteMenuAnim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ScrSpriteParamSetup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void ScrSpriteParamEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F67B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F68B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setrollup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F6B20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F7178(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F75D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F78A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void playerlifebar_sethp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void playerlifebar_script(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initWeaponSpriteStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setWeaponSpriteStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F96B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013F9910(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPlayerStatusSwitch(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setgrip(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_life_anim(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteselweapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PlayerSprStatusBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void PlayerSprStatusEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FAB78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FACE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FB018(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FB270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FB7C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FCFC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_swordstart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CancelSwordEffect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FD9D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FDB28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CheckSwordIndicateAimPoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FF298(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void checkChangeWeaponTypeSwordToOther(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRDirectionalArrowBegin(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRDirectionalArrowEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_013FF548(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01402EA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_title(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014033F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void titlemenu(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void title_loadfile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01403A60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void spriteweaponsight(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRSetupWeaponPlayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setIsWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSelectWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSelectWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkPossessWeapon(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sprWeaponSetMarker(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void sprWeaponGetMarkerPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetWeaponRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01407CE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01409DD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140A2C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140A428(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140A6A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140A8A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140AAF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSavePoint(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSprLogWorkSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSprLogWorkAddress(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSprLogStatusSize(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSprLogStatusAddress(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mapLogReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createPauseMenuMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initPauseMenuMap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLoadMapOffset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void mapScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void isInLoadWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoadWaitCancel(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void LoadWaitScript(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140B170(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140DB90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140DD30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demo_common(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoManBootRequest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoManBootChk(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoManStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoManChkStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void demoManEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140E598(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_collision_check_direct_water_surface_plus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_collision_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140EBD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void player_collision_check_direct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_hit_cam_opt_leave_collision_attribute(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_camera_collisionDB(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_collision_data_base_filter_radius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void camera_collision_check_with_keep(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void check_camera_position_float_by_collision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_position_float_by_hit_collision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_collision_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_camera_collision_data_except_slide_move_ratio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FA58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FAD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FB20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FCB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FE00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FE20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FE50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0140FE70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_default_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_default_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410240(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_base_default_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_cur_attr_camera_default_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_safety_camera_default_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_must_reach_normal_default_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410A90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410AB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410B48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410C78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410D58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410E20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410EE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01410F68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411090(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_time_interp_param_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_acting_rewind_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_rewind_begin_dist_to_target_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_leave_camera_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014114D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411728(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_etc_condition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_etc_condition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_pass_camera_etc_condition(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411AD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411AF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411B18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_final_update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01411ED0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_final_update(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014121B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_camera_vs_ofst_cntrl_param_segment_array(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_nearest_camera_vs_ofst_cntrl_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_camera_vs_ofst_cntrl_param_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void free_camera_vs_ofst_cntrl_param_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_pause_rise(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01412CB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01412E58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_place_status_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_manage_obj_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_mode_condition_segment_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_hit_camera_region_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_cutout_mode_manager_segment_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_on_boss_camera_col_attr_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_approach_rise_ok_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_cliff_rise_ok_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_cliff_rise_delay_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_local_vs_ofst_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_horse_look_at_ofst_decrease_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_look_at_ofst_cut_camera_place_status(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01413708(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01413720(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_slope_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014140B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_slope_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_interp_slope_pitch_ofst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414210(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014143D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414408(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414468(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014144D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014144F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_upper_limit_clip_default_pitch_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_cut_default_pitch_interp_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_pitch_rot_cntrl_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_pitch_rot_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_approach_judge_ray_check_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_status_camera_target_approach(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414A60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414B90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_target_lost_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_target_lost_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_yaw_pitch_camera_target_lost_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_attr_camera_target_lost_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414EB0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01414F60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01415128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01415158(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01415248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01415388(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014154F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_target_visible_angle_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_parameter_camera_target_visible_angle_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_camera_target_visible_angle_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_target_visible_angle_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_get_yaw_pitch_camera_target_visible_angle_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_base_space_posi_and_axisXYZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_warp_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_interp_cam_and_look_at_posi(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_safety_cam_and_look_at_posi(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_aim_angle_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01416AC8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01416C58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_subjective_target_visibility_and_update_cam_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01416FF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014171D8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_target_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_target_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01417758(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01417B70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01417ED8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_post_update_new_camera_data_target_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_obstacle_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01418BA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_constructor_follow_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01418EC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01419248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014193C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAspect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_parent_obj_by_base_space(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_shuffle_lws_base_space_target_boss_interest_axis_X(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_camera_position_by_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_camera_space_axisXY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_new_look_at_posi_from_camera_posi_and_rotXY(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_interp_ratio_by_time(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_act_ray_check_for_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_add_plane_offset_in_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_copy_camera_base_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_set_all_camera_base_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_interp_reset_aim_rot_common(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_set_interp_param_aim_rot_common(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_set_interp_param_extend_aim_rot_common(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_init_aim_angle_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_aim_angle_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_inside_of_region_aim_angle_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_constructor_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_motion_kind_interp_ratio_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_motion_kind_is_look_around_motion_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_motion_kind_is_accept_auto_rot_motion_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_motion_kind_get_interest_dir_reset_attr_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_target_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_target_riding_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_ground_contact_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_target_float(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_constructor_target_visibility(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_objective_target_visibility(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_visible_now_target_visibility(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_return_cam_posi_target_visibility(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_init_camera_warp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_camera_warp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_camera_warp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_act_warp_camera_warp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_set_invisible_warp_apply_range_camera_warp_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_update_yaw_by_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_get_update_pitch_by_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_acting_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_set_param_view_cut_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_obstacle_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_is_need_obstacle_avoid_ofst(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_act_avoid_rot_obstacle_avoid_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_constructor_base_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_base_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_constructor_look_at_spring(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_look_at_spring(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_reset_mode_ratio_follow_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void CAM_doit_follow_rot(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B428(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B450(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B480(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B488(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B520(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B5B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B650(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B6C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B7A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B810(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B900(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B978(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B988(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141B998(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BA40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BA68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BB20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BB88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BC78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BCF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BDD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BE60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BF48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141BFA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C0A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C0F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C110(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C138(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C160(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C188(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C218(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C2E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C4A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C518(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C620(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_camera_view_angle_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_camera_view_angle_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_view_angle_camera_view_angle_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C9B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141C9E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void create_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_camera_move_collision_group(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_player_collision_group_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_cur_camera_target(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_camera_target_change(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_camera_target_debug_move(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_camera_parameter_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141D0E0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141D178(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141D180(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141D188(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void init_cameraman_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_main_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_main_cameraman_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void employ_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void change_main_cameraman(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141D4F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141EA78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141ECF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141F568(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141FB88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141FEA0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0141FF70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420238(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420818(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420930(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420CF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01420EE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01421588(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01421A68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01422A28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01423410(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014235D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01423730(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014238D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01424088(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01424338(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014248F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void copy_mode_common_camera_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_by_yaw_pitch_mode_common_camera_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void update_by_cam_and_look_at_posi_mode_common_camera_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_game_camera_cur_mode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_reset_or_lws_movie_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_reset_or_lws_movie_or_cutout_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_reset_or_lws_fixed_point_or_lws_movie_or_cutout_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_cur_using_lws_anime_mode_base_class(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_game_camera_standby_flag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_object_interest_mode_target_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void begin_object_interest_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_object_interest_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_hit_leave_plane_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_snipe_position_decide_parameter_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_check_and_boot_boss_subjective_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void begin_stream_lws_movie_playing_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void end_stream_lws_movie_playing_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void compel_end_lws_movie_mode_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_boss_interest_position_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_view_angle_zoom_game_camera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_view_angle_exist_lws_anime_mode_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_view_angle_lws_anime_mode_base(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_camera_mode_common_param_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void add_camera_mode_manager_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void free_camera_mode_manager_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_boss_subjective_camera_lws_animation_param(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setBossInterestKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setInterestKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setZoomKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425700(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425788(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014257A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014257B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425808(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425880(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425918(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014259B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425A70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425A90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425AA8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425AC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425B38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425B78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425BB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425C28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425D20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425D88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425E70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425F78(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01425FE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426100(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426218(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426250(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426258(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014262A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014262B0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014262B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014262C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426368(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426418(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014264C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426570(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426810(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426960(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014269A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014269D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426A30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426B18(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426B20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426BE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426C58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426D00(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426E88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01426F40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427028(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427118(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427160(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014271D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427230(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427270(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01427408(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void doit_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_best_mode_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01428B30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01428CD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014296F8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01429BC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01429FE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142A818(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142B0C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142B968(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_game_camera_mode_local_parameter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_base_mode_manager_update_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_interp_game_camera_param_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_interp_time_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_interp_ratio_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void is_base_default_dir_attr_change_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void act_camera_cutout_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void drop_camera_cutout_flag_game_camera_param_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_game_camera_param_update_data_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void reset_game_camera_param_update_data_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void set_update_data_game_camera_param_update_data_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void constructor_game_camera_mode_local_parameter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void get_mode_common_data_filter_base_dist_to_look_at(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142C440(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142C530(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142C7A0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142C7F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142C870(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initISysPathObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkAttainExecOffsetData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142E4E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142E8F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142ED48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142F060(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142F4E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updatePathInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0142FB60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void widePathCollisionDirect(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01430058(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01430248(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01431460(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01431738(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void delISysPathObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setBossPathColiGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setHorsePathColiGroup(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPathColiGroupByType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDataHeaderFromAreaIdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void resetUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRealColJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRealColJudgeFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSelfColAndNearMinDist(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLockPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setStabilizeYPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAngleStabilizeYPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRayByRealColPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPassageWideRayPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setExecRayChkPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setForceRouteAttrPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRouteColCheckPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRouteLockPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPlayerWayColCheckPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFollowModePathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setUserPathMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPassageRangeData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainRangeData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainRangeStruct(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setCreateTempAttain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainmentPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainmentObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainmentPosAndDirAndLock(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainModePathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttainRadPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPathInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getWayFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRouteMinAngle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSearchRouteMaxAngle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSearchRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSearchPointMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPathRayWideParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setReductionCosUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkAttainExecLayout(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkAttainExecOffsetRadius(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void resetPassageWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void pathDetectCollision2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getPathDataAddr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getLineDataByAreaIdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getConnectLineArrayByAreaIdx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getConnectPointData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getRootPointIdxForGroupID(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getColiGroupByUserPathWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01433F98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434000(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014340F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434108(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434550(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434610(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434A40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434AE0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434B10(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434B40(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434BB8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434CF8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434D48(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01434F90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateUserPathWorkEx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createUserPathWorkEx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setUserPathExMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setGPSelectMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setForceInitPathEx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setGpReferencePathEx(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01435EF0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcAttainPosForAttainRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01436E88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkCurveCollision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void chkEstimatCollisionCore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _setExecBaseMoveWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _setStopCtrlModeBaseMoveWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _getStopCtrlModeBaseMoveWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _resetBaseMoveWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _sendStopKeyMoveWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _compPassagePos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void _initBaseMoveTmpWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void analyzeMotionPropertyFromKey2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void estimateAttainPos2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcTurnTime2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcProgRotRatioForMove2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adjustCurveAngleForCollision(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcDownSpeedRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01438448(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void deleteGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setExecGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setViewJudgeGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setNextDistGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setValidPosGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setObjGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setBirdModeGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setGazeCoffGazeCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01442E58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01443250(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01443E70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444228(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444370(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setDashHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setWallStopHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setLimitModeHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFinalAttainWalkHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAllowMaxSpeedHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setFreezeHorseCtrlWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444518(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444568(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_014445A8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444738(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01444760(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcMoveQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcMoveAngle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcAngleTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void calcProgRotRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void analyzeMotionProperty(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adjustAngleForLimit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getTurnAndPitchFromDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adjustQuaternionYXZForLimit2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void adjustAnglePI(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void GetAdjustQuaternion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getValueInterp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createAngryWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateAngryWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateArrowThrustWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createArrowThrustWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateAttackWork2(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createAttackWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void resetAttackWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setAttackHeadDataFormNewMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncSetAttainPlayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncSetAttainPlayerGroundPos(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncConditionSendKey(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncStartGameObjectLWS(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncStartEventDemo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRFuncChangeSegmentVariation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initScriptDataSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateScriptDataSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSCRGazeStatus(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01455C28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSCRAttainRange(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionSubFunc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionMyselfParentColAttr(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionMyselfMotionShiftCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionMyselfLastMotionShiftCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionMyselfControlModeCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionPlayerMotionCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionWayFinish(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionOverDistanceToPlayerWorldXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionLessDistanceToPlayerWorldXZ(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionOverDistanceToPlayerWorld(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionModeLapsedTime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionMotionCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionGameFlagCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionOverPlayerLife(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionBossCheck(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionUnderWaterByBoneForHorse(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionGetOmakeFlag(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionChkDisplayOmakeCompleteAlert(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionBossDeathStartMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCRConditionBossDeathLoopMotion(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void scrDemoInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateEyeWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createEyeWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateHintWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createHintWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateInterestWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initInterestWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getInterestExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updatePerceptionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void perceptionExec(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createPerceptionWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setPerceptionParam(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void equipmentInvisibilityCloak(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0145CAE8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0145FA68(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_0145FCD8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void nico_gazeHeadIK4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setRatioGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setGoingAngleGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setSubParamGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setGazeModeGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setExecRootQuatGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void setExecGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateGazeIKWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01461878(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getEventScriptClass(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void createEventScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01464C58(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void gamecore_sub_01464C70(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void SCREventConditionVolumeCheckByGameObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void getSScriptWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void initSScriptSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void updateSScriptSystem(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
-    void difftime(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
 
 // N4 native entries (tools/n4_native.py; docs/native_n4b.md)
 // UpdateAnimationClassPastSimpleInfo: native entry (0x10ba9d8)
-static inline void UpdateAnimationClassPastSimpleInfo_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r4, uint32_t n4_r31, float n4_f0)
-{
-    uint32_t a0 = n4_r4, ra = n4_r31;
-    float f0 = n4_f0;
-    f0 = lift_d1::flt(READ32_B(a0, 8));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 12, lift_d1::bits(f0));
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
-}
-// initAnimationObjResource: native entry (0x1100af8)
 static inline uint64_t initAnimationObjResource_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r31)
 {
     uint64_t n4_v0;
@@ -3894,146 +113,6 @@ L_1100b54:
     }
 }
 // AddObjectManagerSheetWorkSize: native entry (0x11016c0)
-static inline uint64_t AddObjectManagerSheetWorkSize_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    v1 = 0x1210000u;
-    v1 = v1 + 0x6D00u;
-    v0 = READ32_B(v1, 36);
-    v0 = v0 + a0;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v1, 36, v0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetFsSetStageTexSegTexSegDef: native entry (0x115bb98)
-static inline uint64_t sheetFsSetStageTexSegTexSegDef_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, a1 = n4_r5, ra = n4_r31;
-    v0 = 0x1220000u;
-    a0 = a0 << 3;
-    v1 = READ32(v0 - 0x1408u);
-    a0 = a0 + v1;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 4, a1);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetFsGetStageTexSegTexSegDef: native entry (0x115bbb0)
-static inline uint64_t sheetFsGetStageTexSegTexSegDef_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1220000u;
-    a0 = a0 << 3;
-    v1 = READ32(v0 - 0x1408u);
-    a0 = a0 + v1;
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 4);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetHeaderObjSearchSheetId: native entry (0x115ec48)
-static inline uint64_t sheetHeaderObjSearchSheetId_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1190000u;
-    a0 = a0 << 2;
-    v1 = READ32(v0 - 0x1E0u);
-    a0 = a0 + v1;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetMgrAddSegLoadList: native entry (0x115ed10)
-static inline uint64_t sheetMgrAddSegLoadList_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1220000u;
-    v0 = v0 - 0x1378u;
-    v1 = READ32(v0);
-    WRITE32_B(a0, 76, v1);
-    {
-        const uint32_t target = ra;
-        WRITE32(v0, a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetMgrGetSegLoadHeader: native entry (0x115ed28)
-static inline uint64_t sheetMgrGetSegLoadHeader_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, ra = n4_r31;
-    v1 = 0x1220000u;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(v1 - 0x1378u);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetMgrAddSegInitList: native entry (0x115ed38)
-static inline uint64_t sheetMgrAddSegInitList_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, a0 = n4_r4, ra = n4_r31;
-    v1 = 0x1220000u;
-    WRITE32_B(a0, 80, 0u);
-    v1 = v1 - 0x1370u;
-    v0 = READ32(v1);
-    if (v0 == 0) {
-        WRITE32(v1, a0);
-    } else {
-        v1 = 0x1220000u;
-        v0 = READ32(v1 - 0x136Cu);
-        WRITE32_B(v0, 80, a0);
-        goto L_115ed64;
-    }
-    v1 = 0x1220000u;
-L_115ed64:
-    {
-        const uint32_t target = ra;
-        WRITE32(v1 - 0x136Cu, a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// sheetMgrGetSegInitHeader: native entry (0x115edb0)
-static inline uint64_t sheetMgrGetSegInitHeader_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r3, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, v1 = n4_r3, ra = n4_r31;
-    v1 = 0x1220000u;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(v1 - 0x1370u);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0)))); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// set_camera_direction: native entry (0x1162e90)
 static inline void set_camera_direction_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r4, uint32_t n4_r5, uint32_t n4_r31)
 {
     uint32_t a0 = n4_r4, a1 = n4_r5, ra = n4_r31;
@@ -4098,19 +177,6 @@ static inline void manager_sub_01163958_n4(uint8_t *rdram, R5900Context *ctx, PS
     }
 }
 // set_view_angle: native entry (0x11644c8)
-static inline void set_view_angle_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r4, uint32_t n4_r31, float n4_f12)
-{
-    uint32_t a0 = n4_r4, ra = n4_r31;
-    float f12 = n4_f12;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 12, lift_d1::bits(f12));
-        
-        ctx->pc = target;
-        return;
-    }
-}
-// set_scissor_screen_size: native entry (0x11644d0)
 static inline uint64_t set_scissor_screen_size_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r5, uint32_t n4_r6, uint32_t n4_r7, uint32_t n4_r31, uint64_t n4_r4)
 {
     uint64_t n4_v0;
@@ -4130,162 +196,16 @@ static inline uint64_t set_scissor_screen_size_n4(uint8_t *rdram, R5900Context *
     }
 }
 // GAMEUTIL_set_auto_get_flag_boss_interest_position: native entry (0x1343b28)
-static inline uint64_t GAMEUTIL_set_auto_get_flag_boss_interest_position_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 22056, a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// GAMEUTIL_reset_move_angle: native entry (0x1343cd0)
-static inline void GAMEUTIL_reset_move_angle_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint32_t a0 = n4_r4, ra = n4_r31;
-    {
-        const uint32_t target = ra;
-        WRITE32(a0, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
-}
-// GAMEUTIL_get_cur_velocity_move_angle: native entry (0x1343e10)
-static inline void GAMEUTIL_get_cur_velocity_move_angle_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r4, uint32_t n4_r31, float n4_f0)
-{
-    uint32_t a0 = n4_r4, ra = n4_r31;
-    float f0 = n4_f0;
-    {
-        const uint32_t target = ra;
-        f0 = lift_d1::flt(READ32(a0));
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
-}
-// GetGameAnimeTimeScaleRatio: native entry (0x1345e48)
-static inline uint64_t GetGameAnimeTimeScaleRatio_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r31, float n4_f0)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, ra = n4_r31;
-    float f0 = n4_f0;
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        f0 = lift_d1::flt(READ32_B(v0, 23012));
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// RestoreDefaultGameAnimeTimeScaleRatio: native entry (0x1345e78)
-static inline uint64_t RestoreDefaultGameAnimeTimeScaleRatio_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r1, uint32_t n4_r2, uint32_t n4_r31, float n4_f0)
-{
-    uint64_t n4_v0;
-    uint32_t at = n4_r1, v0 = n4_r2, ra = n4_r31;
-    float f0 = n4_f0;
-    at = 0x3F660000u;
-    at = at | 0x6666u;
-    f0 = lift_d1::flt(at);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 23012, lift_d1::bits(f0));
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// SetDefaultGameAnimeTimeScaleRatio: native entry (0x1345e90)
-static inline uint64_t SetDefaultGameAnimeTimeScaleRatio_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r31, float n4_f12)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, ra = n4_r31;
-    float f12 = n4_f12;
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 23012, lift_d1::bits(f12));
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// get_camera_obj: native entry (0x141cd68)
-static inline uint64_t get_camera_obj_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, a0 = n4_r4, ra = n4_r31;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// setBossPathColiGroup: native entry (0x1431c38)
-static inline uint64_t setBossPathColiGroup_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1200000u;
-    {
-        const uint32_t target = ra;
-        WRITE32(v0 - 0x4340u, a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
-// setHorsePathColiGroup: native entry (0x1431c48)
-static inline uint64_t setHorsePathColiGroup_n4(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t n4_r2, uint32_t n4_r4, uint32_t n4_r31)
-{
-    uint64_t n4_v0;
-    uint32_t v0 = n4_r2, a0 = n4_r4, ra = n4_r31;
-    v0 = 0x1200000u;
-    {
-        const uint32_t target = ra;
-        WRITE32(v0 - 0x433Cu, a0);
-        Ps2SetGpr64(ctx, 2, (n4_v0 = (sx64(v0))));
-        ctx->pc = target;
-        return n4_v0;
-    }
-}
 // N4 native entries end
 // sheetFsSetSpecialFs (0x115c298-0x115c2c0)
 void sheetFsSetSpecialFs(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1ACFD0u, lift_d1::iosCdSetMode) && A5_JAL(0x115C2B8u, 0x1ACFD0u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); A7_CHK(sheetFsSetSpecialFs, a2_4, a2_5); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(87); const uint64_t a2_r = typed::sheetFsSetSpecialFs(rdram, runtime, a2_4, a2_5, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    sp = sp - 0x10u;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    (a0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)a1) ? 1 : 0));
-    v1 = 0x1190000u;
-    if (v0 == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[4] = _v; std::memcpy(&a0, &_v, 8); } while (0);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    WRITE32_B(v1, -492, (uint32_t)v0);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x115C2B8u) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); uint64_t a4_h4 = a4::hi64(ctx->r[4]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; A7_IN(87); const uint64_t a2_r = typed::sheetFsSetSpecialFs(rdram, runtime, a2_4, a2_5, a4_h4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->r[4] = a4::mk128(a4_h4, Ps2GprU64(ctx, 4)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_0115C2C0 (0x115c2c0-0x115c3c8)
 void manager_sub_0115C2C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115C2C0u, 0)) { manager_sub_0115C2C0_0x115c2c0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A14_GO() && A14_HOLDS(0x128188u, ::memcmp_0x128188) && A5_JAL(0x115C364u, 0x128188u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A14_CHK(manager_sub_0115C2C0, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A14_IN(88); const uint64_t a2_r = typed::manager_sub_0115C2C0(rdram, runtime, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     bool df_v1 = false, df_s0 = false, df_sp = false;
@@ -4378,7 +298,7 @@ L_115c378:
                 const bool c = (int64_t)v0 != 0;
                 s0 = s0 + 0x10u; df_s0 = true;
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x115C2F0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_s0 = false; df_sp = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115c2f0;
                 }
             }
@@ -4412,7 +332,6 @@ L_115c3a8:
 // manager_sub_0115C500 (0x115c500-0x115cb00)
 void manager_sub_0115C500(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115C500u, 0)) { manager_sub_0115C500_0x115c500(rdram, ctx, runtime); return; }
     uint32_t t0 = Ps2GprU32(ctx, 8);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), sp = Ps2GprU64(ctx, 29), fp = Ps2GprU64(ctx, 30), ra = Ps2GprU64(ctx, 31);
     uint64_t hi = ctx->hi;
@@ -4573,7 +492,7 @@ L_115c5b0:
             (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
             Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0);
             ctx->pc = 0x115EC48u;
-            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115EC48u), lift_d1::sheetHeaderObjSearchSheetId)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C674u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C674u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C674u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C674u); A1_CHK(sheetHeaderObjSearchSheetId, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetHeaderObjSearchSheetId(rdram, runtime, a0); ctx->pc = 0x115C674u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115EC48u), lift_d1::sheetHeaderObjSearchSheetId)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C674u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C674u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C674u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C674u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetHeaderObjSearchSheetId_n4(rdram, ctx, runtime, v0, v1, a0, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x115C674u), 0)) { if (!runtime->noCheckFinish(ctx, 0x115EC48u, 0x115C674u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); a0 = Ps2GprU64(ctx, 4); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115C674u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115C674u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115C674u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115C674u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115C674u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x115C674u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x115C674u); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x115C674u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115C674u); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x115C674u); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x115C674u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115C674u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115C674u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115C674u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x115C674u); PS2_N4_KEEP(hi, ctx->hi, 0x115C674u); PS2_N4_KEEP(lo, ctx->lo, 0x115C674u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115EC48u, lift_d1::sheetHeaderObjSearchSheetId, 0x115C674u, 0x115C66Cu, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
+            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115EC48u), lift_d1::sheetHeaderObjSearchSheetId)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetHeaderObjSearchSheetId(rdram, runtime, a0); ctx->pc = 0x115C674u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115EC48u, lift_d1::sheetHeaderObjSearchSheetId, 0x115C674u, 0x115C66Cu, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
         }
         // n4: read back in the call's block above
         (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -4619,7 +538,7 @@ L_115c5b0:
             (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
             Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0);
             ctx->pc = 0x115ED38u;
-            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED38u), lift_d1::sheetMgrAddSegInitList)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C6B8u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C6B8u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C6B8u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C6B8u); A1_CHK(sheetMgrAddSegInitList, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrAddSegInitList(rdram, runtime, a0); ctx->pc = 0x115C6B8u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115ED38u), lift_d1::sheetMgrAddSegInitList)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C6B8u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C6B8u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C6B8u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C6B8u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetMgrAddSegInitList_n4(rdram, ctx, runtime, v0, v1, a0, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x115C6B8u), 0)) { if (!runtime->noCheckFinish(ctx, 0x115ED38u, 0x115C6B8u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115C6B8u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115C6B8u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115C6B8u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115C6B8u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115C6B8u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x115C6B8u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x115C6B8u); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x115C6B8u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115C6B8u); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x115C6B8u); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x115C6B8u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115C6B8u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115C6B8u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115C6B8u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115C6B8u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x115C6B8u); PS2_N4_KEEP(hi, ctx->hi, 0x115C6B8u); PS2_N4_KEEP(lo, ctx->lo, 0x115C6B8u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115ED38u, lift_d1::sheetMgrAddSegInitList, 0x115C6B8u, 0x115C6B0u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
+            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED38u), lift_d1::sheetMgrAddSegInitList)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrAddSegInitList(rdram, runtime, a0); ctx->pc = 0x115C6B8u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115ED38u, lift_d1::sheetMgrAddSegInitList, 0x115C6B8u, 0x115C6B0u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
         }
         // n4: read back in the call's block above
         (sp = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
@@ -4630,7 +549,7 @@ L_115c6bc:
             (s4 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s4, 4))));
             Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0);
             ctx->pc = 0x115ED10u;
-            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED10u), lift_d1::sheetMgrAddSegLoadList)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C6C8u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C6C8u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C6C8u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C6C8u); A1_CHK(sheetMgrAddSegLoadList, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrAddSegLoadList(rdram, runtime, a0); ctx->pc = 0x115C6C8u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115ED10u), lift_d1::sheetMgrAddSegLoadList)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C6C8u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C6C8u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115C6C8u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C6C8u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetMgrAddSegLoadList_n4(rdram, ctx, runtime, v0, v1, a0, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x115C6C8u), 0)) { if (!runtime->noCheckFinish(ctx, 0x115ED10u, 0x115C6C8u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115C6C8u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115C6C8u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115C6C8u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115C6C8u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115C6C8u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x115C6C8u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x115C6C8u); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x115C6C8u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115C6C8u); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x115C6C8u); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x115C6C8u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115C6C8u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115C6C8u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115C6C8u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115C6C8u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x115C6C8u); PS2_N4_KEEP(hi, ctx->hi, 0x115C6C8u); PS2_N4_KEEP(lo, ctx->lo, 0x115C6C8u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115ED10u, lift_d1::sheetMgrAddSegLoadList, 0x115C6C8u, 0x115C6C0u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
+            /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED10u), lift_d1::sheetMgrAddSegLoadList)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrAddSegLoadList(rdram, runtime, a0); ctx->pc = 0x115C6C8u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115ED10u, lift_d1::sheetMgrAddSegLoadList, 0x115C6C8u, 0x115C6C0u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
         }
         // n4: read back in the call's block above
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)fp, 48))));
@@ -4640,7 +559,7 @@ L_115c6bc:
             const bool c = (int64_t)v0 != 0;
             (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)fp, 88))));
             if (c) {
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x115C5B0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+                runtime->eeCheckpointDue();
                 goto L_115c5b0;
             }
         }
@@ -4908,7 +827,7 @@ L_115c7e8:
                                 const bool c = (int64_t)v0 != 0;
                                 WRITE32_B((uint32_t)fp, 112, (uint32_t)a0);
                                 if (c) {
-                                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x115C7E8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+                                    runtime->eeCheckpointDue();
                                     goto L_115c7e8;
                                 }
                             }
@@ -4925,7 +844,7 @@ L_115c91c:
             (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(v0) < (int64_t)(int64_t)RC_U64X(v1)) ? 1 : 0));
             if ((int64_t)v0 != 0) {
                 (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)fp, 88))));
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x115C708u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+                runtime->eeCheckpointDue();
                 goto L_115c708;
             }
         }
@@ -4935,7 +854,7 @@ L_115c91c:
         (sp = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)fp, 96))));
         Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
         ctx->pc = 0x115EDB0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115EDB0u), lift_d1::sheetMgrGetSegInitHeader)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C93Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C93Cu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C93Cu); A1_CHK(sheetMgrGetSegInitHeader); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrGetSegInitHeader(rdram, runtime); ctx->pc = 0x115C93Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115EDB0u), lift_d1::sheetMgrGetSegInitHeader)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C93Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C93Cu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C93Cu); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetMgrGetSegInitHeader_n4(rdram, ctx, runtime, v0, v1, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x115C93Cu), 0)) { if (!runtime->noCheckFinish(ctx, 0x115EDB0u, 0x115C93Cu, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115C93Cu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115C93Cu); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115C93Cu); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115C93Cu); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115C93Cu); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x115C93Cu); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x115C93Cu); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x115C93Cu); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115C93Cu); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x115C93Cu); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x115C93Cu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115C93Cu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115C93Cu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115C93Cu); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115C93Cu); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x115C93Cu); PS2_N4_KEEP(hi, ctx->hi, 0x115C93Cu); PS2_N4_KEEP(lo, ctx->lo, 0x115C93Cu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115EDB0u, lift_d1::sheetMgrGetSegInitHeader, 0x115C93Cu, 0x115C934u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115EDB0u), lift_d1::sheetMgrGetSegInitHeader)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrGetSegInitHeader(rdram, runtime); ctx->pc = 0x115C93Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115EDB0u, lift_d1::sheetMgrGetSegInitHeader, 0x115C93Cu, 0x115C934u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
     }
     // n4: read back in the call's block above
     (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -4960,7 +879,7 @@ L_115c950:
         }
         if ((int64_t)s0 != 0) {
             (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 60))));
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); ctx->pc = 0x115C950u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+            runtime->eeCheckpointDue();
             goto L_115c950;
         }
     }
@@ -4968,7 +887,7 @@ L_115c950:
         ra = 0x115C97Cu;
         Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 31, ra);
         ctx->pc = 0x115ED28u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED28u), lift_d1::sheetMgrGetSegLoadHeader)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C97Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C97Cu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C97Cu); A1_CHK(sheetMgrGetSegLoadHeader); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrGetSegLoadHeader(rdram, runtime); ctx->pc = 0x115C97Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115ED28u), lift_d1::sheetMgrGetSegLoadHeader)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115C97Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115C97Cu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x115C97Cu); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetMgrGetSegLoadHeader_n4(rdram, ctx, runtime, v0, v1, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x115C97Cu), 0)) { if (!runtime->noCheckFinish(ctx, 0x115ED28u, 0x115C97Cu, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115C97Cu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115C97Cu); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115C97Cu); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115C97Cu); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115C97Cu); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x115C97Cu); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x115C97Cu); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x115C97Cu); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115C97Cu); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x115C97Cu); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x115C97Cu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115C97Cu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115C97Cu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115C97Cu); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115C97Cu); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x115C97Cu); PS2_N4_KEEP(hi, ctx->hi, 0x115C97Cu); PS2_N4_KEEP(lo, ctx->lo, 0x115C97Cu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115ED28u, lift_d1::sheetMgrGetSegLoadHeader, 0x115C97Cu, 0x115C974u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115ED28u), lift_d1::sheetMgrGetSegLoadHeader)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetMgrGetSegLoadHeader(rdram, runtime); ctx->pc = 0x115C97Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115ED28u, lift_d1::sheetMgrGetSegLoadHeader, 0x115C97Cu, 0x115C974u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; } // n4
     }
     // n4: read back in the call's block above
     (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -5102,7 +1021,7 @@ L_115cab4:
                     const bool c = (int64_t)v0 != 0;
                     (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 12))));
                     if (c) {
-                        if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); ctx->pc = 0x115CA00u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+                        runtime->eeCheckpointDue();
                         goto L_115ca00;
                     }
                 }
@@ -5111,7 +1030,7 @@ L_115cab4:
         (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 76))));
         if ((int64_t)s1 != 0) {
             (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 68))));
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); ctx->pc = 0x115C998u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); hi = ctx->hi; lo = ctx->lo; }
+            runtime->eeCheckpointDue();
             goto L_115c998;
         }
     }
@@ -5138,7 +1057,6 @@ L_115cab4:
 // manager_sub_0115CD60 (0x115cd60-0x115cf20)
 void manager_sub_0115CD60(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115CD60u, 0)) { manager_sub_0115CD60_0x115cd60(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a3 = Ps2GprU32(ctx, 7);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), sp = Ps2GprU64(ctx, 29), fp = Ps2GprU64(ctx, 30), ra = Ps2GprU64(ctx, 31);
     bool df_v1 = false;
@@ -5343,7 +1261,7 @@ L_115ce58:
                 const bool c = (int64_t)v0 != 0;
                 (sp = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sp); ctx->pc = 0x115CE58u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); df_v1 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115ce58;
                 }
             }
@@ -5371,7 +1289,6 @@ L_115ce58:
 // sheetFileRead (0x115cf20-0x115cf90)
 void sheetFileRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115CF20u, 0)) { sheetFileRead_0x115cf20(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a2 = Ps2GprU64(ctx, 6), s1 = Ps2GprU64(ctx, 17);
     sp = sp - 0x20u;
@@ -5565,7 +1482,6 @@ void manager_sub_0115D158(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // manager_sub_0115D460 (0x115d460-0x115d5e8)
 void manager_sub_0115D460(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115D460u, 0)) { manager_sub_0115D460_0x115d460(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
     sp = sp - 0x30u;
@@ -5705,7 +1621,7 @@ L_115d550:
         (v1 = (uint32_t)(((int64_t)(int64_t)s4 < (int64_t)(int64_t)sx64(v1)) ? 1 : 0));
         if (v1 != 0) {
             (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 28))));
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 3, sx64(v1)); ctx->pc = 0x115D550u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); }
+            runtime->eeCheckpointDue();
             goto L_115d550;
         }
         (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s3, 56))));
@@ -5722,7 +1638,7 @@ L_115d550:
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 2))));
         Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
         ctx->pc = 0x11016C0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115D5B0u); PS2_N4_ARG(uint32_t, sx64(v1), Ps2GprU32(ctx, 3), 0x115D5B0u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115D5B0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115D5B0u); A1_CHK(AddObjectManagerSheetWorkSize, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115D5B0u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115D5B0u); PS2_N4_ARG(uint32_t, sx64(v1), Ps2GprU32(ctx, 3), 0x115D5B0u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115D5B0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115D5B0u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::AddObjectManagerSheetWorkSize_n4(rdram, ctx, runtime, v0, sx64(v1), a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x115D5B0u), 0)) { if (!runtime->noCheckFinish(ctx, 0x11016C0u, 0x115D5B0u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU32(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115D5B0u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115D5B0u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115D5B0u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115D5B0u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115D5B0u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x115D5B0u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x115D5B0u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115D5B0u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115D5B0u); PS2_N4_KEEP(a2, Ps2GprU32(ctx, 6), 0x115D5B0u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115D5B0u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x115D5B0u); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x115D5B0u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115D5B0u, 0x115D5A8u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115D5B0u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115D5B0u, 0x115D5A8u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     {
@@ -5739,7 +1655,7 @@ L_115d550:
         (a0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x11016C0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115D5C0u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115D5C0u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115D5C0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115D5C0u); A1_CHK(AddObjectManagerSheetWorkSize, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115D5C0u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115D5C0u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115D5C0u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115D5C0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115D5C0u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::AddObjectManagerSheetWorkSize_n4(rdram, ctx, runtime, v0, v1, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x115D5C0u), 0)) { if (!runtime->noCheckFinish(ctx, 0x11016C0u, 0x115D5C0u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU32(ctx, 3); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x115D5C0u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115D5C0u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115D5C0u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115D5C0u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115D5C0u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x115D5C0u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x115D5C0u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115D5C0u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115D5C0u); PS2_N4_KEEP(a2, Ps2GprU32(ctx, 6), 0x115D5C0u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x115D5C0u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x115D5C0u); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x115D5C0u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115D5C0u, 0x115D5B8u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115D5C0u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115D5C0u, 0x115D5B8u, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     (v0 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
@@ -5761,7 +1677,6 @@ L_115d550:
 // manager_sub_0115DA98 (0x115da98-0x115dcd0)
 void manager_sub_0115DA98(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115DA98u, 0)) { manager_sub_0115DA98_0x115da98(rdram, ctx, runtime); return; }
     uint32_t a3 = Ps2GprU32(ctx, 7), t1 = Ps2GprU32(ctx, 9), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s4 = Ps2GprU32(ctx, 20), s5 = Ps2GprU32(ctx, 21), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), t0 = Ps2GprU64(ctx, 8), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     bool df_s4 = false, df_s5 = false;
@@ -5924,7 +1839,7 @@ L_115dbc8:
                 const bool c = (int32_t)v0 > 0;
                 s0 = s0 + 4u;
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x115DBC8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115dbc8;
                 }
             }
@@ -5965,7 +1880,7 @@ L_115dc28:
                     (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(a2) < (int64_t)(int64_t)a1) ? 1 : 0));
                     if ((int64_t)v0 != 0) {
                         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s4, 36))));
-                        if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DC28u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; }
+                        runtime->eeCheckpointDue();
                         goto L_115dc28;
                     }
                     (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s1, 12))));
@@ -5977,7 +1892,7 @@ L_115dc28:
                 const bool c = (int64_t)v0 != 0;
                 a3 = a3 + t1;
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DC18u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115dc18;
                 }
             }
@@ -5994,7 +1909,7 @@ L_115dc28:
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32((uint32_t)a0, 2))));
         Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, sx64(t1));
         ctx->pc = 0x11016C0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115DC9Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115DC9Cu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115DC9Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115DC9Cu); A1_CHK(AddObjectManagerSheetWorkSize, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115DC9Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_s4 = false; df_s5 = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115DC9Cu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115DC9Cu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115DC9Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115DC9Cu); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::AddObjectManagerSheetWorkSize_n4(rdram, ctx, runtime, v0, v1, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x115DC9Cu), 0)) { if (!runtime->noCheckFinish(ctx, 0x11016C0u, 0x115DC9Cu, n4_s)) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); df_s4 = false; df_s5 = false; PS2_N4_KEEP(s0, Ps2GprU32(ctx, 16), 0x115DC9Cu); PS2_N4_KEEP(s1, Ps2GprU32(ctx, 17), 0x115DC9Cu); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x115DC9Cu); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x115DC9Cu); PS2_N4_KEEP(s4, Ps2GprU32(ctx, 20), 0x115DC9Cu); PS2_N4_KEEP(s5, Ps2GprU32(ctx, 21), 0x115DC9Cu); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x115DC9Cu); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x115DC9Cu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x115DC9Cu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115DC9Cu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115DC9Cu); PS2_N4_KEEP(a3, Ps2GprU32(ctx, 7), 0x115DC9Cu); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x115DC9Cu); PS2_N4_KEEP(t1, Ps2GprU32(ctx, 9), 0x115DC9Cu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115DC9Cu, 0x115DC94u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11016C0u), lift_d1::AddObjectManagerSheetWorkSize)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::AddObjectManagerSheetWorkSize(rdram, runtime, a0); ctx->pc = 0x115DC9Cu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_s4 = false; df_s5 = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x11016C0u, lift_d1::AddObjectManagerSheetWorkSize, 0x115DC9Cu, 0x115DC94u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_s4 = false; df_s5 = false; } // n4
     }
     // n4: read back in the call's block above
     {
@@ -6025,7 +1940,6 @@ L_115dc28:
 // manager_sub_0115DCD0 (0x115dcd0-0x115df58)
 void manager_sub_0115DCD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115DCD0u, 0)) { manager_sub_0115DCD0_0x115dcd0(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), t3 = Ps2GprU32(ctx, 11), t4 = Ps2GprU32(ctx, 12), t7 = Ps2GprU32(ctx, 15);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), t5 = Ps2GprU64(ctx, 13), t6 = Ps2GprU64(ctx, 14), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), sp = Ps2GprU64(ctx, 29), fp = Ps2GprU64(ctx, 30), ra = Ps2GprU64(ctx, 31);
     bool df_v0 = false, df_v1 = false, df_a3 = false, df_t0 = false, df_t1 = false, df_t2 = false, df_t3 = false, df_t4 = false, df_t7 = false;
@@ -6142,7 +2056,7 @@ L_115de08:
                             const bool c = v1 == t2;
                             v0 = t1 + 1u; df_v0 = true;
                             if (c) {
-                                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); if (df_t4) Ps2SetGpr64(ctx, 12, sx64(t4)); Ps2SetGpr64(ctx, 13, t5); Ps2SetGpr64(ctx, 14, t6); if (df_t7) Ps2SetGpr64(ctx, 15, sx64(t7)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 29, sp); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DDF8u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); t4 = Ps2GprU32(ctx, 12); t5 = Ps2GprU64(ctx, 13); t6 = Ps2GprU64(ctx, 14); t7 = Ps2GprU32(ctx, 15); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU32(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_v0 = false; df_v1 = false; df_a3 = false; df_t0 = false; df_t1 = false; df_t2 = false; df_t3 = false; df_t4 = false; df_t7 = false; }
+                                runtime->eeCheckpointDue();
                                 goto L_115ddf8;
                             }
                         }
@@ -6155,7 +2069,7 @@ L_115de24:
                             const bool c = v0 != 0;
                             t0 = a3; df_t0 = true;
                             if (c) {
-                                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); if (df_t4) Ps2SetGpr64(ctx, 12, sx64(t4)); Ps2SetGpr64(ctx, 13, t5); Ps2SetGpr64(ctx, 14, t6); if (df_t7) Ps2SetGpr64(ctx, 15, sx64(t7)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 29, sp); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DE08u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); t4 = Ps2GprU32(ctx, 12); t5 = Ps2GprU64(ctx, 13); t6 = Ps2GprU64(ctx, 14); t7 = Ps2GprU32(ctx, 15); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU32(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_v0 = false; df_v1 = false; df_a3 = false; df_t0 = false; df_t1 = false; df_t2 = false; df_t3 = false; df_t4 = false; df_t7 = false; }
+                                runtime->eeCheckpointDue();
                                 goto L_115de08;
                             }
                         }
@@ -6200,7 +2114,7 @@ L_115de64:
                 const bool c = (int32_t)s0 >= 0;
                 (t3 = (uint32_t)((int32_t)((int32_t)ADD32(t3, 4294967284)))); df_t3 = true;
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); if (df_t4) Ps2SetGpr64(ctx, 12, sx64(t4)); Ps2SetGpr64(ctx, 13, t5); Ps2SetGpr64(ctx, 14, t6); if (df_t7) Ps2SetGpr64(ctx, 15, sx64(t7)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 29, sp); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DD70u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); t4 = Ps2GprU32(ctx, 12); t5 = Ps2GprU64(ctx, 13); t6 = Ps2GprU64(ctx, 14); t7 = Ps2GprU32(ctx, 15); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU32(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_v0 = false; df_v1 = false; df_a3 = false; df_t0 = false; df_t1 = false; df_t2 = false; df_t3 = false; df_t4 = false; df_t7 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115dd70;
                 }
             }
@@ -6261,7 +2175,7 @@ L_115def4:
                 const bool c = (int32_t)s0 >= 0;
                 (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 4294967292))));
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_t2) Ps2SetGpr64(ctx, 10, sx64(t2)); if (df_t3) Ps2SetGpr64(ctx, 11, sx64(t3)); if (df_t4) Ps2SetGpr64(ctx, 12, sx64(t4)); Ps2SetGpr64(ctx, 13, t5); Ps2SetGpr64(ctx, 14, t6); if (df_t7) Ps2SetGpr64(ctx, 15, sx64(t7)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 23, s7); Ps2SetGpr64(ctx, 29, sp); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); if (df_t0) Ps2SetGpr64(ctx, 8, sx64(t0)); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x115DED0u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU32(ctx, 10); t3 = Ps2GprU32(ctx, 11); t4 = Ps2GprU32(ctx, 12); t5 = Ps2GprU64(ctx, 13); t6 = Ps2GprU64(ctx, 14); t7 = Ps2GprU32(ctx, 15); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU32(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_v0 = false; df_v1 = false; df_a3 = false; df_t0 = false; df_t1 = false; df_t2 = false; df_t3 = false; df_t4 = false; df_t7 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_115ded0;
                 }
             }
@@ -6291,7 +2205,6 @@ L_115def4:
 // manager_sub_0115E268 (0x115e268-0x115e3e0)
 void manager_sub_0115E268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115E268u, 0)) { manager_sub_0115E268_0x115e268(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a3 = Ps2GprU32(ctx, 7), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), s3 = Ps2GprU32(ctx, 19), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), t0 = Ps2GprU64(ctx, 8), s1 = Ps2GprU64(ctx, 17), s4 = Ps2GprU64(ctx, 20), sp = Ps2GprU64(ctx, 29);
     bool df_v1 = false, df_a3 = false;
@@ -6310,7 +2223,7 @@ void manager_sub_0115E268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
         (s4 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 18, sx64(s2)); Ps2SetGpr64(ctx, 19, sx64(s3)); Ps2SetGpr64(ctx, 20, s4); Ps2SetGpr64(ctx, 29, sp); Ps2SetGpr64(ctx, 31, sx64(ra));
         ctx->pc = 0x115BBB0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115BBB0u), lift_d1::sheetFsGetStageTexSegTexSegDef)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115E298u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115E298u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115E298u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115E298u); A1_CHK(sheetFsGetStageTexSegTexSegDef, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetFsGetStageTexSegTexSegDef(rdram, runtime, a0); ctx->pc = 0x115E298u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_v1 = false; df_a3 = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115BBB0u), lift_d1::sheetFsGetStageTexSegTexSegDef)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115E298u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115E298u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115E298u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115E298u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetFsGetStageTexSegTexSegDef_n4(rdram, ctx, runtime, v0, v1, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x115E298u), 0)) { if (!runtime->noCheckFinish(ctx, 0x115BBB0u, 0x115E298u, n4_s)) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU32(ctx, 3); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_a3 = false; PS2_N4_KEEP(s0, Ps2GprU32(ctx, 16), 0x115E298u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115E298u); PS2_N4_KEEP(s2, Ps2GprU32(ctx, 18), 0x115E298u); PS2_N4_KEEP(s3, Ps2GprU32(ctx, 19), 0x115E298u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115E298u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115E298u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x115E298u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115E298u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115E298u); PS2_N4_KEEP(a3, Ps2GprU32(ctx, 7), 0x115E298u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x115E298u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115BBB0u, lift_d1::sheetFsGetStageTexSegTexSegDef, 0x115E298u, 0x115E290u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115BBB0u), lift_d1::sheetFsGetStageTexSegTexSegDef)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetFsGetStageTexSegTexSegDef(rdram, runtime, a0); ctx->pc = 0x115E298u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_v1 = false; df_a3 = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115BBB0u, lift_d1::sheetFsGetStageTexSegTexSegDef, 0x115E298u, 0x115E290u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } // n4
     }
     // n4: read back in the call's block above
     (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -6360,7 +2273,7 @@ L_115e308:
         const bool c = v1 == a3;
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a1, 1))));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); ctx->pc = 0x115E2E8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; }
+            runtime->eeCheckpointDue();
             goto L_115e2e8;
         }
     }
@@ -6373,7 +2286,7 @@ L_115e324:
         const bool c = (int64_t)v0 != 0;
         (a2 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, t0); ctx->pc = 0x115E308u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; }
+            runtime->eeCheckpointDue();
             goto L_115e308;
         }
     }
@@ -6444,7 +2357,7 @@ L_115e38c:
         (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
         ctx->pc = 0x115BB98u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115BB98u), lift_d1::sheetFsSetStageTexSegTexSegDef)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115E3BCu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115E3BCu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115E3BCu); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x115E3BCu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115E3BCu); A1_CHK(sheetFsSetStageTexSegTexSegDef, a0, a1); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetFsSetStageTexSegTexSegDef(rdram, runtime, a0, a1); ctx->pc = 0x115E3BCu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_v1 = false; df_a3 = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x115BB98u), lift_d1::sheetFsSetStageTexSegTexSegDef)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x115E3BCu); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x115E3BCu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x115E3BCu); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x115E3BCu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x115E3BCu); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::sheetFsSetStageTexSegTexSegDef_n4(rdram, ctx, runtime, v0, v1, a0, a1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x115E3BCu), 0)) { if (!runtime->noCheckFinish(ctx, 0x115BB98u, 0x115E3BCu, n4_s)) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU32(ctx, 3); a0 = Ps2GprU64(ctx, 4); df_v1 = false; df_a3 = false; PS2_N4_KEEP(s0, Ps2GprU32(ctx, 16), 0x115E3BCu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x115E3BCu); PS2_N4_KEEP(s2, Ps2GprU32(ctx, 18), 0x115E3BCu); PS2_N4_KEEP(s3, Ps2GprU32(ctx, 19), 0x115E3BCu); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x115E3BCu); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x115E3BCu); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x115E3BCu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x115E3BCu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x115E3BCu); PS2_N4_KEEP(a3, Ps2GprU32(ctx, 7), 0x115E3BCu); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x115E3BCu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x115BB98u, lift_d1::sheetFsSetStageTexSegTexSegDef, 0x115E3BCu, 0x115E3B4u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x115BB98u), lift_d1::sheetFsSetStageTexSegTexSegDef)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::sheetFsSetStageTexSegTexSegDef(rdram, runtime, a0, a1); ctx->pc = 0x115E3BCu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_v1 = false; df_a3 = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x115BB98u, lift_d1::sheetFsSetStageTexSegTexSegDef, 0x115E3BCu, 0x115E3B4u, DirectCall, "JAL")) { return; } s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_v1 = false; df_a3 = false; } // n4
     }
     // n4: read back in the call's block above
     { const uint64_t v = READ64_B(sp, 4112); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
@@ -6465,7 +2378,6 @@ L_115e38c:
 // sheetMgrInit (0x115eb28-0x115ec08)
 void sheetMgrInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115EB28u, 0)) { sheetMgrInit_0x115eb28(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a3 = Ps2GprU32(ctx, 7), t1 = Ps2GprU32(ctx, 9), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), t0 = Ps2GprU64(ctx, 8);
     sp = sp - 0x10u;
@@ -6497,7 +2409,7 @@ L_115eb60:
         const bool c = (int32_t)a0 >= 0;
         v1 = v1 - 0x30u;
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x115EB60u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); }
+            runtime->eeCheckpointDue();
             goto L_115eb60;
         }
     }
@@ -6551,7 +2463,7 @@ L_115ebe0:
         s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9);
         (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(s0, -456))));
         if ((int64_t)v0 == 0) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); ctx->pc = 0x115EBE0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); }
+            runtime->eeCheckpointDue();
             goto L_115ebe0;
         }
         { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
@@ -6569,37 +2481,18 @@ L_115ebe0:
 // sheetMgrGetSegLoadHeader (0x115ed28-0x115ed38)
 void sheetMgrGetSegLoadHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(sheetMgrGetSegLoadHeader); const uint32_t a1_r = typed::sheetMgrGetSegLoadHeader(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1220000u;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(v1 - 0x1378u);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::sheetMgrGetSegLoadHeader(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // sheetMgrGetSegInitHeader (0x115edb0-0x115edc0)
 void sheetMgrGetSegInitHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(sheetMgrGetSegInitHeader); const uint32_t a1_r = typed::sheetMgrGetSegInitHeader(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1220000u;
-    {
-        const uint32_t target = ra;
-        v0 = READ32(v1 - 0x1370u);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::sheetMgrGetSegInitHeader(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // sheetMgrCreateStageIndexSkipInfo (0x115edc0-0x115ee68)
 void sheetMgrCreateStageIndexSkipInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115EDC0u, 0)) { sheetMgrCreateStageIndexSkipInfo_0x115edc0(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     sp = sp - 0x30u;
@@ -6674,7 +2567,6 @@ void sheetMgrCreateStageIndexSkipInfo(uint8_t *rdram, R5900Context *ctx, PS2Runt
 // sheetMgrLoadSegmentIndex (0x115eea0-0x115ef80)
 void sheetMgrLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115EEA0u, 0)) { sheetMgrLoadSegmentIndex_0x115eea0(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), s0 = Ps2GprU32(ctx, 16), s4 = Ps2GprU32(ctx, 20), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     bool df_v1 = false, df_s0 = false;
@@ -6770,7 +2662,6 @@ void sheetMgrLoadSegmentIndex(uint8_t *rdram, R5900Context *ctx, PS2Runtime *run
 // sheetMgrAdpcmIntLoad (0x115f580-0x115f6a0)
 void sheetMgrAdpcmIntLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115F580u, 0)) { sheetMgrAdpcmIntLoad_0x115f580(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), fp = Ps2GprU32(ctx, 30), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23);
     bool df_v0 = false, df_v1 = false, df_s0 = false;
@@ -6882,7 +2773,6 @@ void sheetMgrAdpcmIntLoad(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // sheetMgrAllReqWait (0x115f7a0-0x115f868)
 void sheetMgrAllReqWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115F7A0u, 0)) { sheetMgrAllReqWait_0x115f7a0(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), a1 = Ps2GprU32(ctx, 5), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s1 = Ps2GprU64(ctx, 17);
     bool df_v0 = false, df_s0 = false;
@@ -6971,7 +2861,6 @@ void sheetMgrAllReqWait(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // sheetMgrSpecialFsStart (0x115f868-0x115f958)
 void sheetMgrSpecialFsStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115F868u, 0)) { sheetMgrSpecialFsStart_0x115f868(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), s0 = Ps2GprU32(ctx, 16), s4 = Ps2GprU32(ctx, 20), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     bool df_v1 = false, df_s0 = false;
@@ -7076,7 +2965,6 @@ void sheetMgrSpecialFsStart(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runti
 // sheetMgrSpecialFsEnd (0x115f958-0x115fa20)
 void sheetMgrSpecialFsEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115F958u, 0)) { sheetMgrSpecialFsEnd_0x115f958(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a1 = Ps2GprU64(ctx, 5), s1 = Ps2GprU64(ctx, 17);
     bool df_v0 = false, df_s0 = false;
@@ -7165,22 +3053,12 @@ void sheetMgrSpecialFsEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // sheetMgrSetNoWaitMode (0x115fa20-0x115fa30)
 void sheetMgrSetNoWaitMode(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(sheetMgrSetNoWaitMode, a1_4); const uint32_t a1_r = typed::sheetMgrSetNoWaitMode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1190000u;
-    {
-        const uint32_t target = ra;
-        WRITE32(v0 - 0x1D0u, a0);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::sheetMgrSetNoWaitMode(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_0115FA50 (0x115fa50-0x115fa90)
 void manager_sub_0115FA50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115FA50u, 0)) { manager_sub_0115FA50_0x115fa50(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x10u;
@@ -7215,7 +3093,6 @@ void manager_sub_0115FA50(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // manager_sub_0115FA90 (0x115fa90-0x115fb30)
 void manager_sub_0115FA90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115FA90u, 0)) { manager_sub_0115FA90_0x115fa90(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     sp = sp - 0x30u;
@@ -7287,7 +3164,6 @@ void manager_sub_0115FA90(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // manager_sub_0115FB30 (0x115fb30-0x115fc20)
 void manager_sub_0115FB30(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115FB30u, 0)) { manager_sub_0115FB30_0x115fb30(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), t1 = Ps2GprU32(ctx, 9), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s3 = Ps2GprU64(ctx, 19);
     bool df_v1 = false, df_s2 = false, df_sp = false;
@@ -7402,7 +3278,6 @@ L_115fc00:
 // manager_sub_0115FC20 (0x115fc20-0x115fd20)
 void manager_sub_0115FC20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115FC20u, 0)) { manager_sub_0115FC20_0x115fc20(rdram, ctx, runtime); return; }
     uint32_t t1 = Ps2GprU32(ctx, 9), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s3 = Ps2GprU64(ctx, 19);
     bool df_s2 = false, df_sp = false;
@@ -7521,7 +3396,6 @@ L_115fcf0:
 // manager_sub_0115FD20 (0x115fd20-0x115fe30)
 void manager_sub_0115FD20(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x115FD20u, 0)) { manager_sub_0115FD20_0x115fd20(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), t1 = Ps2GprU32(ctx, 9), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s3 = Ps2GprU64(ctx, 19);
     bool df_v1 = false, df_s2 = false, df_sp = false;
@@ -7649,102 +3523,18 @@ L_115fdec:
 // constructor_camera_context (0x1160d70-0x1160e08)
 void constructor_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1160D70u, 0)) { constructor_camera_context_0x1160d70(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1BF308u, lift_d1::iosGetCurrentDC) && A5_JAL(0x1160D7Cu, 0x1BF308u), 1)) { const uint32_t a2_2 = Ps2GprU32(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A5_CHK(constructor_camera_context, a2_2, a2_4); A5_IN(105); const a1::RetVF a2_r = typed::constructor_camera_context(rdram, runtime, a2_2, a2_4); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5], f6 = ctx->f[6];
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1160D7Cu) & 0x3FFFFFFu) << 2);
-        ra = 0x1160D84u;
-        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosGetCurrentDC, 0x1160D84u, 0x1160D7Cu, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; f6 = ctx->f[6]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    (a0 = (uint64_t)(uint32_t)((uint16_t)READ16_B(v0, 362)));
-    v1 = READ16_B(v0, 360);
-    at = 0x45000000u;
-    { uint32_t bits = at; std::memcpy(&f6, &bits, sizeof(bits)); }
-    at = 0x3F700000u;
-    at = at | 0xA3D7u;
-    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    at = 0x43FA0000u;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    at = 0x3E800000u;
-    { uint32_t bits = at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    at = 0x4B7F0000u;
-    at = at | 0xE3D0u;
-    { uint32_t bits = at; std::memcpy(&f4, &bits, sizeof(bits)); }
-    at = 0x3D4C0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f5, &bits, sizeof(bits)); }
-    at = 0x47800000u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    WRITE32_B((uint32_t)s0, 0, v1);
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 48, bits); }
-    WRITE32_B((uint32_t)s0, 4, (uint32_t)a0);
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 8, bits); }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 16, bits); }
-    { float f = f6; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 32, bits); }
-    { float f = f3; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 36, bits); }
-    { float f = f4; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 40, bits); }
-    { float f = f5; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 44, bits); }
-    { float f = f6; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 28, bits); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; ctx->f[6] = f6; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_2 = Ps2GprU32(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A5_IN(105); const a1::RetVF a2_r = typed::constructor_camera_context(rdram, runtime, a2_2, a2_4); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // init_camera_context_manager (0x1160e80-0x1160ec0)
 void init_camera_context_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1160E80u, 0)) { init_camera_context_manager_0x1160e80(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1BF308u, lift_d1::iosGetCurrentDC) && A7_HOLDS(0x1160D70u, lift_d1::constructor_camera_context) && A5_JAL(0x1160D7Cu, 0x1BF308u), 1)) { const uint32_t a2_2 = Ps2GprU32(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A7_CHK(init_camera_context_manager, a2_2, a2_4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; A7_IN(198); const a1::RetVF a2_r = typed::init_camera_context_manager(rdram, runtime, a2_2, a2_4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 16));
-    s0 = 0x1230000u;
-    s0 = s0 - 0x5690u;
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1160E9Cu;
-        (a0 = (uint64_t)((uint64_t)sx64(s0) + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = 0x1160D70u;
-        if (!PS2_CALL_GUEST_NOCHK(0x1160D70u, lift_d1::constructor_camera_context, 0x1160E9Cu, 0x1160E94u, DirectCall, "JAL")) { return; }
-    }
-    s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4);
-    v0 = 0x1190000u;
-    v1 = 0x1230000u;
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    WRITE32(v1 - 0x5710u, s0);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint32_t)v; } // restore s0
-    WRITE32(v0 - 0x1B4u, 0u);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_2 = Ps2GprU32(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; A7_IN(198); const a1::RetVF a2_r = typed::init_camera_context_manager(rdram, runtime, a2_2, a2_4, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // push_camera_context (0x1160ec0-0x1160f18)
 void push_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1160EC0u, 0)) { push_camera_context_0x1160ec0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a3 = Ps2GprU64(ctx, 7);
     sp = sp - 0x10u;
@@ -7785,7 +3575,6 @@ void push_camera_context(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // manager_sub_01160F88 (0x1160f88-0x1161130)
 void manager_sub_01160F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1160F88u, 0)) { manager_sub_01160F88_0x1160f88(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
     float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13], f20 = ctx->f[20], f21 = ctx->f[21];
@@ -7822,7 +3611,7 @@ void manager_sub_01160F88(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
                 f20 = FPU_MOV_S(f0);
                 ctx->f[20] = f20; Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
                 ctx->pc = 0x10BA9D8u;
-                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x10BA9D8u), lift_d1::UpdateAnimationClassPastSimpleInfo)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1160FDCu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1160FDCu); PS2_N4_ARG(float, f0, ctx->f[0], 0x1160FDCu); A1_CHK(UpdateAnimationClassPastSimpleInfo, a0); (void)PS2_N4_ENTER(); const float a1_r = typed::UpdateAnimationClassPastSimpleInfo(rdram, runtime, a0); ctx->pc = 0x1160FDCu; ctx->f[0] = a1_r; f0 = a1_r; df_sp = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x10BA9D8u), lift_d1::UpdateAnimationClassPastSimpleInfo)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1160FDCu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1160FDCu); PS2_N4_ARG(float, f0, ctx->f[0], 0x1160FDCu); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::UpdateAnimationClassPastSimpleInfo_n4(rdram, ctx, runtime, a0, sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x1160FDCu), 0)) { if (!runtime->noCheckFinish(ctx, 0x10BA9D8u, 0x1160FDCu, n4_s)) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_sp = false; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; df_sp = false; PS2_N4_KEEP(f12, ctx->f[12], 0x1160FDCu); PS2_N4_KEEP(f13, ctx->f[13], 0x1160FDCu); PS2_N4_KEEP(f20, ctx->f[20], 0x1160FDCu); PS2_N4_KEEP(f21, ctx->f[21], 0x1160FDCu); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1160FDCu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1160FDCu); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x1160FDCu); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x1160FDCu); PS2_N4_KEEP(v0, Ps2GprU64(ctx, 2), 0x1160FDCu); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x1160FDCu); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1160FDCu); PS2_N4_KEEP(v1, Ps2GprU64(ctx, 3), 0x1160FDCu); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1160FDCu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1160FDCu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1160FDCu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1160FDCu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x10BA9D8u, lift_d1::UpdateAnimationClassPastSimpleInfo, 0x1160FDCu, 0x1160FD4u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_sp = false; } // n4
+                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x10BA9D8u), lift_d1::UpdateAnimationClassPastSimpleInfo)) { (void)PS2_N4_ENTER(); const float a1_r = typed::UpdateAnimationClassPastSimpleInfo(rdram, runtime, a0); ctx->pc = 0x1160FDCu; ctx->f[0] = a1_r; f0 = a1_r; df_sp = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x10BA9D8u, lift_d1::UpdateAnimationClassPastSimpleInfo, 0x1160FDCu, 0x1160FD4u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_sp = false; } // n4
             }
             // n4: read back in the call's block above
             (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 176))));
@@ -7997,7 +3786,6 @@ L_1161108:
 // boot_camera_lws_animation (0x1161858-0x1161a08)
 void boot_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1161858u, 0)) { boot_camera_lws_animation_0x1161858(rdram, ctx, runtime); return; }
     uint32_t s1 = Ps2GprU32(ctx, 17), s4 = Ps2GprU32(ctx, 20), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), s7 = Ps2GprU64(ctx, 23), fp = Ps2GprU64(ctx, 30);
     float f12 = ctx->f[12], f20 = ctx->f[20];
@@ -8113,7 +3901,7 @@ L_1161930:
                     WRITE32_B((uint32_t)a1, -432, (uint32_t)v0);
                     ctx->f[20] = f20; Ps2SetGpr64(ctx, 16, s0); if (df_s1) Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 23, s7); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
                     ctx->pc = 0x1100AF8u;
-                    if (PS2_N4_FAST(PS2_GUEST_FN(0x1100AF8u), lift_d1::initAnimationObjResource)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1161958u); PS2_N4_ARG(uint32_t, v1, Ps2GprU32(ctx, 3), 0x1161958u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1161958u); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x1161958u); PS2_N4_ARG(uint32_t, a2, Ps2GprU32(ctx, 6), 0x1161958u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1161958u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::initAnimationObjResource_n4(rdram, ctx, runtime, v0, v1, a0, a1, a2, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1161958u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1100AF8u, 0x1161958u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_s1 = false; df_sp = false; } else { PS2_N4_COUNT(); v0 = n4_r; v1 = Ps2GprU64(ctx, 3); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_s1 = false; df_sp = false; PS2_N4_KEEP(f12, ctx->f[12], 0x1161958u); PS2_N4_KEEP(f20, ctx->f[20], 0x1161958u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1161958u); PS2_N4_KEEP(s1, Ps2GprU32(ctx, 17), 0x1161958u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x1161958u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x1161958u); PS2_N4_KEEP(s4, Ps2GprU32(ctx, 20), 0x1161958u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x1161958u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x1161958u); PS2_N4_KEEP(s7, Ps2GprU64(ctx, 23), 0x1161958u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1161958u); PS2_N4_KEEP(fp, Ps2GprU64(ctx, 30), 0x1161958u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1161958u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1161958u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x1161958u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1100AF8u, lift_d1::initAnimationObjResource, 0x1161958u, 0x1161950u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_s1 = false; df_sp = false; } // n4
+                    if (PS2_N4_FAST(PS2_GUEST_FN(0x1100AF8u), lift_d1::initAnimationObjResource)) { const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::initAnimationObjResource_n4(rdram, ctx, runtime, v0, v1, a0, a1, a2, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1161958u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1100AF8u, 0x1161958u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_s1 = false; df_sp = false; } else { v0 = n4_r; v1 = Ps2GprU64(ctx, 3); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_s1 = false; df_sp = false; } } else { if (!PS2_CALL_GUEST_NOCHK(0x1100AF8u, lift_d1::initAnimationObjResource, 0x1161958u, 0x1161950u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_s1 = false; df_sp = false; } // n4
                 }
                 // n4: read back in the call's block above
                 (s0 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
@@ -8169,7 +3957,7 @@ L_1161930:
                 const bool c = (int64_t)v0 != 0;
                 s1 = s1 + 0xC0u; df_s1 = true;
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { ctx->f[20] = f20; Ps2SetGpr64(ctx, 16, s0); if (df_s1) Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 21, s5); Ps2SetGpr64(ctx, 22, s6); Ps2SetGpr64(ctx, 23, s7); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 30, fp); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x1161930u; if (runtime->eeCheckpointSlow()) return; f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); s7 = Ps2GprU64(ctx, 23); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); fp = Ps2GprU64(ctx, 30); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); df_s1 = false; df_sp = false; }
+                    runtime->eeCheckpointDue();
                     goto L_1161930;
                 }
             }
@@ -8200,241 +3988,30 @@ L_11619d0:
 // constructor_camera_lws_anime_data (0x1161c08-0x1161c80)
 void constructor_camera_lws_anime_data(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A4_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A4_CHK(constructor_camera_lws_anime_data, a2_4); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); const a1::RetVF a2_r = typed::constructor_camera_lws_anime_data(rdram, runtime, a2_4, a4_h2, a4_h3); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a4
-    uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3);
-    float f0 = ctx->f[0];
-    a3 = 0xFFFFFFFFu;
-    WRITE32_B(a0, 4, 0u);
-    WRITE32(a0, a3);
-    { const uint32_t _dynInsn = READ32(0x1161C14u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    WRITE32_B(a0, 8, a3);
-    { const uint32_t _dynInsn = READ32(0x1161C1Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a1 = (uint32_t)((int32_t)((int32_t)ADD32(a1, _dynSimm)))); }
-    { const uint32_t _dynInsn = READ32(0x1161C20u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a2 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-    at = 0x3F800000u;
-    f0 = lift_d1::flt(at);
-    do { const __m128i _v = (READ128(ADD32(a1, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    { const uint32_t _dynInsn = READ32(0x1161C30u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (a2 = (uint32_t)((int32_t)((int32_t)ADD32(a2, _dynSimm)))); }
-    WRITE128(ADD32(a0, 16), Ps2GprVecWithLow(ctx->r[2], v0));
-    do { const __m128i _v = (READ128(ADD32(a1, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
-    WRITE128(ADD32(a0, 32), Ps2GprVecWithLow(ctx->r[3], v1));
-    do { const __m128i _v = (READ128(ADD32(a2, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    WRITE128(ADD32(a0, 48), Ps2GprVecWithLow(ctx->r[2], v0));
-    do { const __m128i _v = (READ128(ADD32(a2, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
-    WRITE32_B(a0, 84, a3);
-    WRITE128(ADD32(a0, 64), Ps2GprVecWithLow(ctx->r[3], v1));
-    WRITE32_B(a0, 80, 0u);
-    do { const __m128i _v = (READ128(ADD32(a2, 0))); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-    WRITE128(ADD32(a0, 96), Ps2GprVecWithLow(ctx->r[2], v0));
-    do { const __m128i _v = (READ128(ADD32(a2, 0))); ctx->r[3] = _v; std::memcpy(&v1, &_v, 8); } while (0);
-    WRITE32_B(a0, 140, lift_d1::bits(f0));
-    WRITE128(ADD32(a0, 112), Ps2GprVecWithLow(ctx->r[3], v1));
-    WRITE32_B(a0, 128, 0u);
-    WRITE32_B(a0, 132, 0u);
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 136, 0u);
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, sx64(a2)); Ps2SetGpr64(ctx, 7, sx64(a3));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h3 = a4::hi64(ctx->r[3]); const a1::RetVF a2_r = typed::constructor_camera_lws_anime_data(rdram, runtime, a2_4, a4_h2, a4_h3); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->r[3] = a4::mk128(a4_h3, Ps2GprU64(ctx, 3)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // is_loop_camera_lws_animation (0x1161f78-0x1161f88)
 void is_loop_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(is_loop_camera_lws_animation, a1_4); const uint32_t a1_r = typed::is_loop_camera_lws_animation(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    v0 = READ32_B(a0, 16);
-    v0 = v0 & 7u;
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::is_loop_camera_lws_animation(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // get_camera_lws_animation_parameter_by_name (0x1162028-0x1162150)
 void get_camera_lws_animation_parameter_by_name(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162028u, 0)) { get_camera_lws_animation_parameter_by_name_0x1162028(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x11620C0u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(get_camera_lws_animation_parameter_by_name, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(859); const uint64_t a2_r = typed::get_camera_lws_animation_parameter_by_name(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), s4 = Ps2GprU32(ctx, 20), s6 = Ps2GprU32(ctx, 22), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s5 = Ps2GprU64(ctx, 21);
-    bool df_v1 = false, df_s4 = false, df_s6 = false, df_sp = false;
-    sp = sp - 0x40u; df_sp = true;
-    WRITE64_B(sp, 8, s1);
-    (s1 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 40, s5);
-    (s5 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 20));
-    WRITE64_B(sp, 48, Ps2GprU64(ctx, 22));
-    {
-        const bool c = (int64_t)s1 == 0;
-        WRITE64_B(sp, 56, Ps2GprU64(ctx, 31));
-        if (!c) {
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 0))));
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(RC_U64X(a1) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0))));
-                if (!c) {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_116207c;
-                }
-            }
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116207c:
-            {
-                const bool c = (int64_t)a0 == 0;
-                { const uint32_t _dynInsn = READ32(0x1162080u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                if (!c) {
-                    { const uint32_t _dynInsn = READ32(0x1162084u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-                    if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        goto L_116209c;
-                    }
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-                    goto L_116209c;
-                }
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116209c:
-            (s2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-            s4 = 0x30000u; df_s4 = true;
-            (s3 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-            s4 = s4 | 0xFFFFu; df_s4 = true;
-            { const uint32_t _dynInsn = READ32(0x11620ACu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (s6 = (uint32_t)((int32_t)((int32_t)((uint32_t)_dynImm << 16)))); } df_s6 = true;
-            (s0 = (uint64_t)((uint64_t)RC_U64X(s2) + (uint64_t)0ULL));
-            goto L_11620d8;
-L_11620b8:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-            (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 200))));
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x11620C0u) & 0x3FFFFFFu) << 2);
-                ra = 0x11620C8u;
-                (a1 = (uint64_t)((uint64_t)s5 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 21, s5); if (df_s6) Ps2SetGpr64(ctx, 22, sx64(s6)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x11620C8u, 0x11620C0u, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU32(ctx, 22); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false; df_s4 = false; df_s6 = false; df_sp = false;
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-                if (c) {
-                    goto L_1162124;
-                }
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s1, 0))));
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 200))));
-L_11620d8:
-            (v0 = (uint64_t)(a1 & sx64(s4)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v1 = (uint32_t)((int32_t)((int32_t)SUB32((uint32_t)s1, (uint32_t)v0)))); df_v1 = true;
-                if (!c) {
-                    v1 = READ32(v1); df_v1 = true;
-                    goto L_11620f4;
-                }
-            }
-            v1 = 0u; df_v1 = true;
-L_11620f4:
-            {
-                const bool c = v1 == 0;
-                { const uint32_t _dynInsn = READ32(0x11620F8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32(ADD32(s6, _dynSimm))))); }
-                if (!c) {
-                    if ((int64_t)(int32_t)v1 == (int64_t)v0) {
-                        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                        goto L_1162114;
-                    }
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v1, 12))));
-                    goto L_1162114;
-                }
-            }
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1162114:
-            (v0 = (uint64_t)(((int64_t)(int64_t)s3 < (int64_t)(int64_t)RC_U64X(v0)) ? 1 : 0));
-            {
-                const bool c = (int64_t)v0 != 0;
-                (s3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s3, 1))));
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_s4) Ps2SetGpr64(ctx, 20, sx64(s4)); Ps2SetGpr64(ctx, 21, s5); if (df_s6) Ps2SetGpr64(ctx, 22, sx64(s6)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x11620B8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU32(ctx, 22); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false; df_s4 = false; df_s6 = false; df_sp = false; }
-                    goto L_11620b8;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1162124:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 20, v); s4 = (uint32_t)v; } df_s4 = false; // restore s4
-    { const uint64_t v = READ64_B(sp, 40); Ps2SetGpr64(ctx, 21, v); s5 = (uint64_t)v; } // restore s5
-    { const uint64_t v = READ64_B(sp, 48); Ps2SetGpr64(ctx, 22, v); s6 = (uint32_t)v; } df_s6 = false; // restore s6
-    { const uint64_t v = READ64_B(sp, 56); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x40u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); A6_IN(859); const uint64_t a2_r = typed::get_camera_lws_animation_parameter_by_name(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // is_same_camera_lws_animation (0x1162150-0x1162190)
 void is_same_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); A1_CHK(is_same_camera_lws_animation, a1_4, a1_5); const uint64_t a1_r = typed::is_same_camera_lws_animation(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    bool df_v1 = false;
-    (v0 = (uint64_t)(((uint64_t)a0 < (uint64_t)(int64_t)(int32_t)10) ? 1 : 0));
-    if ((int64_t)v0 == 0) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    } else {
-        {
-            const bool c = (int64_t)a1 == 0;
-            (v1 = (uint32_t)((int32_t)((int32_t)SLL32((uint32_t)a0, 1)))); df_v1 = true;
-            if (!c) {
-                (v1 = (uint32_t)((int32_t)((int32_t)ADD32(v1, (uint32_t)a0)))); df_v1 = true;
-                v1 = v1 << 6; df_v1 = true;
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)291 << 16))));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, v1))));
-                (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, -20464))));
-                {
-                    const bool c = (int64_t)a0 == (int64_t)a1;
-                    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-                    if (c) {
-                        goto L_1162184;
-                    }
-                }
-            }
-        }
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-L_1162184:
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const uint64_t a1_r = typed::is_same_camera_lws_animation(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // end_camera_lws_animation (0x1162268-0x1162328)
 void end_camera_lws_animation(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162268u, 0)) { end_camera_lws_animation_0x1162268(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
     bool df_v0 = false, df_s0 = false, df_sp = false;
@@ -8522,7 +4099,6 @@ L_1162314:
 // end_camera_lws_animation_by_paramID (0x1162328-0x11623f8)
 void end_camera_lws_animation_by_paramID(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162328u, 0)) { end_camera_lws_animation_by_paramID_0x1162328(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), s0 = Ps2GprU32(ctx, 16), s1 = Ps2GprU32(ctx, 17), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
     bool df_v0 = false, df_s0 = false, df_s1 = false, df_s2 = false, df_sp = false;
@@ -8598,7 +4174,7 @@ L_1162358:
         const bool c = v0 != 0;
         s0 = s0 + 0xC0u; df_s0 = true;
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); if (df_s1) Ps2SetGpr64(ctx, 17, sx64(s1)); if (df_s2) Ps2SetGpr64(ctx, 18, sx64(s2)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); ctx->pc = 0x1162358u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v0 = false; df_s0 = false; df_s1 = false; df_s2 = false; df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_1162358;
         }
     }
@@ -8620,8 +4196,6 @@ L_11623e0:
 // init_camera_lws_animation_manager (0x11623f8-0x1162498)
 void init_camera_lws_animation_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x11623F8u, 0)) { init_camera_lws_animation_manager_0x11623f8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A12_GO() && A12_HOLDS(0x1B3410u, ::iosJumpRecoverPoint_0x1b3410) && A12_HOLDS(0x10B3C40u, lift_d1::GetMotionStretchRatio) && A12_HOLDS(0x10BA8A0u, lift_d1::InitAnimationClass) && A12_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer) && A12_HOLDS(0x11692A8u, lift_d1::ResetAnimeFrameTableInfo) && A5_JAL(0x10B3D04u, 0x1B3410u), 1)) { const uint32_t a2_10 = Ps2GprU32(ctx, 10); const uint32_t a2_11 = Ps2GprU32(ctx, 11); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A12_CHK(init_camera_lws_animation_manager, a2_10, a2_11, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[0]), (uint64_t)a1_bits(ctx->f[1])}; A12_IN(136); const uint64_t a2_r = typed::init_camera_lws_animation_manager(rdram, runtime, a2_10, a2_11, a2_29, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A12_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->f[0] = a1_flt((uint32_t)a3_xo[0]); ctx->f[1] = a1_flt((uint32_t)a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a12
     uint32_t v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), s3 = Ps2GprU32(ctx, 19), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a1 = Ps2GprU64(ctx, 5), s1 = Ps2GprU64(ctx, 17);
     bool df_v1 = false, df_s2 = false, df_s3 = false, df_sp = false;
@@ -8672,7 +4246,7 @@ L_1162428:
         const bool c = (int32_t)s1 >= 0;
         s0 = s0 + 0xC0u;
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, sx64(s0)); Ps2SetGpr64(ctx, 2, v0); ctx->pc = 0x1162428u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU64(ctx, 5); df_v1 = false; df_s2 = false; df_s3 = false; df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_1162428;
         }
     }
@@ -8693,7 +4267,6 @@ L_1162428:
 // doit_camera_lws_animation_manager (0x1162498-0x1162510)
 void doit_camera_lws_animation_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162498u, 0)) { doit_camera_lws_animation_manager_0x1162498(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     float f12 = ctx->f[12], f20 = ctx->f[20];
@@ -8729,7 +4302,7 @@ L_11624d0:
         const bool c = (int32_t)s0 >= 0;
         (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x11624D0u; if (runtime->eeCheckpointSlow()) return; f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); df_v0 = false; df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_11624d0;
         }
     }
@@ -8751,20 +4324,12 @@ L_11624d0:
 // add_camera_lws_animation_segment (0x1162510-0x1162518)
 void add_camera_lws_animation_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { A2_CHK(add_camera_lws_animation_segment); typed::add_camera_lws_animation_segment(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        
-        ctx->pc = target;
-        return;
-    }
+    { typed::add_camera_lws_animation_segment(rdram, runtime); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // free_camera_lws_animation_segment (0x1162518-0x1162570)
 void free_camera_lws_animation_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162518u, 0)) { free_camera_lws_animation_segment_0x1162518(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     bool df_v0 = false, df_sp = false;
@@ -8797,7 +4362,7 @@ L_1162548:
                         const bool c = (int64_t)s0 != 0;
                         (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
                         if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1162548u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v0 = false; df_sp = false; }
+                            runtime->eeCheckpointDue();
                             goto L_1162548;
                         }
                     }
@@ -8820,39 +4385,12 @@ L_1162548:
 // manager_sub_011629B8 (0x11629b8-0x11629e8)
 void manager_sub_011629B8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(manager_sub_011629B8, a1_4); const uint32_t a1_r = typed::manager_sub_011629B8(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f1 = ctx->f[1];
-    uint32_t fcr31 = ctx->fcr31;
-    v0 = READ32_B(a0, 100);
-    {
-        const bool c = v0 == 0;
-        v0 = 0u;
-        if (!c) {
-            f1 = lift_d1::flt(READ32_B(a0, 104));
-            f0 = lift_d1::flt(0u);
-            fcr31 = (FPU_C_OLE_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            {
-                const bool c = (fcr31 & 0x800000u) != 0u;
-                v0 = 1u;
-                if (!c) {
-                    v0 = 0u;
-                }
-            }
-        }
-    }
-    {
-        const uint32_t target = ra;
-        ctx->f[0] = f0; ctx->f[1] = f1; Ps2SetGpr64(ctx, 2, sx64(v0)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::manager_sub_011629B8(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // create_camera_obj (0x1162a70-0x1162bc0)
 void create_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162A70u, 0)) { create_camera_obj_0x1162a70(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22), sp = Ps2GprU64(ctx, 29);
     float f12 = ctx->f[12], f20 = ctx->f[20], f21 = ctx->f[21];
@@ -8969,7 +4507,7 @@ void create_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         (a1 = (uint64_t)((uint64_t)s4 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
         ctx->pc = 0x1162E90u;
-        if (PS2_N4_FAST(PS2_GUEST_FN(0x1162E90u), lift_d1::set_camera_direction)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1162B54u); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x1162B54u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1162B54u); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::set_camera_direction_n4(rdram, ctx, runtime, a0, a1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1162B54u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1162E90u, 0x1162B54u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } else { PS2_N4_COUNT(); a0 = Ps2GprU64(ctx, 4); PS2_N4_KEEP(f12, ctx->f[12], 0x1162B54u); PS2_N4_KEEP(f20, ctx->f[20], 0x1162B54u); PS2_N4_KEEP(f21, ctx->f[21], 0x1162B54u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1162B54u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1162B54u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1162B54u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x1162B54u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x1162B54u); PS2_N4_KEEP(v0, Ps2GprU64(ctx, 2), 0x1162B54u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x1162B54u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x1162B54u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x1162B54u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x1162B54u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1162B54u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1162B54u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1162B54u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1162B54u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x1162B54u); PS2_N4_KEEP(t1, Ps2GprU32(ctx, 9), 0x1162B54u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1162E90u, lift_d1::set_camera_direction, 0x1162B54u, 0x1162B4Cu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } // n4
+        if (PS2_N4_FAST(PS2_GUEST_FN(0x1162E90u), lift_d1::set_camera_direction)) { const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::set_camera_direction_n4(rdram, ctx, runtime, a0, a1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1162B54u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1162E90u, 0x1162B54u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } else { a0 = Ps2GprU64(ctx, 4); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1162E90u, lift_d1::set_camera_direction, 0x1162B54u, 0x1162B4Cu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
@@ -8978,7 +4516,7 @@ void create_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1);
         ctx->pc = 0x1162EC0u;
-        if (PS2_N4_FAST(PS2_GUEST_FN(0x1162EC0u), lift_d1::set_camera_up_direction)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1162B60u); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x1162B60u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1162B60u); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::set_camera_up_direction_n4(rdram, ctx, runtime, a0, a1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1162B60u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1162EC0u, 0x1162B60u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } else { PS2_N4_COUNT(); a0 = Ps2GprU64(ctx, 4); PS2_N4_KEEP(f12, ctx->f[12], 0x1162B60u); PS2_N4_KEEP(f20, ctx->f[20], 0x1162B60u); PS2_N4_KEEP(f21, ctx->f[21], 0x1162B60u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1162B60u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1162B60u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1162B60u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x1162B60u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x1162B60u); PS2_N4_KEEP(v0, Ps2GprU64(ctx, 2), 0x1162B60u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x1162B60u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x1162B60u); PS2_N4_KEEP(s6, Ps2GprU64(ctx, 22), 0x1162B60u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x1162B60u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1162B60u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1162B60u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1162B60u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1162B60u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x1162B60u); PS2_N4_KEEP(t1, Ps2GprU32(ctx, 9), 0x1162B60u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1162EC0u, lift_d1::set_camera_up_direction, 0x1162B60u, 0x1162B58u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } // n4
+        if (PS2_N4_FAST(PS2_GUEST_FN(0x1162EC0u), lift_d1::set_camera_up_direction)) { const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::set_camera_up_direction_n4(rdram, ctx, runtime, a0, a1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1162B60u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1162EC0u, 0x1162B60u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } else { a0 = Ps2GprU64(ctx, 4); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1162EC0u, lift_d1::set_camera_up_direction, 0x1162B60u, 0x1162B58u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; f21 = ctx->f[21]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU64(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
@@ -9033,104 +4571,42 @@ void create_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // set_camera_obj_screen_size (0x1162df0-0x1162e08)
 void set_camera_obj_screen_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1C2018u, lift_d1::getDispScreenWidth) && A7_HOLDS(0x1C2028u, lift_d1::getDispScreenHeight) && A7_HOLDS(0x1C2048u, lift_d1::getDrawScreenHeight) && A7_HOLDS(0x1164368u, lift_d1::set_screen_size) && A5_JAL(0x11643CCu, 0x1C2018u) && A5_JAL(0x11643D4u, 0x1C2028u) && A5_JAL(0x11643DCu, 0x1C2048u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const float a2_f20 = ctx->f[20]; A7_CHK(set_camera_obj_screen_size, a2_2, a2_4, a2_5, a2_6, a2_f20); uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[20])}; A7_IN(200); const a1::RetVF a2_r = typed::set_camera_obj_screen_size(rdram, runtime, a2_2, a2_4, a2_5, a2_6, a2_f20, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    a0 = READ32_B(a0, 592);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x1164368u;
-        PS2_TAIL_GUEST_DIRECT(0x1164368u, lift_d1::set_screen_size); return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const float a2_f20 = ctx->f[20]; uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[20])}; A7_IN(200); const a1::RetVF a2_r = typed::set_camera_obj_screen_size(rdram, runtime, a2_2, a2_4, a2_5, a2_6, a2_f20, a3_xo); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // dynamic_cast_to_camera_obj (0x1162e08-0x1162e30)
 void dynamic_cast_to_camera_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A6_GO(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f0 = ctx->f[0]; const float a2_f1 = ctx->f[1]; const float a2_f2 = ctx->f[2]; const float a2_f3 = ctx->f[3]; const float a2_f4 = ctx->f[4]; const float a2_f5 = ctx->f[5]; const float a2_f6 = ctx->f[6]; const float a2_f7 = ctx->f[7]; const float a2_f8 = ctx->f[8]; const float a2_f9 = ctx->f[9]; const float a2_f10 = ctx->f[10]; const float a2_f11 = ctx->f[11]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; const float a2_f24 = ctx->f[24]; const float a2_f25 = ctx->f[25]; const float a2_f26 = ctx->f[26]; const float a2_f27 = ctx->f[27]; const float a2_f28 = ctx->f[28]; const float a2_f29 = ctx->f[29]; const float a2_f30 = ctx->f[30]; const float a2_f31 = ctx->f[31]; A6_CHK(dynamic_cast_to_camera_obj, a2_4, a2_f0, a2_f1, a2_f2, a2_f3, a2_f4, a2_f5, a2_f6, a2_f7, a2_f8, a2_f9, a2_f10, a2_f11, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a2_f24, a2_f25, a2_f26, a2_f27, a2_f28, a2_f29, a2_f30, a2_f31); A6_IN(351); const uint64_t a2_r = typed::dynamic_cast_to_camera_obj(rdram, runtime, a2_4, a2_f0, a2_f1, a2_f2, a2_f3, a2_f4, a2_f5, a2_f6, a2_f7, a2_f8, a2_f9, a2_f10, a2_f11, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a2_f24, a2_f25, a2_f26, a2_f27, a2_f28, a2_f29, a2_f30, a2_f31); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    bool df_v1 = false;
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 17))));
-    (v1 = (uint32_t)((uint8_t)READ8_B((uint32_t)v0, 8))); df_v1 = true;
-    if ((int64_t)(int32_t)v1 != (int64_t)a0) {
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); // break       0: the runtime reads the context
-        ctx->pc = 0x1162e1cu; runtime->handleBreak(rdram, ctx);
-         v0 = Ps2GprU64(ctx, 2); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_v1 = false;
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    }
-    {
-        const uint32_t target = ra;
-        Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f0 = ctx->f[0]; const float a2_f1 = ctx->f[1]; const float a2_f2 = ctx->f[2]; const float a2_f3 = ctx->f[3]; const float a2_f4 = ctx->f[4]; const float a2_f5 = ctx->f[5]; const float a2_f6 = ctx->f[6]; const float a2_f7 = ctx->f[7]; const float a2_f8 = ctx->f[8]; const float a2_f9 = ctx->f[9]; const float a2_f10 = ctx->f[10]; const float a2_f11 = ctx->f[11]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; const float a2_f24 = ctx->f[24]; const float a2_f25 = ctx->f[25]; const float a2_f26 = ctx->f[26]; const float a2_f27 = ctx->f[27]; const float a2_f28 = ctx->f[28]; const float a2_f29 = ctx->f[29]; const float a2_f30 = ctx->f[30]; const float a2_f31 = ctx->f[31]; A6_IN(351); const uint64_t a2_r = typed::dynamic_cast_to_camera_obj(rdram, runtime, a2_4, a2_f0, a2_f1, a2_f2, a2_f3, a2_f4, a2_f5, a2_f6, a2_f7, a2_f8, a2_f9, a2_f10, a2_f11, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a2_f24, a2_f25, a2_f26, a2_f27, a2_f28, a2_f29, a2_f30, a2_f31); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_camera_position (0x1162ef0-0x1162ef8)
 void get_camera_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_camera_position, a2_4); const uint32_t a2_r = typed::get_camera_position(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x1E0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_camera_position(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_camera_direction (0x1162ef8-0x1162f00)
 void get_camera_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_camera_direction, a2_4); const uint32_t a2_r = typed::get_camera_direction(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x1F0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_camera_direction(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_camera_up_direction (0x1162f00-0x1162f08)
 void get_camera_up_direction(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_camera_up_direction, a2_4); const uint32_t a2_r = typed::get_camera_up_direction(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x200u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_camera_up_direction(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_camera_obj_layout_class (0x1162f08-0x1162f10)
 void get_camera_obj_layout_class(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_camera_obj_layout_class, a2_4); const uint32_t a2_r = typed::get_camera_obj_layout_class(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x20u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_camera_obj_layout_class(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_01162F38 (0x1162f38-0x1162f78)
 void manager_sub_01162F38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1162F38u, 0)) { manager_sub_01162F38_0x1162f38(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x10u;
@@ -9165,7 +4641,6 @@ void manager_sub_01162F38(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // create_and_init_camera_region (0x1163470-0x1163500)
 void create_and_init_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1163470u, 0)) { create_and_init_camera_region_0x1163470(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21);
     sp = sp - 0x40u;
@@ -9203,7 +4678,7 @@ void create_and_init_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime
         (t1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, t1);
         ctx->pc = 0x1163958u;
-        if (PS2_N4_FAST(PS2_GUEST_FN(0x1163958u), lift_d1::manager_sub_01163958)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x11634D4u); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x11634D4u); PS2_N4_ARG(uint32_t, a2, Ps2GprU32(ctx, 6), 0x11634D4u); PS2_N4_ARG(uint32_t, a3, Ps2GprU32(ctx, 7), 0x11634D4u); PS2_N4_ARG(uint32_t, t0, Ps2GprU32(ctx, 8), 0x11634D4u); PS2_N4_ARG(uint32_t, t1, Ps2GprU32(ctx, 9), 0x11634D4u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x11634D4u); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::manager_sub_01163958_n4(rdram, ctx, runtime, a0, a1, a2, a3, t0, t1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x11634D4u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1163958u, 0x11634D4u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x11634D4u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x11634D4u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x11634D4u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x11634D4u); PS2_N4_KEEP(v0, Ps2GprU64(ctx, 2), 0x11634D4u); PS2_N4_KEEP(s4, Ps2GprU64(ctx, 20), 0x11634D4u); PS2_N4_KEEP(s5, Ps2GprU64(ctx, 21), 0x11634D4u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x11634D4u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x11634D4u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x11634D4u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x11634D4u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x11634D4u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x11634D4u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x11634D4u); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x11634D4u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1163958u, lift_d1::manager_sub_01163958, 0x11634D4u, 0x11634CCu, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        if (PS2_N4_FAST(PS2_GUEST_FN(0x1163958u), lift_d1::manager_sub_01163958)) { const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::manager_sub_01163958_n4(rdram, ctx, runtime, a0, a1, a2, a3, t0, t1, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x11634D4u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1163958u, 0x11634D4u, n4_s)) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { } } else { if (!PS2_CALL_GUEST_NOCHK(0x1163958u, lift_d1::manager_sub_01163958, 0x11634D4u, 0x11634CCu, DirectCall, "JAL")) { return; } s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU64(ctx, 20); s5 = Ps2GprU64(ctx, 21); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
@@ -9226,7 +4701,6 @@ void create_and_init_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime
 // check_free_camera_region (0x1163500-0x1163538)
 void check_free_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1163500u, 0)) { check_free_camera_region_0x1163500(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     bool df_v0 = false, df_sp = false;
@@ -9281,7 +4755,6 @@ void manager_sub_01163958(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // init_col_attr_table_segment (0x1163970-0x1163ad8)
 void init_col_attr_table_segment(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1163970u, 0)) { init_col_attr_table_segment_0x1163970(rdram, ctx, runtime); return; }
     uint32_t t1 = Ps2GprU32(ctx, 9), s0 = Ps2GprU32(ctx, 16), s2 = Ps2GprU32(ctx, 18), s4 = Ps2GprU32(ctx, 20), s5 = Ps2GprU32(ctx, 21), s6 = Ps2GprU32(ctx, 22), s7 = Ps2GprU32(ctx, 23), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t2 = Ps2GprU64(ctx, 10), s1 = Ps2GprU64(ctx, 17), s3 = Ps2GprU64(ctx, 19), sp = Ps2GprU64(ctx, 29);
     uint64_t hi = ctx->hi;
@@ -9415,7 +4888,7 @@ L_1163a08:
                 const bool c = (int64_t)v0 != 0;
                 (a0 = (uint64_t)((uint64_t)sp + (uint64_t)0ULL));
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1163A08u; if (runtime->eeCheckpointSlow()) return; t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU32(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU32(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU32(ctx, 21); s6 = Ps2GprU32(ctx, 22); s7 = Ps2GprU32(ctx, 23); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); hi = ctx->hi; lo = ctx->lo; df_s0 = false; df_s2 = false; df_s7 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_1163a08;
                 }
             }
@@ -9443,29 +4916,12 @@ L_1163ab0:
 // init_camera_region_manager (0x1163c48-0x1163c70)
 void init_camera_region_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x1283D0u, ::memset_0x1283d0) && A5_JAL(0x1163C64u, 0x1283D0u), 1)) { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(init_camera_region_manager, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); A6_IN(860); const uint64_t a2_r = typed::init_camera_region_manager(rdram, runtime, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t a0 = Ps2GprU32(ctx, 4), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a1 = Ps2GprU64(ctx, 5);
-    sp = sp - 0x10u;
-    a0 = 0x1230000u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    a0 = a0 - 0x4870u;
-    a2 = 0xC8u;
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1163C64u) & 0x3FFFFFFu) << 2);
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = jumpTarget;
-        PS2_JUMP_GUEST(jumpTarget); return;
-    }
+    { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h4 = a4::hi64(ctx->r[4]); A6_IN(860); const uint64_t a2_r = typed::init_camera_region_manager(rdram, runtime, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h4); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // add_object_animation_camera_region (0x1163e08-0x1163e88)
 void add_object_animation_camera_region(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1163E08u, 0)) { add_object_animation_camera_region_0x1163e08(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), t1 = Ps2GprU32(ctx, 9), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8);
     bool df_v0 = false, df_t1 = false, df_s0 = false, df_sp = false;
@@ -9509,7 +4965,7 @@ L_1163e38:
                         const bool c = v0 != 0;
                         s0 = s0 + 4u; df_s0 = true;
                         if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { if (df_s0) Ps2SetGpr64(ctx, 16, sx64(s0)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 8, t0); if (df_t1) Ps2SetGpr64(ctx, 9, sx64(t1)); ctx->pc = 0x1163E38u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU32(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU32(ctx, 9); df_v0 = false; df_t1 = false; df_s0 = false; df_sp = false; }
+                            runtime->eeCheckpointDue();
                             goto L_1163e38;
                         }
                     }
@@ -9533,7 +4989,6 @@ L_1163e78:
 // create_clip_screen (0x1164280-0x1164330)
 void create_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1164280u, 0)) { create_clip_screen_0x1164280(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     float f12 = ctx->f[12], f20 = ctx->f[20];
@@ -9575,7 +5030,7 @@ void create_clip_screen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         f12 = FPU_MOV_S(f20);
         ctx->f[12] = f12; Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x11644C8u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11644C8u), lift_d1::set_view_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x11642D8u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x11642D8u); PS2_N4_ARG(float, f12, ctx->f[12], 0x11642D8u); A1_CHK(set_view_angle, a0, f12); (void)PS2_N4_ENTER(); typed::set_view_angle(rdram, runtime, a0, f12); ctx->pc = 0x11642D8u; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x11644C8u), lift_d1::set_view_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x11642D8u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x11642D8u); PS2_N4_ARG(float, f12, ctx->f[12], 0x11642D8u); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::set_view_angle_n4(rdram, ctx, runtime, a0, sx64(ra), f12); if (PS2_EXPECT(!PS2_N4_DONE(0x11642D8u), 0)) { if (!runtime->noCheckFinish(ctx, 0x11644C8u, 0x11642D8u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } else { PS2_N4_COUNT(); PS2_N4_KEEP(f12, ctx->f[12], 0x11642D8u); PS2_N4_KEEP(f20, ctx->f[20], 0x11642D8u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x11642D8u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x11642D8u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x11642D8u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x11642D8u); PS2_N4_KEEP(v0, Ps2GprU64(ctx, 2), 0x11642D8u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x11642D8u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x11642D8u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x11642D8u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x11642D8u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x11642D8u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x11642D8u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11644C8u, lift_d1::set_view_angle, 0x11642D8u, 0x11642D0u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x11644C8u), lift_d1::set_view_angle)) { (void)PS2_N4_ENTER(); typed::set_view_angle(rdram, runtime, a0, f12); ctx->pc = 0x11642D8u; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x11644C8u, lift_d1::set_view_angle, 0x11642D8u, 0x11642D0u, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } // n4
     }
     // n4: read back in the call's block above
     (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
@@ -9588,7 +5043,7 @@ L_11642e0:
         (a3 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3);
         ctx->pc = 0x11644D0u;
-        if (PS2_N4_FAST(PS2_GUEST_FN(0x11644D0u), lift_d1::set_scissor_screen_size)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x11642F4u); PS2_N4_ARG(uint32_t, a1, Ps2GprU32(ctx, 5), 0x11642F4u); PS2_N4_ARG(uint32_t, a2, Ps2GprU32(ctx, 6), 0x11642F4u); PS2_N4_ARG(uint32_t, a3, Ps2GprU32(ctx, 7), 0x11642F4u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x11642F4u); PS2_N4_ARG(uint64_t, a0, Ps2GprU64(ctx, 4), 0x11642F4u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::set_scissor_screen_size_n4(rdram, ctx, runtime, v0, a1, a2, a3, sx64(ra), a0); if (PS2_EXPECT(!PS2_N4_DONE(0x11642F4u), 0)) { if (!runtime->noCheckFinish(ctx, 0x11644D0u, 0x11642F4u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } else { PS2_N4_COUNT(); v0 = n4_r; a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); PS2_N4_KEEP(f12, ctx->f[12], 0x11642F4u); PS2_N4_KEEP(f20, ctx->f[20], 0x11642F4u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x11642F4u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x11642F4u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x11642F4u); PS2_N4_KEEP(s3, Ps2GprU64(ctx, 19), 0x11642F4u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x11642F4u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x11642F4u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x11642F4u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x11642F4u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11644D0u, lift_d1::set_scissor_screen_size, 0x11642F4u, 0x11642ECu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } // n4
+        if (PS2_N4_FAST(PS2_GUEST_FN(0x11644D0u), lift_d1::set_scissor_screen_size)) { const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::set_scissor_screen_size_n4(rdram, ctx, runtime, v0, a1, a2, a3, sx64(ra), a0); if (PS2_EXPECT(!PS2_N4_DONE(0x11642F4u), 0)) { if (!runtime->noCheckFinish(ctx, 0x11644D0u, 0x11642F4u, n4_s)) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } else { v0 = n4_r; a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); } } else { if (!PS2_CALL_GUEST_NOCHK(0x11644D0u, lift_d1::set_scissor_screen_size, 0x11642F4u, 0x11642ECu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); } // n4
     }
     // n4: read back in the call's block above
     (v0 = (uint64_t)(((int64_t)(int64_t)s0 < (int64_t)(int32_t)2) ? 1 : 0));
@@ -9596,7 +5051,7 @@ L_11642e0:
         const bool c = (int64_t)v0 != 0;
         (a1 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x11642E0u; if (runtime->eeCheckpointSlow()) return; f12 = ctx->f[12]; f20 = ctx->f[20]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); }
+            runtime->eeCheckpointDue();
             goto L_11642e0;
         }
     }
@@ -9627,310 +5082,66 @@ L_11642e0:
 // set_screen_size (0x1164368-0x1164468)
 void set_screen_size(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1164368u, 0)) { set_screen_size_0x1164368(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1C2018u, lift_d1::getDispScreenWidth) && A5_HOLDS(0x1C2028u, lift_d1::getDispScreenHeight) && A5_HOLDS(0x1C2048u, lift_d1::getDrawScreenHeight) && A5_JAL(0x11643CCu, 0x1C2018u) && A5_JAL(0x11643D4u, 0x1C2028u) && A5_JAL(0x11643DCu, 0x1C2048u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const float a2_f20 = ctx->f[20]; A5_CHK(set_screen_size, a2_2, a2_4, a2_5, a2_6, a2_f20); uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[20])}; A5_IN(106); const a1::RetVF a2_r = typed::set_screen_size(rdram, runtime, a2_2, a2_4, a2_5, a2_6, a2_f20, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), s3 = Ps2GprU32(ctx, 19), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f20 = ctx->f[20];
-    uint32_t fcr31 = ctx->fcr31;
-    sp = sp - 0x30u;
-    { uint32_t bits = a1; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = FPU_CVT_S_W(tmp); }
-    WRITE32_B(sp, 40, lift_d1::bits(f20));
-    { uint32_t bits = a2; std::memcpy(&f20, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f20, sizeof(tmp)); f20 = FPU_CVT_S_W(tmp); }
-    at = 0x3F680000u;
-    at = at | 0xBA1Fu;
-    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    WRITE64_B(sp, 0, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 8, s1);
-    f0 = ps2FpuDivide(fcr31, f0, f20);
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 24, Ps2GprU64(ctx, 19));
-    s3 = 0x1190000u;
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    s3 = s3 - 0x198u;
-    WRITE32_B((uint32_t)s0, 0, a1);
-    WRITE32_B((uint32_t)s0, 4, a2);
-    f0 = ps2FpuDivide(fcr31, f0, f1);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11643CCu) & 0x3FFFFFFu) << 2);
-        ra = 0x11643D4u;
-        { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 8, bits); }
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[20] = f20; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 19, sx64(s3)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); ctx->fcr31 = fcr31;
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::getDispScreenWidth, 0x11643D4u, 0x11643CCu, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f20 = ctx->f[20]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU32(ctx, 6); fcr31 = ctx->fcr31;
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11643D4u) & 0x3FFFFFFu) << 2);
-        ra = 0x11643DCu;
-        (s1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::getDispScreenHeight, 0x11643DCu, 0x11643D4u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f20 = ctx->f[20]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU32(ctx, 6); fcr31 = ctx->fcr31;
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x11643DCu) & 0x3FFFFFFu) << 2);
-        ra = 0x11643E4u;
-        (s2 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::getDrawScreenHeight, 0x11643E4u, 0x11643DCu, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f20 = ctx->f[20]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU32(ctx, 6); fcr31 = ctx->fcr31;
-    { uint32_t bits = READ32_B((uint32_t)s0, 0); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-    { int32_t tmp; std::memcpy(&tmp, &f0, sizeof(tmp)); f0 = FPU_CVT_S_W(tmp); }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { uint32_t bits = (uint32_t)s1; std::memcpy(&f2, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f2, sizeof(tmp)); f2 = FPU_CVT_S_W(tmp); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { uint32_t bits = (uint32_t)s2; std::memcpy(&f1, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f1, sizeof(tmp)); f1 = FPU_CVT_S_W(tmp); }
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { uint32_t bits = (uint32_t)v0; std::memcpy(&f3, &bits, sizeof(bits)); }
-    { int32_t tmp; std::memcpy(&tmp, &f3, sizeof(tmp)); f3 = FPU_CVT_S_W(tmp); }
-    at = 0x43E00000u;
-    { uint32_t bits = at; std::memcpy(&f4, &bits, sizeof(bits)); }
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    f0 = ps2FpuDivide(fcr31, f0, f2);
-    f20 = ps2FpuDivide(fcr31, f20, f1);
-    f0 = ps2FpuDivide(fcr31, f0, f20);
-    f20 = lift_d1::flt(READ32_B(sp, 40));
-    f0 = FPU_MUL_S(f0, f3);
-    f0 = ps2FpuDivide(fcr31, f0, f4);
-    WRITE32(s3, lift_d1::bits(f0));
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint32_t)v; } // restore s3
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[20] = f20; ctx->f[3] = f3; ctx->f[4] = f4; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const uint32_t a2_6 = Ps2GprU32(ctx, 6); const float a2_f20 = ctx->f[20]; uint64_t a3_xo[1] = {(uint64_t)a1_bits(ctx->f[20])}; A5_IN(106); const a1::RetVF a2_r = typed::set_screen_size(rdram, runtime, a2_2, a2_4, a2_5, a2_6, a2_f20, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // set_screen_wide_and_progressive (0x1164468-0x11644c8)
 void set_screen_wide_and_progressive(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1164468u, 0)) { set_screen_wide_and_progressive_0x1164468(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); A1_CHK(set_screen_wide_and_progressive, a1_4, a1_5); const a1::RetVF a1_r = typed::set_screen_wide_and_progressive(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5);
-    float f0 = ctx->f[0];
-    if ((int64_t)a0 != 0) {
-        if ((int64_t)a1 == 0) {
-            at = 0x3FAA0000u;
-            at = at | 0xAAAAu;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            v0 = 0x1190000u;
-            goto L_11644c0;
-        }
-        at = 0x3F800000u;
-        { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-        v0 = 0x1190000u;
-        goto L_11644c0;
-    }
-    {
-        const bool c = (int64_t)a1 != 0;
-        v0 = 0x1190000u;
-        if (!c) {
-            at = 0x3F800000u;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            goto L_11644c0;
-        }
-    }
-    at = 0x3F400000u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-L_11644c0:
-    {
-        const uint32_t target = ra;
-        WRITE32(v0 - 0x19Cu, lift_d1::bits(f0));
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_5 = Ps2GprU64(ctx, 5); const a1::RetVF a1_r = typed::set_screen_wide_and_progressive(rdram, runtime, a1_4, a1_5); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // manager_sub_01164AC0 (0x1164ac0-0x1164bc0)
 void manager_sub_01164AC0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1164AC0u, 0)) { manager_sub_01164AC0_0x1164ac0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x1B91A0u, lift_d1::iosUnitMatrix) && A5_JAL(0x1164B48u, 0x1B91A0u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; A5_CHK(manager_sub_01164AC0, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f20, a2_f21, a2_f22, a2_f23); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vf17 = ctx->vu0_vf[17]; uint64_t a3_xo[4] = {(uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), (uint64_t)a1_bits(ctx->f[22]), (uint64_t)a1_bits(ctx->f[23])}; A5_IN(107); const a1::RetVF a2_r = typed::manager_sub_01164AC0(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f20, a2_f21, a2_f22, a2_f23, a4_vf0, a4_vf14, a4_vf15, a4_vf16, a4_vf17, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->f[21] = a1_flt((uint32_t)a3_xo[1]); ctx->f[22] = a1_flt((uint32_t)a3_xo[2]); ctx->f[23] = a1_flt((uint32_t)a3_xo[3]); ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_vf[17] = a4_vf17; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
-    uint32_t fcr31 = ctx->fcr31;
-    at = 0x3F000000u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    sp = sp - 0x30u;
-    WRITE32_B(sp, 16, lift_d1::bits(f20));
-    v0 = 0x1190000u;
-    f20 = FPU_MUL_S(f13, f0);
-    WRITE32_B(sp, 40, lift_d1::bits(f23));
-    f23 = FPU_MOV_S(f14);
-    f1 = lift_d1::flt(READ32(v0 - 0x19Cu));
-    at = 0x3F680000u;
-    at = at | 0xBA1Fu;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f12 = FPU_MUL_S(f12, f0);
-    v0 = 0x1190000u;
-    WRITE32_B(sp, 32, lift_d1::bits(f22));
-    f20 = ps2FpuDivide(fcr31, f23, f20);
-    f0 = lift_d1::flt(READ32(v0 - 0x198u));
-    f22 = FPU_MOV_S(f15);
-    WRITE32_B(sp, 24, lift_d1::bits(f21));
-    f21 = FPU_MOV_S(f16);
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    f23 = ps2FpuDivide(fcr31, f23, f12);
-    f20 = FPU_MUL_S(f20, f1);
-    f20 = ps2FpuDivide(fcr31, f20, f2);
-    f20 = ps2FpuDivide(fcr31, f20, f0);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1164B48u) & 0x3FFFFFFu) << 2);
-        ra = 0x1164B50u;
-        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[2] = f2; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; ctx->f[23] = f23; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); ctx->fcr31 = fcr31;
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosUnitMatrix, 0x1164B50u, 0x1164B48u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; f3 = ctx->f[3]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); fcr31 = ctx->fcr31;
-    f0 = FPU_MUL_S(f21, f22);
-    at = 0xC0000000u;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    f3 = FPU_SUB_S(f21, f22);
-    at = 0x3F800000u;
-    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    f21 = FPU_ADD_S(f21, f22);
-    f22 = lift_d1::flt(READ32_B(sp, 32));
-    { float f = f23; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 0, bits); }
-    f0 = FPU_MUL_SF(f0, f2);
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 44, bits); }
-    WRITE32_B((uint32_t)s0, 60, 0u);
-    f21 = ps2FpuDivide(fcr31, f21, f3);
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { float f = f20; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 20, bits); }
-    f23 = lift_d1::flt(READ32_B(sp, 40));
-    f20 = lift_d1::flt(READ32_B(sp, 16));
-    f0 = ps2FpuDivide(fcr31, f0, f3);
-    { float f = f21; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 40, bits); }
-    f21 = lift_d1::flt(READ32_B(sp, 24));
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 56, bits); }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; ctx->f[23] = f23; ctx->f[3] = f3; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp)); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf14 = ctx->vu0_vf[14]; a4::vec4 a4_vf15 = ctx->vu0_vf[15]; a4::vec4 a4_vf16 = ctx->vu0_vf[16]; a4::vec4 a4_vf17 = ctx->vu0_vf[17]; uint64_t a3_xo[4] = {(uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), (uint64_t)a1_bits(ctx->f[22]), (uint64_t)a1_bits(ctx->f[23])}; A5_IN(107); const a1::RetVF a2_r = typed::manager_sub_01164AC0(rdram, runtime, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f20, a2_f21, a2_f22, a2_f23, a4_vf0, a4_vf14, a4_vf15, a4_vf16, a4_vf17, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[20] = a1_flt((uint32_t)a3_xo[0]); ctx->f[21] = a1_flt((uint32_t)a3_xo[1]); ctx->f[22] = a1_flt((uint32_t)a3_xo[2]); ctx->f[23] = a1_flt((uint32_t)a3_xo[3]); ctx->vu0_vf[14] = a4_vf14; ctx->vu0_vf[15] = a4_vf15; ctx->vu0_vf[16] = a4_vf16; ctx->vu0_vf[17] = a4_vf17; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_clip_matrix (0x1164c70-0x1164c78)
 void get_clip_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_clip_matrix, a2_4); const uint32_t a2_r = typed::get_clip_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x10u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_clip_matrix128 (0x1164c78-0x1164c80)
 void get_clip_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_clip_matrix128, a2_4); const uint32_t a2_r = typed::get_clip_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x50u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_clip_matrix256 (0x1164c80-0x1164c88)
 void get_clip_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_clip_matrix256, a2_4); const uint32_t a2_r = typed::get_clip_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x90u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_clip_matrix_fovignore (0x1164c88-0x1164c90)
 void get_clip_matrix_fovignore(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_clip_matrix_fovignore, a2_4); const uint32_t a2_r = typed::get_clip_matrix_fovignore(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0xD0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_clip_matrix_fovignore(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_screen_matrix (0x1164c90-0x1164c98)
 void get_screen_matrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_screen_matrix, a2_4); const uint32_t a2_r = typed::get_screen_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x110u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_screen_matrix128 (0x1164c98-0x1164ca0)
 void get_screen_matrix128(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_screen_matrix128, a2_4); const uint32_t a2_r = typed::get_screen_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x150u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix128(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // get_screen_matrix256 (0x1164ca0-0x1164ca8)
 void get_screen_matrix256(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A2_CHK(get_screen_matrix256, a2_4); const uint32_t a2_r = typed::get_screen_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = a0 + 0x190u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); const uint32_t a2_r = typed::get_screen_matrix256(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, sx64(a2_r)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_01165DD0 (0x1165dd0-0x1166168)
 void manager_sub_01165DD0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1165DD0u, 0)) { manager_sub_01165DD0_0x1165dd0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), t3 = Ps2GprU32(ctx, 11), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5], f6 = ctx->f[6];
@@ -10247,8 +5458,6 @@ L_1166140:
 // manager_sub_011662C8 (0x11662c8-0x1166418)
 void manager_sub_011662C8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x11662C8u, 0)) { manager_sub_011662C8_0x11662c8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A12_GO() && A12_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A12_HOLDSX(0x110A838u, lift_d1::GetScriptAnimationClass) && A12_HOLDSX(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A12_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A12_CHK(manager_sub_011662C8, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A12_IN(97); const uint64_t a2_r = typed::manager_sub_011662C8(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A12_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a12
     uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3];
@@ -10402,8 +5611,6 @@ L_1166404:
 // CheckDamageLetter (0x1166c98-0x1166da0)
 void CheckDamageLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1166C98u, 0)) { CheckDamageLetter_0x1166c98(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A12_GO() && A12_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A12_HOLDSX(0x110A838u, lift_d1::GetScriptAnimationClass) && A12_HOLDSX(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A12_HOLDS(0x11327B0u, lift_d1::CopyGeometryPointer) && A12_HOLDS(0x11662C8u, lift_d1::manager_sub_011662C8), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_5 = Ps2GprU32(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A12_CHK(CheckDamageLetter, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A12_IN(138); const uint64_t a2_r = typed::CheckDamageLetter(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A12_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a12
     uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a1 = Ps2GprU32(ctx, 5), a2 = Ps2GprU32(ctx, 6), s0 = Ps2GprU32(ctx, 16), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s1 = Ps2GprU64(ctx, 17);
     float f0 = ctx->f[0], f1 = ctx->f[1];
@@ -10552,249 +5759,36 @@ L_1166d8c:
 // GetDamagerClassDamageSheetType (0x1166e98-0x1166eb8)
 void GetDamagerClassDamageSheetType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint32_t a2_4 = Ps2GprU32(ctx, 4); A3_CHK(GetDamagerClassDamageSheetType, a2_4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; const uint32_t a2_r = typed::GetDamagerClassDamageSheetType(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1190000u;
-    a1 = READ32_B(a0, 80);
-    v1 = READ32(v0 - 0x188u);
-    v1 = v1 << 3;
-    v1 = v1 + a1;
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(v1, 16);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a2_4 = Ps2GprU32(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 5)}; const uint32_t a2_r = typed::GetDamagerClassDamageSheetType(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 5, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // SetDamageClassDamageTableType (0x1166eb8-0x1166ec8)
 void SetDamageClassDamageTableType(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); A1_CHK(SetDamageClassDamageTableType, a1_4); const uint64_t a1_r = typed::SetDamageClassDamageTableType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    v1 = 0x1190000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v1, -392, (uint32_t)v0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::SetDamageClassDamageTableType(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // InitDamageLetter (0x1166ec8-0x1166f08)
 void InitDamageLetter(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1166EC8u, 0)) { InitDamageLetter_0x1166ec8(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1C8AF0u, lift_d1::entry_new_letter_type) && A5_JAL(0x1166ED4u, 0x1C8AF0u) && A5_JAL(0x1166EE8u, 0x1C8AF0u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); A7_CHK(InitDamageLetter, a2_2); A7_IN(92); const uint64_t a2_r = typed::InitDamageLetter(rdram, runtime, a2_2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    a0 = 0x1190000u;
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1166ED4u) & 0x3FFFFFFu) << 2);
-        ra = 0x1166EDCu;
-        a0 = a0 + 0x6B00u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::entry_new_letter_type, 0x1166EDCu, 0x1166ED4u, IndirectCall, "JALR")) { return; }
-    }
-    v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4);
-    v1 = 0x1190000u;
-    a0 = 0x1190000u;
-    WRITE32(v1 - 0x190u, v0);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1166EE8u) & 0x3FFFFFFu) << 2);
-        ra = 0x1166EF0u;
-        a0 = a0 + 0x6B18u;
-        Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::entry_new_letter_type, 0x1166EF0u, 0x1166EE8u, IndirectCall, "JALR")) { return; }
-    }
-    v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4);
-    v1 = 0x1190000u;
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    WRITE32(v1 - 0x18Cu, v0);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); A7_IN(92); const uint64_t a2_r = typed::InitDamageLetter(rdram, runtime, a2_2); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_01167108 (0x1167108-0x1167138)
 void manager_sub_01167108(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1167108u, 0)) { manager_sub_01167108_0x1167108(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A6_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(manager_sub_01167108, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_IN(1037); const uint64_t a2_r = typed::manager_sub_01167108(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1167118u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x110D058u;
-        if (!PS2_CALL_GUEST_KNOWN(0x110D058u, GetScriptLayoutClass_0x110d058, 0x1167118u, 0x1167110u, DirectCall, "JAL")) { return; }
-    }
-    v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31);
-    (v1 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)v1 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v1, 720))));
-            (v0 = (uint64_t)(((uint64_t)0ULL < (uint64_t)RC_U64X(v0)) ? 1 : 0));
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_IN(1037); const uint64_t a2_r = typed::manager_sub_01167108(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GetDamageDefByName (0x1167138-0x1167238)
 void GetDamageDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1167138u, 0)) { GetDamageDefByName_0x1167138(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x11671FCu, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(GetDamageDefByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(866); const uint64_t a2_r = typed::GetDamageDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), s1 = Ps2GprU32(ctx, 17), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x30u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 17));
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_116717c;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116717c:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x1167180u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x1167184u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_116719c;
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_116719c;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116719c:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-        if (!c) {
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_11671bc;
-        }
-    }
-    (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11671bc:
-    {
-        const bool c = (int64_t)a0 == 0;
-        { const uint32_t _dynInsn = READ32(0x11671C0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (c) {
-            goto L_11671e0;
-        }
-    }
-    { const uint32_t _dynInsn = READ32(0x11671C4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-    if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-        (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        goto L_11671e4;
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-    goto L_11671e4;
-L_11671d8:
-    (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-    goto L_1167218;
-L_11671e0:
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11671e4:
-    (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)a1 == 0;
-        (s1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)a1, 4294967295))));
-        if (!c) {
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 4294967295))));
-L_11671f8:
-            (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 0))));
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x11671FCu) & 0x3FFFFFFu) << 2);
-                ra = 0x1167204u;
-                (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x1167204u, 0x11671FCu, IndirectCall, "JALR")) { return; }
-            }
-            s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-            {
-                const bool c = (int64_t)v0 == 0;
-                s1 = s1 - 1u;
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x11671D8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_11671d8;
-                }
-            }
-            {
-                const bool c = (int64_t)(int32_t)s1 != (int64_t)s2;
-                (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 44))));
-                if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); ctx->pc = 0x11671F8u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                    goto L_11671f8;
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167218:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint32_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(866); const uint64_t a2_r = typed::GetDamageDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GetAttributeRelationEffectDefByName (0x1167238-0x11673b0)
 void GetAttributeRelationEffectDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1167238u, 0)) { GetAttributeRelationEffectDefByName_0x1167238(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A14_GO() && A14_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x1167368u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A14_CHK(GetAttributeRelationEffectDefByName, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[2] = {Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7)}; A14_IN(90); const uint64_t a2_r = typed::GetAttributeRelationEffectDefByName(rdram, runtime, a2_4, a2_5, a2_6, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); Ps2SetGpr64(ctx, 7, a3_xo[1]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint32_t v1 = Ps2GprU32(ctx, 3), a3 = Ps2GprU32(ctx, 7), s3 = Ps2GprU32(ctx, 19), s4 = Ps2GprU32(ctx, 20), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s5 = Ps2GprU64(ctx, 21), s6 = Ps2GprU64(ctx, 22);
     uint64_t hi = ctx->hi;
@@ -10933,7 +5927,7 @@ L_1167364:
                         const bool c = (int64_t)v0 == 0;
                         (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s2, 4294967295))));
                         if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 18, s2); ctx->pc = 0x11672F0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_a3 = false; df_s3 = false; df_s4 = false; df_sp = false; }
+                            runtime->eeCheckpointDue();
                             goto L_11672f0;
                         }
                     }
@@ -10941,7 +5935,7 @@ L_1167364:
                         const bool c = (int64_t)s2 != 0;
                         (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 8))));
                         if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); ctx->pc = 0x1167318u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU32(ctx, 19); v0 = Ps2GprU64(ctx, 2); s4 = Ps2GprU32(ctx, 20); s5 = Ps2GprU64(ctx, 21); s6 = Ps2GprU64(ctx, 22); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); hi = ctx->hi; lo = ctx->lo; df_v1 = false; df_a3 = false; df_s3 = false; df_s4 = false; df_sp = false; }
+                            runtime->eeCheckpointDue();
                             goto L_1167318;
                         }
                     }
@@ -10971,270 +5965,18 @@ L_1167384:
 // GetAnimationEffectDefByName (0x11673b0-0x11674a0)
 void GetAnimationEffectDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x11673B0u, 0)) { GetAnimationEffectDefByName_0x11673b0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x116746Cu, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(GetAnimationEffectDefByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(867); const uint64_t a2_r = typed::GetAnimationEffectDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x20u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 24, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s2 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_11673ec;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11673ec:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x11673F0u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x11673F4u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_116740c;
-            }
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_116740c;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116740c:
-    (s1 = (uint64_t)((uint64_t)RC_U64X(a1) + (uint64_t)0ULL));
-    {
-        const bool c = (int64_t)s1 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        if (!c) {
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-                if (!c) {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_1167434;
-                }
-            }
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167434:
-            {
-                const bool c = (int64_t)a0 == 0;
-                { const uint32_t _dynInsn = READ32(0x1167438u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                if (c) {
-                    goto L_1167458;
-                }
-            }
-            { const uint32_t _dynInsn = READ32(0x116743Cu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_116745c;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-            goto L_116745c;
-L_1167450:
-            (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            goto L_1167488;
-L_1167458:
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116745c:
-            {
-                const bool c = (int64_t)a1 == 0;
-                (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-                if (!c) {
-L_1167468:
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 4))));
-                    {
-                        const uint32_t jumpTarget = 0x0u | ((READ32(0x116746Cu) & 0x3FFFFFFu) << 2);
-                        ra = 0x1167474u;
-                        (a1 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
-                        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                        ctx->pc = jumpTarget;
-                        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x1167474u, 0x116746Cu, IndirectCall, "JALR")) { return; }
-                    }
-                    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-                    {
-                        const bool c = (int64_t)v0 == 0;
-                        (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 4294967295))));
-                        if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); ctx->pc = 0x1167450u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                            goto L_1167450;
-                        }
-                    }
-                    {
-                        const bool c = (int64_t)s1 != 0;
-                        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8))));
-                        if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); ctx->pc = 0x1167468u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                            goto L_1167468;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167488:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x20u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(867); const uint64_t a2_r = typed::GetAnimationEffectDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GetCollisionDetectEffectWaterOnlyDefByName (0x11674a0-0x11675a0)
 void GetCollisionDetectEffectWaterOnlyDefByName(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x11674A0u, 0)) { GetCollisionDetectEffectWaterOnlyDefByName_0x11674a0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x128E6Cu, ::decomp_leaves::strCmp) && A5_JAL(0x1167564u, 0x128E6Cu), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(GetCollisionDetectEffectWaterOnlyDefByName, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(868); const uint64_t a2_r = typed::GetCollisionDetectEffectWaterOnlyDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
-    bool df_v1 = false, df_a2 = false, df_sp = false;
-    sp = sp - 0x30u; df_sp = true;
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-    WRITE64_B(sp, 24, s3);
-    WRITE64_B(sp, 0, s0);
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-    WRITE64_B(sp, 8, s1);
-    WRITE64_B(sp, 16, s2);
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    (a2 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)a0, 0)))); df_a2 = true;
-    (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-    {
-        const bool c = (int64_t)v0 == 0;
-        (s3 = (uint64_t)((uint64_t)a1 + (uint64_t)0ULL));
-        if (!c) {
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-            (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-            goto L_11674e4;
-        }
-    }
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_11674e4:
-    {
-        const bool c = (int64_t)a1 == 0;
-        { const uint32_t _dynInsn = READ32(0x11674E8u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-        if (!c) {
-            { const uint32_t _dynInsn = READ32(0x11674ECu); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a1 == (int64_t)(int32_t)v1) {
-                (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1167504;
-            }
-            (s2 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a1, 12))));
-            goto L_1167504;
-        }
-    }
-    (s2 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167504:
-    {
-        const bool c = (int64_t)s2 == 0;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)3 << 16))));
-        if (!c) {
-            (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)65535));
-            (v0 = (uint64_t)(sx64(a2) & RC_U64X(v0)));
-            {
-                const bool c = (int64_t)v0 == 0;
-                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32((uint32_t)a0, (uint32_t)v0))));
-                if (!c) {
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)v0, 0))));
-                    goto L_116752c;
-                }
-            }
-            (a0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_116752c:
-            {
-                const bool c = (int64_t)a0 == 0;
-                { const uint32_t _dynInsn = READ32(0x1167530u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)_dynImm << 16)))); }
-                if (c) {
-                    goto L_1167550;
-                }
-            }
-            { const uint32_t _dynInsn = READ32(0x1167534u); const int32_t _dynSimm = (int16_t)(_dynInsn & 0xFFFFu); const uint32_t _dynImm = _dynInsn & 0xFFFFu; (void)_dynSimm; (void)_dynImm; (v1 = (uint32_t)((int32_t)((int32_t)READ32(ADD32((uint32_t)v0, _dynSimm))))); } df_v1 = true;
-            if ((int64_t)a0 == (int64_t)(int32_t)v1) {
-                (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                goto L_1167554;
-            }
-            (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-            goto L_1167554;
-L_1167548:
-            (v0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-            goto L_1167584;
-L_1167550:
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167554:
-            (s0 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-            {
-                const bool c = (int32_t)s2 <= 0;
-                (s1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-                if (!c) {
-L_1167560:
-                    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 4))));
-                    {
-                        const uint32_t jumpTarget = 0x0u | ((READ32(0x1167564u) & 0x3FFFFFFu) << 2);
-                        ra = 0x116756Cu;
-                        (a1 = (uint64_t)((uint64_t)s3 + (uint64_t)0ULL));
-                        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 19, s3); Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-                        ctx->pc = jumpTarget;
-                        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, strcmp_0x128e6c, 0x116756Cu, 0x1167564u, IndirectCall, "JALR")) { return; }
-                    }
-                    s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false;
-                    {
-                        const bool c = (int64_t)v0 == 0;
-                        (s1 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s1, 1))));
-                        if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); ctx->pc = 0x1167548u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                            goto L_1167548;
-                        }
-                    }
-                    (v0 = (uint64_t)(((int64_t)(int64_t)RC_U64X(s1) < (int64_t)(int64_t)s2) ? 1 : 0));
-                    {
-                        const bool c = (int64_t)v0 != 0;
-                        (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8))));
-                        if (c) {
-                            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); ctx->pc = 0x1167560u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); df_v1 = false; df_a2 = false; df_sp = false; }
-                            goto L_1167560;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-L_1167584:
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 17, v); s1 = (uint64_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 16); Ps2SetGpr64(ctx, 18, v); s2 = (uint64_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 24); Ps2SetGpr64(ctx, 19, v); s3 = (uint64_t)v; } // restore s3
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); if (df_a2) Ps2SetGpr64(ctx, 6, sx64(a2));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 6)}; A6_IN(868); const uint64_t a2_r = typed::GetCollisionDetectEffectWaterOnlyDefByName(rdram, runtime, a2_4, a2_5, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a3_xo); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); Ps2SetGpr64(ctx, 6, a3_xo[0]); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_01168650 (0x1168650-0x11688a8)
 void manager_sub_01168650(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1168650u, 0)) { manager_sub_01168650_0x1168650(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), a1 = Ps2GprU32(ctx, 5), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5], f6 = ctx->f[6], f20 = ctx->f[20];
@@ -11341,7 +6083,7 @@ L_1168724:
 L_116875c:
     if ((int64_t)v0 != 0) {
         { uint32_t bits = READ32_B((uint32_t)a2, 4); float f; std::memcpy(&f, &bits, sizeof(f)); f0 = f; }
-        if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[20] = f20; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 18, s2); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); Ps2SetGpr64(ctx, 8, sx64(t0)); ctx->fcr31 = fcr31; ctx->hi = hi; ctx->lo = lo; ctx->pc = 0x11686F0u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f20 = ctx->f[20]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; f6 = ctx->f[6]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); fcr31 = ctx->fcr31; hi = ctx->hi; lo = ctx->lo; df_at = false; df_a1 = false; df_a3 = false; }
+        runtime->eeCheckpointDue();
         goto L_11686f0;
     }
     {
@@ -11458,7 +6200,7 @@ L_116885c:
                 const bool c = (int64_t)v0 != 0;
                 (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 8))));
                 if (c) {
-                    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; ctx->f[5] = f5; ctx->f[6] = f6; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); if (df_a1) Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); if (df_a3) Ps2SetGpr64(ctx, 7, sx64(a3)); ctx->fcr31 = fcr31; ctx->pc = 0x11687E8u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f20 = ctx->f[20]; f3 = ctx->f[3]; f4 = ctx->f[4]; f5 = ctx->f[5]; f6 = ctx->f[6]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU32(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); fcr31 = ctx->fcr31; hi = ctx->hi; lo = ctx->lo; df_at = false; df_a1 = false; df_a3 = false; }
+                    runtime->eeCheckpointDue();
                     goto L_11687e8;
                 }
             }
@@ -11483,28 +6225,7 @@ L_1168888:
 // KickParticleGetResourceId (0x1169778-0x11697a0)
 void KickParticleGetResourceId(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1169778u, 0)) { KickParticleGetResourceId_0x1169778(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1114490u, lift_d1::GetSubLinkClass), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A7_CHK(KickParticleGetResourceId, a2_2, a2_4); A7_IN(93); const uint64_t a2_r = typed::KickParticleGetResourceId(rdram, runtime, a2_2, a2_4); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1169788u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1114490u;
-        if (!PS2_CALL_GUEST_NOCHK(0x1114490u, lift_d1::GetSubLinkClass, 0x1169788u, 0x1169780u, DirectCall, "JAL")) { return; }
-    }
-    v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31);
-    v1 = READ32_B(v0, 16);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    v0 = READ32(v1);
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); A7_IN(93); const uint64_t a2_r = typed::KickParticleGetResourceId(rdram, runtime, a2_2, a2_4); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // manager_sub_011697E8 (0x11697e8-0x1169800)
@@ -11526,7 +6247,6 @@ void manager_sub_011697E8(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime
 // initLoadObjEditWork (0x1169b70-0x1169bd0)
 void initLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1169B70u, 0)) { initLoadObjEditWork_0x1169b70(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     sp = sp - 0x20u;
@@ -11576,7 +6296,6 @@ void initLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // delLoadObjEditWork (0x1169bd0-0x1169bf0)
 void delLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1169BD0u, 0)) { delLoadObjEditWork_0x1169bd0(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a2 = Ps2GprU64(ctx, 6);
     sp = sp - 0x10u;
@@ -11603,7 +6322,6 @@ void delLoadObjEditWork(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // loadPathData (0x1169c98-0x1169cf8)
 void loadPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1169C98u, 0)) { loadPathData_0x1169c98(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     sp = sp - 0x20u;
@@ -11653,7 +6371,6 @@ void loadPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // delPathData (0x1169cf8-0x1169d18)
 void delPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1169CF8u, 0)) { delPathData_0x1169cf8(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a2 = Ps2GprU64(ctx, 6);
     sp = sp - 0x10u;
@@ -11680,254 +6397,60 @@ void delPathData(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // getPointDataHeader (0x1169d18-0x1169d30)
 void getPointDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getPointDataHeader, a2_4); const uint64_t a2_r = typed::getPointDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 8))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getPointDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getLineDataHeader (0x1169d30-0x1169d48)
 void getLineDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getLineDataHeader, a2_4); const uint64_t a2_r = typed::getLineDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 12))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getLineDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getRootDataHeader (0x1169e20-0x1169e38)
 void getRootDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getRootDataHeader, a2_4); const uint64_t a2_r = typed::getRootDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getRootDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getGoalDataHeader (0x1169e38-0x1169e50)
 void getGoalDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getGoalDataHeader, a2_4); const uint64_t a2_r = typed::getGoalDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 20))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getGoalDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getSubDataHeader (0x1169e50-0x1169e68)
 void getSubDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getSubDataHeader, a2_4); const uint64_t a2_r = typed::getSubDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 24))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getSubDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getInterestDataHeader (0x1169fd8-0x1169ff0)
 void getInterestDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getInterestDataHeader, a2_4); const uint64_t a2_r = typed::getInterestDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 32))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getInterestDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getDeadDataHeader (0x116a028-0x116a040)
 void getDeadDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getDeadDataHeader, a2_4); const uint64_t a2_r = typed::getDeadDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 36))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getDeadDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getLayoutDataHeader (0x116a080-0x116a098)
 void getLayoutDataHeader(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(getLayoutDataHeader, a2_4); const uint64_t a2_r = typed::getLayoutDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    (v0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)v0, 40))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, v1))));
-    v1 = v1 ^ 0u;
-    {
-        const uint32_t target = ra;
-        if (sx64(v1) == 0) do { const __m128i _v = (_mm_setzero_si128()); ctx->r[2] = _v; std::memcpy(&v0, &_v, 8); } while (0);
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_r = typed::getLayoutDataHeader(rdram, runtime, a2_4); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // rintf (0x116ad80-0x116ae80)
 void rintf(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const float a2_f12 = ctx->f[12]; A3_CHK(rintf, a2_f12); uint64_t a3_xo[7] = {(uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9)}; const a1::RetVF a2_r = typed::rintf(rdram, runtime, a2_f12, a3_xo); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 4, a3_xo[1]); Ps2SetGpr64(ctx, 5, a3_xo[2]); Ps2SetGpr64(ctx, 6, a3_xo[3]); Ps2SetGpr64(ctx, 7, a3_xo[4]); Ps2SetGpr64(ctx, 8, a3_xo[5]); Ps2SetGpr64(ctx, 9, a3_xo[6]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t at = Ps2GprU32(ctx, 1), a1 = Ps2GprU32(ctx, 5), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12];
-    bool df_at = false;
-    { uint32_t bits; std::memcpy(&bits, &f12, sizeof(bits)); (v0 = (uint64_t)((int64_t)(int32_t)(bits))); }
-    sp = sp - 0x10u;
-    (a2 = (uint64_t)((uint64_t)RC_U64X(v0) + (uint64_t)0ULL));
-    (t0 = (uint32_t)((int32_t)((int32_t)SRL32((uint32_t)a2, 31))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)127 << 16))));
-    t1 = 0x7FFF0000u;
-    (a0 = (uint64_t)(RC_U64X(a0) | (uint64_t)(uint16_t)65535));
-    t1 = t1 | 0xFFFFu;
-    (v0 = (uint64_t)(RC_U64X(a2) & sx64(t1)));
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 23))));
-    (a3 = (uint64_t)(((uint64_t)RC_U64X(a0) < (uint64_t)RC_U64X(v0)) ? 1 : 0));
-    (a1 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)v1, 4294967169))));
-    (v0 = (uint64_t)(((int64_t)(int64_t)sx64(a1) < (int64_t)(int32_t)23) ? 1 : 0));
-    {
-        const bool c = (int64_t)v0 == 0;
-        f0 = FPU_MOV_S(f12);
-        if (!c) {
-            if ((int64_t)a3 != 0) {
-                {
-                    const bool c = (int32_t)a1 >= 0;
-                    (v1 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)a0, a1 & 0x1F))));
-                    if (!c) {
-                        (v0 = (uint64_t)(RC_U64X(a2) & RC_U64X(a0)));
-                        (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)64 << 16))));
-                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SUB32(0u, (uint32_t)v0))));
-                        a1 = 0xFFF00000u;
-                        (v0 = (uint64_t)(RC_U64X(v0) | RC_U64X(v1)));
-                        (a2 = (uint64_t)(RC_U64X(a2) & sx64(a1)));
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v0, 9))));
-                        (v0 = (uint64_t)(RC_U64X(v0) & RC_U64X(a0)));
-                        (a2 = (uint64_t)(RC_U64X(a2) | RC_U64X(v0)));
-                        { uint32_t bits = (uint32_t)a2; std::memcpy(&f12, &bits, sizeof(bits)); }
-                        (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(t0, 2))));
-                        at = 0x1190000u; df_at = true;
-                        (at = (uint32_t)((int32_t)((int32_t)ADD32(at, (uint32_t)v1)))); df_at = true;
-                        f1 = lift_d1::flt(READ32_B(at, 27488));
-                        f0 = FPU_ADD_S(f1, f12);
-                        WRITE32(sp, lift_d1::bits(f0));
-                        f0 = FPU_SUB_S(f0, f1);
-                        WRITE32_B(sp, 4, lift_d1::bits(f0));
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(sp, 4))));
-                        (v1 = (uint64_t)(RC_U64X(v0) & sx64(t1)));
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(t0, 31))));
-                        (v1 = (uint64_t)(RC_U64X(v1) | RC_U64X(v0)));
-                        { uint32_t bits = (uint32_t)v1; std::memcpy(&f0, &bits, sizeof(bits)); }
-                        goto L_116ae78;
-                    }
-                }
-                (v0 = (uint64_t)(RC_U64X(a2) & RC_U64X(v1)));
-                (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)SRL32((uint32_t)v1, 1))));
-                {
-                    const bool c = (int64_t)v0 == 0;
-                    (a0 = (uint64_t)(RC_U64X(a2) & RC_U64X(v1)));
-                    if (!c) {
-                        {
-                            const bool c = (int64_t)a0 == 0;
-                            (v1 = (uint64_t)(~(0ULL | RC_U64X(v1))));
-                            if (!c) {
-                                (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)16 << 16))));
-                                (v1 = (uint64_t)(RC_U64X(a2) & v1));
-                                (v0 = (uint64_t)((int64_t)(int32_t)(SRA32((int32_t)v0, a1 & 0x1F))));
-                                (a2 = (uint64_t)(v1 | RC_U64X(v0)));
-                            }
-                        }
-                        { uint32_t bits = (uint32_t)a2; std::memcpy(&f12, &bits, sizeof(bits)); }
-                        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)SLL32(t0, 2))));
-                        at = 0x1190000u; df_at = true;
-                        (at = (uint32_t)((int32_t)((int32_t)ADD32(at, (uint32_t)v0)))); df_at = true;
-                        f1 = lift_d1::flt(READ32_B(at, 27488));
-                        f0 = FPU_ADD_S(f1, f12);
-                        WRITE32(sp, lift_d1::bits(f0));
-                        f0 = FPU_SUB_S(f0, f1);
-                    }
-                }
-            }
-        }
-    }
-L_116ae78:
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, sx64(a1)); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, sx64(t0)); Ps2SetGpr64(ctx, 9, sx64(t1));
-        ctx->pc = target;
-        return;
-    }
+    { const float a2_f12 = ctx->f[12]; uint64_t a3_xo[7] = {(uint64_t)a1_bits(ctx->f[12]), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9)}; const a1::RetVF a2_r = typed::rintf(rdram, runtime, a2_f12, a3_xo); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 4, a3_xo[1]); Ps2SetGpr64(ctx, 5, a3_xo[2]); Ps2SetGpr64(ctx, 6, a3_xo[3]); Ps2SetGpr64(ctx, 7, a3_xo[4]); Ps2SetGpr64(ctx, 8, a3_xo[5]); Ps2SetGpr64(ctx, 9, a3_xo[6]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // ResetCharacterObj (0x1339e68-0x133a048)
 void ResetCharacterObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1339E68u, 0)) { ResetCharacterObj_0x1339e68(rdram, ctx, runtime); return; }
     uint32_t v1 = Ps2GprU32(ctx, 3), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     float f12 = ctx->f[12];
@@ -12225,7 +6748,6 @@ L_1339f6c:
 // DebugControl (0x1340ee8-0x1340fc0)
 void DebugControl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1340EE8u, 0)) { DebugControl_0x1340ee8(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     float f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f20 = ctx->f[20], f21 = ctx->f[21];
@@ -12318,7 +6840,6 @@ void DebugControl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // DebugSetObjectGeometry (0x13411d8-0x1341310)
 void DebugSetObjectGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13411D8u, 0)) { DebugSetObjectGeometry_0x13411d8(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), a3 = Ps2GprU32(ctx, 7), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     float f12 = ctx->f[12], f13 = ctx->f[13];
@@ -12505,7 +7026,6 @@ L_13412d0:
 // DebugFindPlayer (0x13415b8-0x1341650)
 void DebugFindPlayer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13415B8u, 0)) { DebugFindPlayer_0x13415b8(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19);
     sp = sp - 0x30u;
@@ -12554,7 +7074,7 @@ L_13415fc:
             const bool c = (int64_t)v0 != (int64_t)s2;
             (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
             if (c) {
-                if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); ctx->pc = 0x13415F0u; if (runtime->eeCheckpointSlow()) return; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); s3 = Ps2GprU64(ctx, 19); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); }
+                runtime->eeCheckpointDue();
                 goto L_13415f0;
             }
         }
@@ -12593,7 +7113,6 @@ L_13415fc:
 // ResetObject (0x1341728-0x1341758)
 void ResetObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1341728u, 0)) { ResetObject_0x1341728(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x10u;
@@ -12631,7 +7150,6 @@ void ResetObject(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // GAMEUTIL_get_boss_interest_position (0x1341ee8-0x13420e8)
 void GAMEUTIL_get_boss_interest_position(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1341EE8u, 0)) { GAMEUTIL_get_boss_interest_position_0x1341ee8(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), s4 = Ps2GprU64(ctx, 20), s5 = Ps2GprU64(ctx, 21), sp = Ps2GprU64(ctx, 29);
     float f0 = ctx->f[0], f1 = ctx->f[1];
@@ -12930,278 +7448,54 @@ L_13420c8:
 // GAMEUTIL_get_sight_on_reverse_cntrlLR_bool (0x1342b40-0x1342b50)
 void GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(GAMEUTIL_get_sight_on_reverse_cntrlLR_bool); const uint32_t a1_r = typed::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1460000u;
-    v0 = READ32_B(v1, 22032);
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::GAMEUTIL_get_sight_on_reverse_cntrlLR_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_get_sight_on_reverse_cntrlUD_bool (0x1342b70-0x1342b80)
 void GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(GAMEUTIL_get_sight_on_reverse_cntrlUD_bool); const uint32_t a1_r = typed::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), ra = Ps2GprU32(ctx, 31);
-    v1 = 0x1460000u;
-    v0 = READ32_B(v1, 22036);
-    {
-        const uint32_t target = ra;
-        v0 = 0u < v0 ? 1u : 0u;
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::GAMEUTIL_get_sight_on_reverse_cntrlUD_bool(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_get_sight_on_angle_vel_ratio_float (0x1342ba0-0x1342c50)
 void GAMEUTIL_get_sight_on_angle_vel_ratio_float(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1342BA0u, 0)) { GAMEUTIL_get_sight_on_angle_vel_ratio_float_0x1342ba0(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x10836C0u, lift_d1::GAMEUTIL_get_dist_ratio) && A5_HOLDS(0x1083828u, lift_d1::GAMEUTIL_get_interp_value) && A5_JAL(0x1342BE0u, 0x10836C0u) && A5_JAL(0x1342BF8u, 0x1083828u) && A5_JAL(0x1342C20u, 0x10836C0u) && A5_JAL(0x1342C38u, 0x1083828u), 1)) { A5_CHK(GAMEUTIL_get_sight_on_angle_vel_ratio_float); uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[14])}; A5_IN(110); const a1::RetVF a2_r = typed::GAMEUTIL_get_sight_on_angle_vel_ratio_float(rdram, runtime, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[13] = a1_flt((uint32_t)a3_xo[0]); ctx->f[14] = a1_flt((uint32_t)a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14];
-    bool df_at = false, df_v0 = false, df_v1 = false, df_sp = false;
-    v0 = 0x1460000u; df_v0 = true;
-    sp = sp - 0x10u; df_sp = true;
-    v0 = READ32_B(v0, 22040); df_v0 = true;
-    v1 = 8u; df_v1 = true;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    at = 0x3F800000u; df_at = true;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    {
-        const bool c = v0 == v1;
-        (a0 = (uint64_t)(((int64_t)(int64_t)sx64(v0) < (int64_t)(int32_t)8) ? 1 : 0));
-        if (!c) {
-            if ((int64_t)a0 != 0) {
-                { uint32_t bits = v0; std::memcpy(&f12, &bits, sizeof(bits)); }
-                { int32_t tmp; std::memcpy(&tmp, &f12, sizeof(tmp)); f12 = FPU_CVT_S_W(tmp); }
-                at = 0x41000000u; df_at = true;
-                { uint32_t bits = at; std::memcpy(&f14, &bits, sizeof(bits)); }
-                { uint32_t bits = 0u; std::memcpy(&f13, &bits, sizeof(bits)); }
-                {
-                    const uint32_t jumpTarget = 0x0u | ((READ32(0x1342BE0u) & 0x3FFFFFFu) << 2);
-                    ra = 0x1342BE8u;
-                    ctx->f[0] = f0; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                    ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_get_dist_ratio, 0x1342BE8u, 0x1342BE0u, IndirectCall, "JALR")) { return; }
-                }
-                f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_at = false; df_v0 = false; df_v1 = false; df_sp = false;
-                at = 0x3F800000u; df_at = true;
-                { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-                at = 0x3F000000u; df_at = true;
-                { uint32_t bits = at; std::memcpy(&f13, &bits, sizeof(bits)); }
-                {
-                    const uint32_t jumpTarget = 0x0u | ((READ32(0x1342BF8u) & 0x3FFFFFFu) << 2);
-                    ra = 0x1342C00u;
-                    f14 = FPU_MOV_S(f0);
-                    ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 31, sx64(ra));
-                    ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_get_interp_value, 0x1342C00u, 0x1342BF8u, IndirectCall, "JALR")) { return; }
-                }
-                f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_at = false; df_v0 = false; df_v1 = false; df_sp = false;
-                { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-                goto L_1342c44;
-            }
-            { uint32_t bits = v0; std::memcpy(&f12, &bits, sizeof(bits)); }
-            { int32_t tmp; std::memcpy(&tmp, &f12, sizeof(tmp)); f12 = FPU_CVT_S_W(tmp); }
-            at = 0x41000000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f13, &bits, sizeof(bits)); }
-            at = 0x41700000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f14, &bits, sizeof(bits)); }
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x1342C20u) & 0x3FFFFFFu) << 2);
-                ra = 0x1342C28u;
-                ctx->f[0] = f0; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_get_dist_ratio, 0x1342C28u, 0x1342C20u, IndirectCall, "JALR")) { return; }
-            }
-            f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_at = false; df_v0 = false; df_v1 = false; df_sp = false;
-            at = 0x40000000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f12, &bits, sizeof(bits)); }
-            at = 0x3F800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f13, &bits, sizeof(bits)); }
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x1342C38u) & 0x3FFFFFFu) << 2);
-                ra = 0x1342C40u;
-                f14 = FPU_MOV_S(f0);
-                ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_get_interp_value, 0x1342C40u, 0x1342C38u, IndirectCall, "JALR")) { return; }
-            }
-            f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; at = Ps2GprU32(ctx, 1); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_at = false; df_v0 = false; df_v1 = false; df_sp = false;
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-L_1342c44:
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        ctx->f[0] = f0; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    { uint64_t a3_xo[2] = {(uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[14])}; A5_IN(110); const a1::RetVF a2_r = typed::GAMEUTIL_get_sight_on_angle_vel_ratio_float(rdram, runtime, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[13] = a1_flt((uint32_t)a3_xo[0]); ctx->f[14] = a1_flt((uint32_t)a3_xo[1]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GAMEUTIL_is_horse_obj (0x1343770-0x13437b8)
 void GAMEUTIL_is_horse_obj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1343770u, 0)) { GAMEUTIL_is_horse_obj_0x1343770(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A6_GO() && A6_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A5_JAL(0x134377Cu, 0x10C0A70u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A6_CHK(GAMEUTIL_is_horse_obj, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A6_IN(872); const uint64_t a2_r = typed::GAMEUTIL_is_horse_obj(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a6
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
-    bool df_sp = false;
-    sp = sp - 0x10u; df_sp = true;
-    {
-        const bool c = (int64_t)a0 == 0;
-        WRITE64(sp, Ps2GprU64(ctx, 31));
-        if (!c) {
-            {
-                const uint32_t jumpTarget = 0x0u | ((READ32(0x134377Cu) & 0x3FFFFFFu) << 2);
-                ra = 0x1343784u;
-                if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-                ctx->pc = jumpTarget;
-                if (!PS2_CALL_GUEST_KNOWN(jumpTarget, GetCharacterClass_0x10c0a70, 0x1343784u, 0x134377Cu, IndirectCall, "JALR")) { return; }
-            }
-            v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
-            if ((int64_t)v0 != 0) {
-                (v0 = (uint64_t)((int64_t)(int32_t)((int16_t)READ16_B((uint32_t)v0, 880))));
-                goto L_13437a0;
-            }
-        }
-    }
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)65520 << 16))));
-    (v0 = (uint64_t)(RC_U64X(v0) | (uint64_t)(uint16_t)48576));
-L_13437a0:
-    (v0 = (uint64_t)(RC_U64X(v0) ^ (uint64_t)(uint16_t)3));
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    (v0 = (uint64_t)(((uint64_t)RC_U64X(v0) < (uint64_t)(int64_t)(int32_t)1) ? 1 : 0));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u; df_sp = true;
-        Ps2SetGpr64(ctx, 2, v0); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A6_IN(872); const uint64_t a2_r = typed::GAMEUTIL_is_horse_obj(rdram, runtime, a2_2, a2_4, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a4_h2, a4_h5); A6_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GAMEUTIL_constructor_move_angle (0x1343c58-0x1343cd0)
 void GAMEUTIL_constructor_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1343C58u, 0)) { GAMEUTIL_constructor_move_angle_0x1343c58(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A2_GO() && A2_SLOT(0x1343CD0u, lift_d1::GAMEUTIL_reset_move_angle), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A2_CHK(GAMEUTIL_constructor_move_angle, a2_4); const float a2_r = typed::GAMEUTIL_constructor_move_angle(rdram, runtime, a2_4); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t at = Ps2GprU32(ctx, 1), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4];
-    sp = sp - 0x10u;
-    WRITE64_B(sp, 0, s0);
-    WRITE64_B(sp, 8, Ps2GprU64(ctx, 31));
-    {
-        ra = 0x1343C6Cu;
-        (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = 0x1343CD0u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343CD0u), lift_d1::GAMEUTIL_reset_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1343C6Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1343C6Cu); A1_CHK(GAMEUTIL_reset_move_angle, a0); (void)PS2_N4_ENTER(); typed::GAMEUTIL_reset_move_angle(rdram, runtime, a0); ctx->pc = 0x1343C6Cu; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1343CD0u), lift_d1::GAMEUTIL_reset_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1343C6Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1343C6Cu); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::GAMEUTIL_reset_move_angle_n4(rdram, ctx, runtime, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1343C6Cu), 0)) { if (!runtime->noCheckFinish(ctx, 0x1343CD0u, 0x1343C6Cu, n4_s)) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); } else { PS2_N4_COUNT(); PS2_N4_KEEP(f0, ctx->f[0], 0x1343C6Cu); PS2_N4_KEEP(f1, ctx->f[1], 0x1343C6Cu); PS2_N4_KEEP(f2, ctx->f[2], 0x1343C6Cu); PS2_N4_KEEP(f3, ctx->f[3], 0x1343C6Cu); PS2_N4_KEEP(f4, ctx->f[4], 0x1343C6Cu); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1343C6Cu); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1343C6Cu); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1343C6Cu); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1343C6Cu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1343C6Cu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1343CD0u, lift_d1::GAMEUTIL_reset_move_angle, 0x1343C6Cu, 0x1343C64u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f2 = ctx->f[2]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); } // n4
-    }
-    // n4: read back in the call's block above
-    at = 0x3F5F0000u;
-    at = at | 0x66F2u;
-    { uint32_t bits = at; std::memcpy(&f4, &bits, sizeof(bits)); }
-    at = 0x3F860000u;
-    at = at | 0xA91u;
-    { uint32_t bits = at; std::memcpy(&f1, &bits, sizeof(bits)); }
-    at = 0x3F4C0000u;
-    at = at | 0xCCCCu;
-    { uint32_t bits = at; std::memcpy(&f2, &bits, sizeof(bits)); }
-    at = 0x3FDF0000u;
-    at = at | 0x66F2u;
-    { uint32_t bits = at; std::memcpy(&f3, &bits, sizeof(bits)); }
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-    { float f = f1; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 8, bits); }
-    { float f = f0; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 24, bits); }
-    { float f = f4; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 12, bits); }
-    { float f = f2; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 16, bits); }
-    { float f = f3; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 20, bits); }
-    { float f = f4; uint32_t bits; std::memcpy(&bits, &f, sizeof(bits)); WRITE32_B((uint32_t)s0, 4, bits); }
-    { const uint64_t v = READ64_B(sp, 8); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const float a2_r = typed::GAMEUTIL_constructor_move_angle(rdram, runtime, a2_4); ctx->f[0] = a2_r; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GAMEUTIL_reset_move_angle (0x1343cd0-0x1343cd8)
 void GAMEUTIL_reset_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(GAMEUTIL_reset_move_angle, a1_4); typed::GAMEUTIL_reset_move_angle(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32(a0, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::GAMEUTIL_reset_move_angle(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_set_parameter_move_angle (0x1343cd8-0x1343d18)
 void GAMEUTIL_set_parameter_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const float a1_f16 = ctx->f[16]; const float a1_f17 = ctx->f[17]; A1_CHK(GAMEUTIL_set_parameter_move_angle, a1_4, a1_f12, a1_f13, a1_f14, a1_f15, a1_f16, a1_f17); const float a1_r = typed::GAMEUTIL_set_parameter_move_angle(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15, a1_f16, a1_f17); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f17 = ctx->f[17];
-    at = 0x3C8E0000u;
-    at = at | 0xFA35u;
-    f0 = lift_d1::flt(at);
-    WRITE32_B(a0, 16, lift_d1::bits(f15));
-    f17 = FPU_MUL_S(f17, f0);
-    f12 = FPU_MUL_S(f12, f0);
-    f13 = FPU_MUL_S(f13, f0);
-    f14 = FPU_MUL_S(f14, f0);
-    f16 = FPU_MUL_S(f16, f0);
-    WRITE32_B(a0, 24, lift_d1::bits(f17));
-    WRITE32_B(a0, 4, lift_d1::bits(f12));
-    WRITE32_B(a0, 8, lift_d1::bits(f13));
-    WRITE32_B(a0, 12, lift_d1::bits(f14));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(a0, 20, lift_d1::bits(f16));
-        ctx->f[0] = f0; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; ctx->f[16] = f16; ctx->f[17] = f17; Ps2SetGpr64(ctx, 1, sx64(at));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_f12 = ctx->f[12]; const float a1_f13 = ctx->f[13]; const float a1_f14 = ctx->f[14]; const float a1_f15 = ctx->f[15]; const float a1_f16 = ctx->f[16]; const float a1_f17 = ctx->f[17]; const float a1_r = typed::GAMEUTIL_set_parameter_move_angle(rdram, runtime, a1_4, a1_f12, a1_f13, a1_f14, a1_f15, a1_f16, a1_f17); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_begin_move_angle (0x1343d18-0x1343d20)
 void GAMEUTIL_begin_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(GAMEUTIL_begin_move_angle, a1_4); typed::GAMEUTIL_begin_move_angle(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        WRITE32(a0, 0u);
-        
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); typed::GAMEUTIL_begin_move_angle(rdram, runtime, a1_4); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_update_and_get_move_angle (0x1343d20-0x1343e10)
 void GAMEUTIL_update_and_get_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1343D20u, 0)) { GAMEUTIL_update_and_get_move_angle_0x1343d20(rdram, ctx, runtime); return; }
     uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
@@ -13308,63 +7602,19 @@ L_1343dec:
 // GAMEUTIL_get_cur_velocity_move_angle (0x1343e10-0x1343e18)
 void GAMEUTIL_get_cur_velocity_move_angle(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(GAMEUTIL_get_cur_velocity_move_angle, a1_4); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0];
-    {
-        const uint32_t target = ra;
-        f0 = lift_d1::flt(READ32(a0));
-        ctx->f[0] = f0;
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a1_4); ctx->f[0] = a1_r; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // GAMEUTIL_doit_look_at_vs_offset (0x1343f90-0x1343fe0)
 void GAMEUTIL_doit_look_at_vs_offset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1343F90u, 0)) { GAMEUTIL_doit_look_at_vs_offset_0x1343f90(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A9_GO() && A9_HOLDS(0x1BE388u, ::decomp_libm::acosExact) && A9_HOLDS(0x1BEB30u, lift_d1::iosGetExceptAxisVector) && A9_HOLDS(0x107F3B0u, lift_d1::GAMEUTIL_get_local_directionZ) && A9_HOLDS(0x107FF08u, lift_d1::GAMEUTIL_check_and_get_normalize_vector) && A9_HOLDS(0x10832A8u, lift_d1::GAMEUTIL_doit_interp_ratio_cntrl) && A9_HOLDS(0x10836C0u, lift_d1::GAMEUTIL_get_dist_ratio) && A9_HOLDS(0x1083828u, lift_d1::GAMEUTIL_get_interp_value) && A9_HOLDS(0x10842E8u, lift_d1::GAMEUTIL_get_interp_ratio_interp_ratio_cntrl) && A9_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A9_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A9_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A9_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A9_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A9_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A9_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class) && A9_HOLDS(0x13420E8u, lift_d1::GAMEUTIL_doit_look_at_vs_offset_vec) && A5_JAL(0x1342140u, 0x1BEB30u) && A5_JAL(0x1342154u, 0x1BEB30u) && A5_JAL(0x1342164u, 0x107FF08u) && A5_JAL(0x1342184u, 0x107FF08u) && A5_JAL(0x13421BCu, 0x1BE388u) && A5_JAL(0x134220Cu, 0x1083828u) && A5_JAL(0x13422F0u, 0x10832A8u) && A5_JAL(0x1342304u, 0x10832A8u) && A5_JAL(0x1342310u, 0x10842E8u) && A5_JAL(0x1342330u, 0x107F3B0u) && A5_JAL(0x134238Cu, 0x107FF08u) && A5_JAL(0x1342424u, 0x1BE388u) && A5_JAL(0x1342464u, 0x10836C0u) && A5_JAL(0x1342470u, 0x10842E8u) && A5_JAL(0x1342484u, 0x1083828u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint64_t a2_9 = Ps2GprU64(ctx, 9); const uint64_t a2_10 = Ps2GprU64(ctx, 10); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; A9_CHK(GAMEUTIL_doit_look_at_vs_offset, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_29, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf4 = ctx->vu0_vf[4]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A9_IN(154); const a1::RetVF a2_r = typed::GAMEUTIL_doit_look_at_vs_offset(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_29, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a4_vf0, a4_vf4, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vacc, a4_vq, a4_vstat, a4_h2, a4_h5); A9_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[4] = a4_vf4; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a9
-    uint32_t sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10);
-    __m128 vf5 = ctx->vu0_vf[5], vf6 = ctx->vu0_vf[6];
-    sp = sp - 0x30u;
-    (v0 = (uint64_t)((uint64_t)t0 + (uint64_t)0ULL));
-    WRITE64_B(sp, 32, Ps2GprU64(ctx, 31));
-    vf5 = _mm_castsi128_ps(READ128(ADD32((uint32_t)a3, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32((uint32_t)a1, 0)));
-    { __m128 res = PS2_VSUB(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32(sp, 0), _mm_castps_si128(vf5));
-    (t0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(sp, 16))));
-    vf5 = _mm_castsi128_ps(READ128(ADD32((uint32_t)t1, 0)));
-    vf6 = _mm_castsi128_ps(READ128(ADD32((uint32_t)a1, 0)));
-    { __m128 res = PS2_VSUB(vf5, vf6); __m128i mask = _mm_set_epi32(0, -1, -1, -1); vf5 = PS2_VBLEND(vf5, res, _mm_castsi128_ps(mask)); }
-    WRITE128(ADD32((uint32_t)t0, 0), _mm_castps_si128(vf5));
-    (a1 = (uint64_t)((uint64_t)a2 + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)sx64(sp) + (uint64_t)0ULL));
-    (a3 = (uint64_t)((uint64_t)v0 + (uint64_t)0ULL));
-    {
-        ra = 0x1343FD4u;
-        (t1 = (uint64_t)((uint64_t)t2 + (uint64_t)0ULL));
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3); Ps2SetGpr64(ctx, 8, t0); Ps2SetGpr64(ctx, 9, t1); ctx->vu0_vf[5] = vf5; ctx->vu0_vf[6] = vf6;
-        ctx->pc = 0x13420E8u;
-        if (!PS2_CALL_GUEST_KNOWN(0x13420E8u, lift_d1::GAMEUTIL_doit_look_at_vs_offset_vec, 0x1343FD4u, 0x1343FCCu, DirectCall, "JAL")) { return; }
-    }
-    t2 = Ps2GprU64(ctx, 10); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); vf5 = ctx->vu0_vf[5]; vf6 = ctx->vu0_vf[6];
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x30u;
-        Ps2SetGpr64(ctx, 29, sx64(sp));
-        ctx->pc = target;
-        return;
-    }
+    if (PS2_EXPECT(A9_GO() && A9_HOLDS(0x1BE388u, ::decomp_libm::acosExact) && A9_HOLDS(0x1BEB30u, lift_d1::iosGetExceptAxisVector) && A9_HOLDS(0x107F3B0u, lift_d1::GAMEUTIL_get_local_directionZ) && A9_HOLDS(0x107FF08u, lift_d1::GAMEUTIL_check_and_get_normalize_vector) && A9_HOLDS(0x10832A8u, lift_d1::GAMEUTIL_doit_interp_ratio_cntrl) && A9_HOLDS(0x10836C0u, lift_d1::GAMEUTIL_get_dist_ratio) && A9_HOLDS(0x1083828u, lift_d1::GAMEUTIL_get_interp_value) && A9_HOLDS(0x10842E8u, lift_d1::GAMEUTIL_get_interp_ratio_interp_ratio_cntrl) && A9_HOLDS(0x10C0A70u, ::decomp_characlass::getCharacterClass) && A9_HOLDS(0x10F1A20u, lift_d1::GetLayoutClass) && A9_HOLDS(0x10F93F0u, ::a6ad::GetLightClass) && A9_HOLDS(0x110A838u, lift_d1::GetScriptAnimationClass) && A9_HOLDS(0x110D058u, ::decomp_scriptvm3::getScriptLayoutClass) && A9_HOLDS(0x1162E08u, lift_d1::dynamic_cast_to_camera_obj) && A9_HOLDS(0x1162F08u, lift_d1::get_camera_obj_layout_class) && A9_HOLDS(0x13420E8u, lift_d1::GAMEUTIL_doit_look_at_vs_offset_vec) && A5_JAL(0x1342140u, 0x1BEB30u) && A5_JAL(0x1342154u, 0x1BEB30u) && A5_JAL(0x1342164u, 0x107FF08u) && A5_JAL(0x1342184u, 0x107FF08u) && A5_JAL(0x13421BCu, 0x1BE388u) && A5_JAL(0x134220Cu, 0x1083828u) && A5_JAL(0x13422F0u, 0x10832A8u) && A5_JAL(0x1342304u, 0x10832A8u) && A5_JAL(0x1342310u, 0x10842E8u) && A5_JAL(0x1342330u, 0x107F3B0u) && A5_JAL(0x134238Cu, 0x107FF08u) && A5_JAL(0x1342424u, 0x1BE388u) && A5_JAL(0x1342464u, 0x10836C0u) && A5_JAL(0x1342470u, 0x10842E8u) && A5_JAL(0x1342484u, 0x1083828u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_5 = Ps2GprU64(ctx, 5); const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint64_t a2_9 = Ps2GprU64(ctx, 9); const uint64_t a2_10 = Ps2GprU64(ctx, 10); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; const float a2_f23 = ctx->f[23]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf4 = ctx->vu0_vf[4]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vf8 = ctx->vu0_vf[8]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a4_h5 = a4::hi64(ctx->r[5]); A9_IN(154); const a1::RetVF a2_r = typed::GAMEUTIL_doit_look_at_vs_offset(rdram, runtime, a2_4, a2_5, a2_6, a2_7, a2_8, a2_9, a2_10, a2_29, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19, a2_f20, a2_f21, a2_f22, a2_f23, a4_vf0, a4_vf4, a4_vf5, a4_vf6, a4_vf7, a4_vf8, a4_vacc, a4_vq, a4_vstat, a4_h2, a4_h5); A9_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->vu0_vf[4] = a4_vf4; ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_vf[8] = a4_vf8; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->r[2] = a4::mk128(a4_h2, Ps2GprU64(ctx, 2)); A6_BRKS(); ctx->pc = Ps2GprU32(ctx, 31); return; } // a9
+    z1fb::note(runtime); GAMEUTIL_doit_look_at_vs_offset_0x1343f90(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // GAMEUTIL_init_record_info (0x1344410-0x13444a8)
 void GAMEUTIL_init_record_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1344410u, 0)) { GAMEUTIL_init_record_info_0x1344410(rdram, ctx, runtime); return; }
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18), s3 = Ps2GprU64(ctx, 19), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     uint64_t hi = ctx->hi;
     uint64_t lo = ctx->lo;
@@ -13436,96 +7686,42 @@ void GAMEUTIL_init_record_info(uint8_t *rdram, R5900Context *ctx, PS2Runtime *ru
 // GAMEUTIL_get_pre_changed_status_status_manager (0x1344660-0x1344668)
 void GAMEUTIL_get_pre_changed_status_status_manager(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint32_t a1_4 = Ps2GprU32(ctx, 4); A1_CHK(GAMEUTIL_get_pre_changed_status_status_manager, a1_4); const uint32_t a1_r = typed::GAMEUTIL_get_pre_changed_status_status_manager(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), a0 = Ps2GprU32(ctx, 4), ra = Ps2GprU32(ctx, 31);
-    {
-        const uint32_t target = ra;
-        v0 = READ32_B(a0, 8);
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_4 = Ps2GprU32(ctx, 4); const uint32_t a1_r = typed::GAMEUTIL_get_pre_changed_status_status_manager(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getSightOnRevCntrlLR (0x1344668-0x1344678)
 void getSightOnRevCntrlLR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(getSightOnRevCntrlLR); const uint32_t a1_r = typed::getSightOnRevCntrlLR(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x5610u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getSightOnRevCntrlLR(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getSightOnRevCntrlUD (0x1344678-0x1344688)
 void getSightOnRevCntrlUD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(getSightOnRevCntrlUD); const uint32_t a1_r = typed::getSightOnRevCntrlUD(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x5614u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getSightOnRevCntrlUD(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getFreeModeRevControlLR (0x1344698-0x13446a8)
 void getFreeModeRevControlLR(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(getFreeModeRevControlLR); const uint32_t a1_r = typed::getFreeModeRevControlLR(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x561Cu;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getFreeModeRevControlLR(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getFreeModeRevControlUD (0x13446a8-0x13446b8)
 void getFreeModeRevControlUD(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(getFreeModeRevControlUD); const uint32_t a1_r = typed::getFreeModeRevControlUD(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x5620u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getFreeModeRevControlUD(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // getFreeModeRevAngleVelRatio (0x13446b8-0x13446c8)
 void getFreeModeRevAngleVelRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(getFreeModeRevAngleVelRatio); const uint32_t a1_r = typed::getFreeModeRevAngleVelRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x5624u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::getFreeModeRevAngleVelRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_013447C0 (0x13447c0-0x13448c0)
 void gamecore_sub_013447C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13447C0u, 0)) { gamecore_sub_013447C0_0x13447c0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     float f12 = ctx->f[12];
@@ -13600,7 +7796,7 @@ void gamecore_sub_013447C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
         (a0 = (uint64_t)((uint64_t)s1 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x141CD68u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x141CD68u), lift_d1::get_camera_obj)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344854u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344854u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1344854u); A1_CHK(get_camera_obj, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::get_camera_obj(rdram, runtime, a0); ctx->pc = 0x1344854u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x141CD68u), lift_d1::get_camera_obj)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344854u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344854u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1344854u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::get_camera_obj_n4(rdram, ctx, runtime, v0, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1344854u), 0)) { if (!runtime->noCheckFinish(ctx, 0x141CD68u, 0x1344854u, n4_s)) { return; } f12 = ctx->f[12]; at = Ps2GprU32(ctx, 1); t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); v0 = n4_r; PS2_N4_KEEP(f12, ctx->f[12], 0x1344854u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1344854u); PS2_N4_KEEP(t2, Ps2GprU64(ctx, 10), 0x1344854u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1344854u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1344854u); PS2_N4_KEEP(s2, Ps2GprU64(ctx, 18), 0x1344854u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1344854u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1344854u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1344854u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1344854u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1344854u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1344854u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x1344854u); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x1344854u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x141CD68u, lift_d1::get_camera_obj, 0x1344854u, 0x134484Cu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; at = Ps2GprU32(ctx, 1); t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x141CD68u), lift_d1::get_camera_obj)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::get_camera_obj(rdram, runtime, a0); ctx->pc = 0x1344854u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x141CD68u, lift_d1::get_camera_obj, 0x1344854u, 0x134484Cu, DirectCall, "JAL")) { return; } f12 = ctx->f[12]; at = Ps2GprU32(ctx, 1); t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     {
@@ -13672,7 +7868,6 @@ void gamecore_sub_013447C0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // gamecore_sub_01344B28 (0x1344b28-0x1344e00)
 void gamecore_sub_01344B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1344B28u, 0)) { gamecore_sub_01344B28_0x1344b28(rdram, ctx, runtime); return; }
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), t0 = Ps2GprU64(ctx, 8), t1 = Ps2GprU64(ctx, 9), t2 = Ps2GprU64(ctx, 10), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967216))));
     (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
@@ -13968,7 +8163,7 @@ void gamecore_sub_01344B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
         (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
         Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x1431C38u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1431C38u), lift_d1::setBossPathColiGroup)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344DBCu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344DBCu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x1344DBCu); A1_CHK(setBossPathColiGroup, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::setBossPathColiGroup(rdram, runtime, a0); ctx->pc = 0x1344DBCu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1431C38u), lift_d1::setBossPathColiGroup)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344DBCu); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344DBCu); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x1344DBCu); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::setBossPathColiGroup_n4(rdram, ctx, runtime, v0, a0, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x1344DBCu), 0)) { if (!runtime->noCheckFinish(ctx, 0x1431C38u, 0x1344DBCu, n4_s)) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); v0 = n4_r; PS2_N4_KEEP(t2, Ps2GprU64(ctx, 10), 0x1344DBCu); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1344DBCu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1344DBCu); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x1344DBCu); PS2_N4_KEEP(v1, Ps2GprU64(ctx, 3), 0x1344DBCu); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x1344DBCu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1344DBCu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1344DBCu); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1344DBCu); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1344DBCu); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x1344DBCu); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x1344DBCu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1431C38u, lift_d1::setBossPathColiGroup, 0x1344DBCu, 0x1344DB4u, DirectCall, "JAL")) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1431C38u), lift_d1::setBossPathColiGroup)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::setBossPathColiGroup(rdram, runtime, a0); ctx->pc = 0x1344DBCu; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1431C38u, lift_d1::setBossPathColiGroup, 0x1344DBCu, 0x1344DB4u, DirectCall, "JAL")) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     {
@@ -13976,7 +8171,7 @@ void gamecore_sub_01344B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 24))));
         Ps2SetGpr64(ctx, 31, ra); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x1431C48u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1431C48u), lift_d1::setHorsePathColiGroup)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344DC4u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344DC4u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x1344DC4u); A1_CHK(setHorsePathColiGroup, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::setHorsePathColiGroup(rdram, runtime, a0); ctx->pc = 0x1344DC4u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1431C48u), lift_d1::setHorsePathColiGroup)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1344DC4u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1344DC4u); PS2_N4_ARG(uint32_t, ra, Ps2GprU32(ctx, 31), 0x1344DC4u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::setHorsePathColiGroup_n4(rdram, ctx, runtime, v0, a0, ra); if (PS2_EXPECT(!PS2_N4_DONE(0x1344DC4u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1431C48u, 0x1344DC4u, n4_s)) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } else { PS2_N4_COUNT(); v0 = n4_r; PS2_N4_KEEP(t2, Ps2GprU64(ctx, 10), 0x1344DC4u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1344DC4u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1344DC4u); PS2_N4_KEEP(sp, Ps2GprU64(ctx, 29), 0x1344DC4u); PS2_N4_KEEP(v1, Ps2GprU64(ctx, 3), 0x1344DC4u); PS2_N4_KEEP(ra, Ps2GprU64(ctx, 31), 0x1344DC4u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1344DC4u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1344DC4u); PS2_N4_KEEP(a2, Ps2GprU64(ctx, 6), 0x1344DC4u); PS2_N4_KEEP(a3, Ps2GprU64(ctx, 7), 0x1344DC4u); PS2_N4_KEEP(t0, Ps2GprU64(ctx, 8), 0x1344DC4u); PS2_N4_KEEP(t1, Ps2GprU64(ctx, 9), 0x1344DC4u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1431C48u, lift_d1::setHorsePathColiGroup, 0x1344DC4u, 0x1344DBCu, DirectCall, "JAL")) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1431C48u), lift_d1::setHorsePathColiGroup)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::setHorsePathColiGroup(rdram, runtime, a0); ctx->pc = 0x1344DC4u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1431C48u, lift_d1::setHorsePathColiGroup, 0x1344DC4u, 0x1344DBCu, DirectCall, "JAL")) { return; } t2 = Ps2GprU64(ctx, 10); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU64(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU64(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); a3 = Ps2GprU64(ctx, 7); t0 = Ps2GprU64(ctx, 8); t1 = Ps2GprU64(ctx, 9); } // n4
     }
     // n4: read back in the call's block above
     (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)309 << 16))));
@@ -14010,7 +8205,6 @@ void gamecore_sub_01344B28(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // gamecore_sub_01345268 (0x1345268-0x1345298)
 void gamecore_sub_01345268(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1345268u, 0)) { gamecore_sub_01345268_0x1345268(rdram, ctx, runtime); return; }
     uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2);
     bool df_a0 = false, df_sp = false;
@@ -14032,7 +8226,7 @@ L_1345270:
                 ra = 0x1345288u;
                 Ps2SetGpr64(ctx, 31, sx64(ra)); if (df_a0) Ps2SetGpr64(ctx, 4, sx64(a0));
                 ctx->pc = 0x1343B28u;
-                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343B28u), lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1345288u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1345288u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1345288u); A1_CHK(GAMEUTIL_set_auto_get_flag_boss_interest_position, a0); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::GAMEUTIL_set_auto_get_flag_boss_interest_position(rdram, runtime, a0); ctx->pc = 0x1345288u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_a0 = false; df_sp = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1343B28u), lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position)) { PS2_N4_ARG(uint32_t, v0, Ps2GprU32(ctx, 2), 0x1345288u); PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1345288u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1345288u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position_n4(rdram, ctx, runtime, v0, a0, sx64(ra)); if (PS2_EXPECT(!PS2_N4_DONE(0x1345288u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1343B28u, 0x1345288u, n4_s)) { return; } v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false; } else { PS2_N4_COUNT(); v0 = n4_r; df_a0 = false; df_sp = false; PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1345288u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1345288u); PS2_N4_KEEP(a0, Ps2GprU32(ctx, 4), 0x1345288u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1343B28u, lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position, 0x1345288u, 0x1345280u, DirectCall, "JAL")) { return; } v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false; } // n4
+                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343B28u), lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::GAMEUTIL_set_auto_get_flag_boss_interest_position(rdram, runtime, a0); ctx->pc = 0x1345288u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); v0 = sx64(a1_r); df_a0 = false; df_sp = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1343B28u, lift_d1::GAMEUTIL_set_auto_get_flag_boss_interest_position, 0x1345288u, 0x1345280u, DirectCall, "JAL")) { return; } v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false; } // n4
             }
             // n4: read back in the call's block above
         }
@@ -14044,7 +8238,7 @@ L_1345270:
         if (!PS2_CALL_GUEST_KNOWN(0x13CF9A8u, scrRun_0x13cf9a8, 0x1345290u, 0x1345288u, DirectCall, "JAL")) { return; }
     }
     v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false;
-    if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) {  ctx->pc = 0x1345270u; if (runtime->eeCheckpointSlow()) return; v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); df_a0 = false; df_sp = false; }
+    runtime->eeCheckpointDue();
     goto L_1345270;
 }
 
@@ -14077,7 +8271,6 @@ void initgcchartest(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // gamecore_sub_013457F0 (0x13457f0-0x13458a0)
 void gamecore_sub_013457F0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13457F0u, 0)) { gamecore_sub_013457F0_0x13457f0(rdram, ctx, runtime); return; }
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     float f0 = ctx->f[0];
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
@@ -14169,7 +8362,6 @@ L_1345838:
 // gamecore_sub_01345A08 (0x1345a08-0x1345b70)
 void gamecore_sub_01345A08(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1345A08u, 0)) { gamecore_sub_01345A08_0x1345a08(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17), s2 = Ps2GprU64(ctx, 18);
     float f0 = ctx->f[0];
@@ -14198,7 +8390,7 @@ L_1345a30:
         const bool c = (int32_t)s1 >= 0;
         (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1345A30u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_1345a30;
         }
     }
@@ -14225,7 +8417,7 @@ L_1345a60:
         const bool c = (int32_t)s1 >= 0;
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)a0, 16))));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 17, s1); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1345A60u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_1345a60;
         }
     }
@@ -14331,7 +8523,7 @@ L_1345b00:
         const bool c = (int32_t)s1 >= 0;
         (a0 = (uint64_t)((uint64_t)s2 + (uint64_t)0ULL));
         if (c) {
-            if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1345B00u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false; }
+            runtime->eeCheckpointDue();
             goto L_1345b00;
         }
     }
@@ -14352,7 +8544,7 @@ L_1345b28:
     f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false;
     if ((int32_t)s1 >= 0) {
         (a0 = (uint64_t)((uint64_t)s0 + (uint64_t)0ULL));
-        if (__builtin_expect(!runtime->m_eeClock.charge(32u), 0)) { Ps2SetGpr64(ctx, 4, a0); ctx->pc = 0x1345B28u; if (runtime->eeCheckpointSlow()) return; f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); s2 = Ps2GprU64(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); df_sp = false; }
+        runtime->eeCheckpointDue();
         goto L_1345b28;
     }
     (s0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
@@ -14392,7 +8584,6 @@ L_1345b28:
 // initgc (0x1345b70-0x1345cb8)
 void initgc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1345B70u, 0)) { initgc_0x1345b70(rdram, ctx, runtime); return; }
     uint64_t at = Ps2GprU64(ctx, 1), v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16), sp = Ps2GprU64(ctx, 29), ra = Ps2GprU64(ctx, 31);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f12 = ctx->f[12];
     (sp = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)sp, 4294967280))));
@@ -14603,7 +8794,6 @@ void initgc(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // PauseGame (0x1345cb8-0x1345ce0)
 void PauseGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A14_GO() && A14_HOLDS(0x126F28u, lift_d1::ps2___muldi3) && A14_HOLDS(0x1345980u, lift_d1::gamecore_sub_01345980) && A5_JAL(0x13459E4u, 0x126F28u), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint64_t a2_9 = Ps2GprU64(ctx, 9); const uint32_t a2_29 = Ps2GprU32(ctx, 29); A14_CHK(PauseGame, a2_4, a2_9, a2_29); uint64_t a4_hi1 = ctx->hi1; uint64_t a4_lo1 = ctx->lo1; uint64_t a3_xo[10] = {(uint64_t)a1_bits(ctx->f[1]), Ps2GprU64(ctx, 1), Ps2GprU64(ctx, 4), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9), ctx->hi, ctx->lo}; A14_IN(128); const a1::RetVF a2_r = typed::PauseGame(rdram, runtime, a2_4, a2_9, a2_29, a4_hi1, a4_lo1, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[1] = a1_flt((uint32_t)a3_xo[0]); Ps2SetGpr64(ctx, 1, a3_xo[1]); Ps2SetGpr64(ctx, 4, a3_xo[2]); Ps2SetGpr64(ctx, 5, a3_xo[3]); Ps2SetGpr64(ctx, 6, a3_xo[4]); Ps2SetGpr64(ctx, 7, a3_xo[5]); Ps2SetGpr64(ctx, 8, a3_xo[6]); Ps2SetGpr64(ctx, 9, a3_xo[7]); ctx->hi = a3_xo[8]; ctx->lo = a3_xo[9]; ctx->hi1 = a4_hi1; ctx->lo1 = a4_lo1; ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint32_t v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4);
     sp = sp - 0x10u;
@@ -14625,37 +8815,13 @@ void PauseGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // ReleaseGame (0x1345ce0-0x1345d00)
 void ReleaseGame(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A3_GO_LEAF(), 1)) { const uint64_t a2_4 = Ps2GprU64(ctx, 4); A3_CHK(ReleaseGame, a2_4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; const uint32_t a2_r = typed::ReleaseGame(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; } // a3
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4);
-    v0 = 0x1460000u;
-    (a0 = (uint64_t)(~(0ULL | a0)));
-    v0 = v0 + 0x5650u;
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B(v0, 428))));
-    (v1 = (uint64_t)(RC_U64X(v1) & a0));
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 428, (uint32_t)v1);
-        Ps2SetGpr64(ctx, 2, sx64(v0)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_4 = Ps2GprU64(ctx, 4); uint64_t a3_xo[1] = {Ps2GprU64(ctx, 4)}; const uint32_t a2_r = typed::ReleaseGame(rdram, runtime, a2_4, a3_xo); Ps2SetGpr64(ctx, 2, sx64(a2_r)); Ps2SetGpr64(ctx, 4, a3_xo[0]); ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // GetGameTimeScaleRatio (0x1345d40-0x1345d50)
 void GetGameTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(GetGameTimeScaleRatio); const a1::RetVF a1_r = typed::GetGameTimeScaleRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0];
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        f0 = lift_d1::flt(READ32_B(v0, 22508));
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const a1::RetVF a1_r = typed::GetGameTimeScaleRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gcCreateScriptObj (0x1345d78-0x1345d98)
@@ -14699,121 +8865,37 @@ void _gcCreateChildScriptObj(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runt
 // GetPlayerControlButtonContext (0x1345e58-0x1345e68)
 void GetPlayerControlButtonContext(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(GetPlayerControlButtonContext); const uint32_t a1_r = typed::GetPlayerControlButtonContext(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        v0 = v0 + 0x5964u;
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const uint32_t a1_r = typed::GetPlayerControlButtonContext(rdram, runtime); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // RestoreDefaultGameAnimeTimeScaleRatio (0x1345e78-0x1345e90)
 void RestoreDefaultGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { A1_CHK(RestoreDefaultGameAnimeTimeScaleRatio); const a1::RetVF a1_r = typed::RestoreDefaultGameAnimeTimeScaleRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    float f0 = ctx->f[0];
-    at = 0x3F660000u;
-    at = at | 0x6666u;
-    f0 = lift_d1::flt(at);
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 23012, lift_d1::bits(f0));
-        ctx->f[0] = f0; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const a1::RetVF a1_r = typed::RestoreDefaultGameAnimeTimeScaleRatio(rdram, runtime); Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // SetDefaultGameAnimeTimeScaleRatio (0x1345e90-0x1345ea0)
 void SetDefaultGameAnimeTimeScaleRatio(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const float a1_f12 = ctx->f[12]; A1_CHK(SetDefaultGameAnimeTimeScaleRatio, a1_f12); const uint32_t a1_r = typed::SetDefaultGameAnimeTimeScaleRatio(rdram, runtime, a1_f12); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint32_t v0 = Ps2GprU32(ctx, 2), ra = Ps2GprU32(ctx, 31);
-    float f12 = ctx->f[12];
-    v0 = 0x1460000u;
-    {
-        const uint32_t target = ra;
-        WRITE32_B(v0, 23012, lift_d1::bits(f12));
-        Ps2SetGpr64(ctx, 2, sx64(v0));
-        ctx->pc = target;
-        return;
-    }
+    { const float a1_f12 = ctx->f[12]; const uint32_t a1_r = typed::SetDefaultGameAnimeTimeScaleRatio(rdram, runtime, a1_f12); Ps2SetGpr64(ctx, 2, sx64(a1_r)); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // gamecore_sub_01346000 (0x1346000-0x1346028)
 void gamecore_sub_01346000(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346000u, 0)) { gamecore_sub_01346000_0x1346000(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1AD528u, lift_d1::iosGetTCountExtension) && A5_JAL(0x1346008u, 0x1AD528u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_CHK(gamecore_sub_01346000, a2_2, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A7_IN(103); const uint64_t a2_r = typed::gamecore_sub_01346000(rdram, runtime, a2_2, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
-    uint32_t v0 = Ps2GprU32(ctx, 2), v1 = Ps2GprU32(ctx, 3), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1346008u) & 0x3FFFFFFu) << 2);
-        ra = 0x1346010u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra));
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::iosGetTCountExtension, 0x1346010u, 0x1346008u, IndirectCall, "JALR")) { return; }
-    }
-    v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31);
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    v1 = 0x1460000u;
-    WRITE64_B(v1, 23040, Ps2GprU64(ctx, 2));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, sx64(v1));
-        ctx->pc = target;
-        return;
-    }
+    if (PS2_EXPECT(A7_GO() && A7_HOLDS(0x1AD528u, lift_d1::iosGetTCountExtension) && A5_JAL(0x1346008u, 0x1AD528u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f14 = ctx->f[14]; const float a2_f15 = ctx->f[15]; const float a2_f16 = ctx->f[16]; const float a2_f17 = ctx->f[17]; const float a2_f18 = ctx->f[18]; const float a2_f19 = ctx->f[19]; A7_IN(103); const uint64_t a2_r = typed::gamecore_sub_01346000(rdram, runtime, a2_2, a2_f12, a2_f13, a2_f14, a2_f15, a2_f16, a2_f17, a2_f18, a2_f19); A7_OUT(); Ps2SetGpr64(ctx, 2, a2_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a7
+    z1fb::note(runtime); gamecore_sub_01346000_0x1346000(rdram, ctx, runtime); // z1: the fallback is the whole generated body (tools/z1_fallback.py)
 }
 
 // setDefaultPlayerControlButton (0x1346028-0x1346090)
 void setDefaultPlayerControlButton(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A1_ON, 1)) { const uint64_t a1_4 = Ps2GprU64(ctx, 4); A1_CHK(setDefaultPlayerControlButton, a1_4); const uint64_t a1_r = typed::setDefaultPlayerControlButton(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1
-    uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), a3 = Ps2GprU64(ctx, 7), ra = Ps2GprU64(ctx, 31);
-    (v1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)a0, 16))));
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)((uint32_t)326 << 16))));
-    (a3 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)v0, 22884))));
-    { uint32_t addr = ADD32((uint32_t)v1, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a0 = (uint64_t)((a0 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a0 = (uint64_t)((a0 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a1 = (uint64_t)((a1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a2 = (uint64_t)((a2 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a2 = (uint64_t)((a2 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a3, 7); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 0); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 15); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 8); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 23); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 16); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a2; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)v1, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a0 = (uint64_t)((a0 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a0 = (uint64_t)((a0 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 39); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = (7u - offset) << 3; uint64_t keepMask = (shift == 0) ? 0ull : ((1ull << shift) - 1ull); (a1 = (uint64_t)((a1 & keepMask) | (mem << shift))); }
-    { uint32_t addr = ADD32((uint32_t)v1, 32); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint64_t mem = READ64(aligned_addr); uint32_t shift = offset << 3; uint64_t keepMask = (offset == 0) ? 0ull : (0xFFFFFFFFFFFFFFFFull << ((8u - offset) << 3)); (a1 = (uint64_t)((a1 & keepMask) | (mem >> shift))); }
-    { uint32_t addr = ADD32((uint32_t)a3, 31); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 24); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a0; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 39); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = (7u - offset) << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull >> shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val >> shift) & mask); WRITE64(aligned_addr, new_data); }
-    { uint32_t addr = ADD32((uint32_t)a3, 32); uint32_t aligned_addr = addr & ~7u; uint32_t offset = addr & 7u; uint32_t shift = offset << 3; uint64_t mask = 0xFFFFFFFFFFFFFFFFull << shift; uint64_t old_data = READ64(aligned_addr); uint64_t val = a1; uint64_t new_data = (old_data & ~mask) | ((val << shift) & mask); WRITE64(aligned_addr, new_data); }
-    {
-        const uint32_t target = (uint32_t)ra;
-        Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); Ps2SetGpr64(ctx, 7, a3);
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a1_4 = Ps2GprU64(ctx, 4); const uint64_t a1_r = typed::setDefaultPlayerControlButton(rdram, runtime, a1_4); Ps2SetGpr64(ctx, 2, a1_r); ctx->pc = Ps2GprU32(ctx, 31); return; } // a1, z3a: the whole function (round Z2's native through typed::; the lifted copy deleted, tools/z3a_copies.py)
 }
 
 // initgcmaingp (0x1346100-0x13461c0)
 void initgcmaingp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346100u, 0)) { initgcmaingp_0x1346100(rdram, ctx, runtime); return; }
     uint32_t a0 = Ps2GprU32(ctx, 4), a3 = Ps2GprU32(ctx, 7), t1 = Ps2GprU32(ctx, 9), t2 = Ps2GprU32(ctx, 10), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), t0 = Ps2GprU64(ctx, 8), s0 = Ps2GprU64(ctx, 16);
     sp = sp - 0x10u;
@@ -14891,45 +8973,18 @@ void initgcmaingp(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // setFade (0x13461d0-0x13461f0)
 void setFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO() && A2_HOLDS(0x134DB68u, lift_d1::setFadeParam), 1)) { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; A2_CHK(setFade, a2_f12, a2_f13); const a1::RetVF a2_r = typed::setFade(rdram, runtime, a2_f12, a2_f13); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    a0 = 0x1460000u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    a1 = 0x1Bu;
-    a0 = a0 + 0x5A40u;
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0)); Ps2SetGpr64(ctx, 5, sx64(a1));
-        ctx->pc = 0x134DB68u;
-        PS2_TAIL_GUEST_DIRECT(0x134DB68u, lift_d1::setFadeParam); return;
-    }
+    { const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const a1::RetVF a2_r = typed::setFade(rdram, runtime, a2_f12, a2_f13); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // getFade (0x13461f0-0x1346210)
 void getFade(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (PS2_EXPECT(A2_GO() && A2_HOLDS(0x134DBE8u, lift_d1::checkFadeParam), 1)) { A2_CHK(getFade); const a1::RetVF a2_r = typed::getFade(rdram, runtime); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; } // a2
-    uint32_t a0 = Ps2GprU32(ctx, 4), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    sp = sp - 0x10u;
-    a0 = 0x1460000u;
-    WRITE64(sp, Ps2GprU64(ctx, 31));
-    a0 = a0 + 0x5A40u;
-    { const uint64_t v = READ64_B(sp, 0); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    {
-        sp = sp + 0x10u;
-        Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 4, sx64(a0));
-        ctx->pc = 0x134DBE8u;
-        PS2_TAIL_GUEST_DIRECT(0x134DBE8u, lift_d1::checkFadeParam); return;
-    }
+    { const a1::RetVF a2_r = typed::getFade(rdram, runtime); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 
 // setDemoBar (0x1346240-0x13462e0)
 void setDemoBar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346240u, 0)) { setDemoBar_0x1346240(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A14_GO() && A14_HOLDS(0x126F28u, lift_d1::ps2___muldi3) && A14_HOLDS(0x1345DB8u, lift_d1::ChangeGameAnimeTimeScaleRatio) && A14_HOLDS(0x1345E48u, lift_d1::GetGameAnimeTimeScaleRatio) && A14_HOLDS(0x1345E78u, lift_d1::RestoreDefaultGameAnimeTimeScaleRatio) && A14_HOLDS(0x1345E90u, lift_d1::SetDefaultGameAnimeTimeScaleRatio) && A14_HOLDS(0x134DB68u, lift_d1::setFadeParam) && A5_JAL(0x1345E14u, 0x126F28u), 1)) { const uint64_t a2_6 = Ps2GprU64(ctx, 6); const uint64_t a2_7 = Ps2GprU64(ctx, 7); const uint64_t a2_8 = Ps2GprU64(ctx, 8); const uint64_t a2_9 = Ps2GprU64(ctx, 9); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f0 = ctx->f[0]; const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; const float a2_f22 = ctx->f[22]; A14_CHK(setDemoBar, a2_6, a2_7, a2_8, a2_9, a2_29, a2_f0, a2_f12, a2_f13, a2_f20, a2_f21, a2_f22); uint64_t a4_hi1 = ctx->hi1; uint64_t a4_lo1 = ctx->lo1; uint64_t a3_xo[11] = {(uint64_t)a1_bits(ctx->f[2]), (uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), (uint64_t)a1_bits(ctx->f[22]), Ps2GprU64(ctx, 5), Ps2GprU64(ctx, 6), Ps2GprU64(ctx, 7), Ps2GprU64(ctx, 8), Ps2GprU64(ctx, 9)}; A14_IN(133); const a1::RetVF a2_r = typed::setDemoBar(rdram, runtime, a2_6, a2_7, a2_8, a2_9, a2_29, a2_f0, a2_f12, a2_f13, a2_f20, a2_f21, a2_f22, a4_hi1, a4_lo1, a3_xo); A14_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[2] = a1_flt((uint32_t)a3_xo[0]); ctx->f[12] = a1_flt((uint32_t)a3_xo[1]); ctx->f[13] = a1_flt((uint32_t)a3_xo[2]); ctx->f[20] = a1_flt((uint32_t)a3_xo[3]); ctx->f[21] = a1_flt((uint32_t)a3_xo[4]); ctx->f[22] = a1_flt((uint32_t)a3_xo[5]); Ps2SetGpr64(ctx, 5, a3_xo[6]); Ps2SetGpr64(ctx, 6, a3_xo[7]); Ps2SetGpr64(ctx, 7, a3_xo[8]); Ps2SetGpr64(ctx, 8, a3_xo[9]); Ps2SetGpr64(ctx, 9, a3_xo[10]); ctx->hi1 = a4_hi1; ctx->lo1 = a4_lo1; ctx->pc = Ps2GprU32(ctx, 31); return; } // a14
     uint32_t at = Ps2GprU32(ctx, 1), a0 = Ps2GprU32(ctx, 4), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     float f0 = ctx->f[0], f12 = ctx->f[12], f13 = ctx->f[13], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22];
     uint32_t fcr31 = ctx->fcr31;
@@ -14951,14 +9006,14 @@ void setDemoBar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
                 ra = 0x1346278u;
                 ctx->f[12] = f12; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); ctx->fcr31 = fcr31;
                 ctx->pc = 0x1345E90u;
-                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E90u), lift_d1::SetDefaultGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346278u); PS2_N4_ARG(float, f12, ctx->f[12], 0x1346278u); A1_CHK(SetDefaultGameAnimeTimeScaleRatio, f12); (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::SetDefaultGameAnimeTimeScaleRatio(rdram, runtime, f12); ctx->pc = 0x1346278u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1345E90u), lift_d1::SetDefaultGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346278u); PS2_N4_ARG(float, f12, ctx->f[12], 0x1346278u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::SetDefaultGameAnimeTimeScaleRatio_n4(rdram, ctx, runtime, Ps2GprU32(ctx, 2), sx64(ra), f12); if (PS2_EXPECT(!PS2_N4_DONE(0x1346278u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1345E90u, 0x1346278u, n4_s)) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } else { PS2_N4_COUNT(); PS2_N4_KEEP(f0, ctx->f[0], 0x1346278u); PS2_N4_KEEP(f12, ctx->f[12], 0x1346278u); PS2_N4_KEEP(f13, ctx->f[13], 0x1346278u); PS2_N4_KEEP(f20, ctx->f[20], 0x1346278u); PS2_N4_KEEP(f21, ctx->f[21], 0x1346278u); PS2_N4_KEEP(f22, ctx->f[22], 0x1346278u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1346278u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1346278u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1346278u); PS2_N4_KEEP(a0, Ps2GprU32(ctx, 4), 0x1346278u); PS2_N4_KEEP(a1, Ps2GprU32(ctx, 5), 0x1346278u); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x1346278u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1345E90u, lift_d1::SetDefaultGameAnimeTimeScaleRatio, 0x1346278u, 0x1346270u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
+                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E90u), lift_d1::SetDefaultGameAnimeTimeScaleRatio)) { (void)PS2_N4_ENTER(); const uint32_t a1_r = typed::SetDefaultGameAnimeTimeScaleRatio(rdram, runtime, f12); ctx->pc = 0x1346278u; Ps2SetGpr64(ctx, 2, sx64(a1_r)); } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1345E90u, lift_d1::SetDefaultGameAnimeTimeScaleRatio, 0x1346278u, 0x1346270u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
             }
             // n4: read back in the call's block above
             {
                 ra = 0x1346280u;
                 Ps2SetGpr64(ctx, 31, sx64(ra));
                 ctx->pc = 0x1345E48u;
-                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346280u); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346280u); A1_CHK(GetGameAnimeTimeScaleRatio); (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::GetGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x1346280u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346280u); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346280u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::GetGameAnimeTimeScaleRatio_n4(rdram, ctx, runtime, Ps2GprU32(ctx, 2), sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x1346280u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1345E48u, 0x1346280u, n4_s)) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; PS2_N4_KEEP(f12, ctx->f[12], 0x1346280u); PS2_N4_KEEP(f13, ctx->f[13], 0x1346280u); PS2_N4_KEEP(f20, ctx->f[20], 0x1346280u); PS2_N4_KEEP(f21, ctx->f[21], 0x1346280u); PS2_N4_KEEP(f22, ctx->f[22], 0x1346280u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1346280u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1346280u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1346280u); PS2_N4_KEEP(a0, Ps2GprU32(ctx, 4), 0x1346280u); PS2_N4_KEEP(a1, Ps2GprU32(ctx, 5), 0x1346280u); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x1346280u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1345E48u, lift_d1::GetGameAnimeTimeScaleRatio, 0x1346280u, 0x1346278u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
+                /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::GetGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x1346280u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1345E48u, lift_d1::GetGameAnimeTimeScaleRatio, 0x1346280u, 0x1346278u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
             }
             // n4: read back in the call's block above
             f12 = FPU_MOV_S(f0);
@@ -14978,14 +9033,14 @@ void setDemoBar(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
         ra = 0x13462A0u;
         ctx->f[12] = f12; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); ctx->fcr31 = fcr31;
         ctx->pc = 0x1345E78u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E78u), lift_d1::RestoreDefaultGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(at), Ps2GprU32(ctx, 1), 0x13462A0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x13462A0u); PS2_N4_ARG(float, f0, ctx->f[0], 0x13462A0u); A1_CHK(RestoreDefaultGameAnimeTimeScaleRatio); (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::RestoreDefaultGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x13462A0u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1345E78u), lift_d1::RestoreDefaultGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(at), Ps2GprU32(ctx, 1), 0x13462A0u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x13462A0u); PS2_N4_ARG(float, f0, ctx->f[0], 0x13462A0u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::RestoreDefaultGameAnimeTimeScaleRatio_n4(rdram, ctx, runtime, sx64(at), Ps2GprU32(ctx, 2), sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x13462A0u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1345E78u, 0x13462A0u, n4_s)) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; at = Ps2GprU32(ctx, 1); PS2_N4_KEEP(f12, ctx->f[12], 0x13462A0u); PS2_N4_KEEP(f13, ctx->f[13], 0x13462A0u); PS2_N4_KEEP(f20, ctx->f[20], 0x13462A0u); PS2_N4_KEEP(f21, ctx->f[21], 0x13462A0u); PS2_N4_KEEP(f22, ctx->f[22], 0x13462A0u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x13462A0u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x13462A0u); PS2_N4_KEEP(a0, Ps2GprU32(ctx, 4), 0x13462A0u); PS2_N4_KEEP(a1, Ps2GprU32(ctx, 5), 0x13462A0u); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x13462A0u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1345E78u, lift_d1::RestoreDefaultGameAnimeTimeScaleRatio, 0x13462A0u, 0x1346298u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E78u), lift_d1::RestoreDefaultGameAnimeTimeScaleRatio)) { (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::RestoreDefaultGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x13462A0u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1345E78u, lift_d1::RestoreDefaultGameAnimeTimeScaleRatio, 0x13462A0u, 0x1346298u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
     }
     // n4: read back in the call's block above
     {
         ra = 0x13462A8u;
         Ps2SetGpr64(ctx, 31, sx64(ra));
         ctx->pc = 0x1345E48u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x13462A8u); PS2_N4_ARG(float, f0, ctx->f[0], 0x13462A8u); A1_CHK(GetGameAnimeTimeScaleRatio); (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::GetGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x13462A8u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x13462A8u); PS2_N4_ARG(float, f0, ctx->f[0], 0x13462A8u); const uint32_t n4_s = PS2_N4_ENTER(); const uint64_t n4_r = lift_d1::GetGameAnimeTimeScaleRatio_n4(rdram, ctx, runtime, Ps2GprU32(ctx, 2), sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x13462A8u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1345E48u, 0x13462A8u, n4_s)) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; PS2_N4_KEEP(f12, ctx->f[12], 0x13462A8u); PS2_N4_KEEP(f13, ctx->f[13], 0x13462A8u); PS2_N4_KEEP(f20, ctx->f[20], 0x13462A8u); PS2_N4_KEEP(f21, ctx->f[21], 0x13462A8u); PS2_N4_KEEP(f22, ctx->f[22], 0x13462A8u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x13462A8u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x13462A8u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x13462A8u); PS2_N4_KEEP(a0, Ps2GprU32(ctx, 4), 0x13462A8u); PS2_N4_KEEP(a1, Ps2GprU32(ctx, 5), 0x13462A8u); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x13462A8u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1345E48u, lift_d1::GetGameAnimeTimeScaleRatio, 0x13462A8u, 0x13462A0u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1345E48u), lift_d1::GetGameAnimeTimeScaleRatio)) { (void)PS2_N4_ENTER(); const a1::RetVF a1_r = typed::GetGameAnimeTimeScaleRatio(rdram, runtime); ctx->pc = 0x13462A8u; Ps2SetGpr64(ctx, 2, a1_r.v0); ctx->f[0] = a1_r.f0; f0 = a1_r.f0; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1345E48u, lift_d1::GetGameAnimeTimeScaleRatio, 0x13462A8u, 0x13462A0u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f12 = ctx->f[12]; f13 = ctx->f[13]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; at = Ps2GprU32(ctx, 1); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU32(ctx, 4); a1 = Ps2GprU32(ctx, 5); fcr31 = ctx->fcr31; } // n4
     }
     // n4: read back in the call's block above
     f12 = FPU_MOV_S(f0);
@@ -15044,7 +9099,6 @@ void initgcmain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 // constructor_nico_yaw_pitch_cntrl (0x13464c0-0x1346650)
 void constructor_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13464C0u, 0)) { constructor_nico_yaw_pitch_cntrl_0x13464c0(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f5 = ctx->f[5], f6 = ctx->f[6], f7 = ctx->f[7], f8 = ctx->f[8], f9 = ctx->f[9], f10 = ctx->f[10], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22];
@@ -15175,7 +9229,6 @@ void constructor_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runt
 // gamecore_sub_01346650 (0x1346650-0x1346818)
 void gamecore_sub_01346650(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346650u, 0)) { gamecore_sub_01346650_0x1346650(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), a1 = Ps2GprU32(ctx, 5), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v0 = Ps2GprU64(ctx, 2), v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), s0 = Ps2GprU64(ctx, 16);
     float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f17 = ctx->f[17], f18 = ctx->f[18], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
@@ -15399,7 +9452,6 @@ L_13467fc:
 // gamecore_sub_01346818 (0x1346818-0x13469d0)
 void gamecore_sub_01346818(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346818u, 0)) { gamecore_sub_01346818_0x1346818(rdram, ctx, runtime); return; }
     uint32_t at = Ps2GprU32(ctx, 1), v0 = Ps2GprU32(ctx, 2), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t v1 = Ps2GprU64(ctx, 3), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     float f0 = ctx->f[0], f1 = ctx->f[1], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f17 = ctx->f[17], f18 = ctx->f[18], f19 = ctx->f[19], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
@@ -15565,7 +9617,7 @@ L_1346910:
         (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32((uint32_t)s0, 136))));
         ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[13] = f13; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[22] = f22; ctx->f[23] = f23; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, s1); if (df_v0) Ps2SetGpr64(ctx, 2, sx64(v0)); if (df_sp) Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 3, v1); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); ctx->fcr31 = fcr31;
         ctx->pc = 0x1343E10u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1346950u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346950u); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346950u); A1_CHK(GAMEUTIL_get_cur_velocity_move_angle, a0); (void)PS2_N4_ENTER(); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a0); ctx->pc = 0x1346950u; ctx->f[0] = a1_r; f0 = a1_r; df_at = false; df_v0 = false; df_sp = false; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1346950u); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346950u); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346950u); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::GAMEUTIL_get_cur_velocity_move_angle_n4(rdram, ctx, runtime, a0, sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x1346950u), 0)) { if (!runtime->noCheckFinish(ctx, 0x1343E10u, 0x1346950u, n4_s)) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_sp = false; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; df_at = false; df_v0 = false; df_sp = false; PS2_N4_KEEP(f1, ctx->f[1], 0x1346950u); PS2_N4_KEEP(f12, ctx->f[12], 0x1346950u); PS2_N4_KEEP(f13, ctx->f[13], 0x1346950u); PS2_N4_KEEP(f14, ctx->f[14], 0x1346950u); PS2_N4_KEEP(f15, ctx->f[15], 0x1346950u); PS2_N4_KEEP(f16, ctx->f[16], 0x1346950u); PS2_N4_KEEP(f17, ctx->f[17], 0x1346950u); PS2_N4_KEEP(f18, ctx->f[18], 0x1346950u); PS2_N4_KEEP(f19, ctx->f[19], 0x1346950u); PS2_N4_KEEP(f20, ctx->f[20], 0x1346950u); PS2_N4_KEEP(f21, ctx->f[21], 0x1346950u); PS2_N4_KEEP(f22, ctx->f[22], 0x1346950u); PS2_N4_KEEP(f23, ctx->f[23], 0x1346950u); PS2_N4_KEEP(at, Ps2GprU32(ctx, 1), 0x1346950u); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1346950u); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1346950u); PS2_N4_KEEP(v0, Ps2GprU32(ctx, 2), 0x1346950u); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1346950u); PS2_N4_KEEP(v1, Ps2GprU64(ctx, 3), 0x1346950u); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1346950u); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1346950u); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1346950u); PS2_N4_KEEP(a2, Ps2GprU32(ctx, 6), 0x1346950u); PS2_N4_KEEP(a3, Ps2GprU32(ctx, 7), 0x1346950u); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x1346950u); PS2_N4_KEEP(t1, Ps2GprU32(ctx, 9), 0x1346950u); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x1346950u); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1343E10u, lift_d1::GAMEUTIL_get_cur_velocity_move_angle, 0x1346950u, 0x1346948u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_sp = false; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { (void)PS2_N4_ENTER(); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a0); ctx->pc = 0x1346950u; ctx->f[0] = a1_r; f0 = a1_r; df_at = false; df_v0 = false; df_sp = false; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1343E10u, lift_d1::GAMEUTIL_get_cur_velocity_move_angle, 0x1346950u, 0x1346948u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU64(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; df_at = false; df_v0 = false; df_sp = false; } // n4
     }
     // n4: read back in the call's block above
     (v0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s0, 84)))); df_v0 = true;
@@ -15622,7 +9674,6 @@ L_1346910:
 // gamecore_sub_013469D0 (0x13469d0-0x1346b20)
 void gamecore_sub_013469D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x13469D0u, 0)) { gamecore_sub_013469D0_0x13469d0(rdram, ctx, runtime); return; }
     uint32_t v0 = Ps2GprU32(ctx, 2), a2 = Ps2GprU32(ctx, 6), a3 = Ps2GprU32(ctx, 7), t0 = Ps2GprU32(ctx, 8), t1 = Ps2GprU32(ctx, 9), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
     uint64_t a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), s0 = Ps2GprU64(ctx, 16), s1 = Ps2GprU64(ctx, 17);
     float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f15 = ctx->f[15], f16 = ctx->f[16], f17 = ctx->f[17], f18 = ctx->f[18], f19 = ctx->f[19], f20 = ctx->f[20], f21 = ctx->f[21], f22 = ctx->f[22], f23 = ctx->f[23];
@@ -15733,7 +9784,7 @@ void gamecore_sub_013469D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
         f20 = FPU_MOV_S(f0);
         ctx->f[20] = f20; Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0);
         ctx->pc = 0x1343E10u;
-        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1346A9Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346A9Cu); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346A9Cu); A1_CHK(GAMEUTIL_get_cur_velocity_move_angle, a0); (void)PS2_N4_ENTER(); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a0); ctx->pc = 0x1346A9Cu; ctx->f[0] = a1_r; f0 = a1_r; PS2_N4_COUNT(); } else /*a1e*/ if (PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { PS2_N4_ARG(uint32_t, a0, Ps2GprU32(ctx, 4), 0x1346A9Cu); PS2_N4_ARG(uint32_t, sx64(ra), Ps2GprU32(ctx, 31), 0x1346A9Cu); PS2_N4_ARG(float, f0, ctx->f[0], 0x1346A9Cu); const uint32_t n4_s = PS2_N4_ENTER(); lift_d1::GAMEUTIL_get_cur_velocity_move_angle_n4(rdram, ctx, runtime, a0, sx64(ra), f0); if (PS2_EXPECT(!PS2_N4_DONE(0x1346A9Cu), 0)) { if (!runtime->noCheckFinish(ctx, 0x1343E10u, 0x1346A9Cu, n4_s)) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; } else { PS2_N4_COUNT(); f0 = ctx->f[0]; PS2_N4_KEEP(f1, ctx->f[1], 0x1346A9Cu); PS2_N4_KEEP(f12, ctx->f[12], 0x1346A9Cu); PS2_N4_KEEP(f13, ctx->f[13], 0x1346A9Cu); PS2_N4_KEEP(f14, ctx->f[14], 0x1346A9Cu); PS2_N4_KEEP(f15, ctx->f[15], 0x1346A9Cu); PS2_N4_KEEP(f16, ctx->f[16], 0x1346A9Cu); PS2_N4_KEEP(f17, ctx->f[17], 0x1346A9Cu); PS2_N4_KEEP(f18, ctx->f[18], 0x1346A9Cu); PS2_N4_KEEP(f19, ctx->f[19], 0x1346A9Cu); PS2_N4_KEEP(f2, ctx->f[2], 0x1346A9Cu); PS2_N4_KEEP(f20, ctx->f[20], 0x1346A9Cu); PS2_N4_KEEP(f21, ctx->f[21], 0x1346A9Cu); PS2_N4_KEEP(f22, ctx->f[22], 0x1346A9Cu); PS2_N4_KEEP(f23, ctx->f[23], 0x1346A9Cu); PS2_N4_KEEP(s0, Ps2GprU64(ctx, 16), 0x1346A9Cu); PS2_N4_KEEP(s1, Ps2GprU64(ctx, 17), 0x1346A9Cu); PS2_N4_KEEP(v0, Ps2GprU32(ctx, 2), 0x1346A9Cu); PS2_N4_KEEP(sp, Ps2GprU32(ctx, 29), 0x1346A9Cu); PS2_N4_KEEP(ra, Ps2GprU32(ctx, 31), 0x1346A9Cu); PS2_N4_KEEP(a0, Ps2GprU64(ctx, 4), 0x1346A9Cu); PS2_N4_KEEP(a1, Ps2GprU64(ctx, 5), 0x1346A9Cu); PS2_N4_KEEP(a2, Ps2GprU32(ctx, 6), 0x1346A9Cu); PS2_N4_KEEP(a3, Ps2GprU32(ctx, 7), 0x1346A9Cu); PS2_N4_KEEP(t0, Ps2GprU32(ctx, 8), 0x1346A9Cu); PS2_N4_KEEP(t1, Ps2GprU32(ctx, 9), 0x1346A9Cu); PS2_N4_KEEP(fcr31, ctx->fcr31, 0x1346A9Cu); } } else { if (!PS2_CALL_GUEST_NOCHK(0x1343E10u, lift_d1::GAMEUTIL_get_cur_velocity_move_angle, 0x1346A9Cu, 0x1346A94u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; } // n4
+        /*a1*/ if (PS2_EXPECT(A1_ON, 1) && PS2_N4_FAST(PS2_GUEST_FN(0x1343E10u), lift_d1::GAMEUTIL_get_cur_velocity_move_angle)) { (void)PS2_N4_ENTER(); const float a1_r = typed::GAMEUTIL_get_cur_velocity_move_angle(rdram, runtime, a0); ctx->pc = 0x1346A9Cu; ctx->f[0] = a1_r; f0 = a1_r; } else /*a1e*/ { if (!PS2_CALL_GUEST_NOCHK(0x1343E10u, lift_d1::GAMEUTIL_get_cur_velocity_move_angle, 0x1346A9Cu, 0x1346A94u, DirectCall, "JAL")) { return; } f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f15 = ctx->f[15]; f16 = ctx->f[16]; f17 = ctx->f[17]; f18 = ctx->f[18]; f19 = ctx->f[19]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f22 = ctx->f[22]; f23 = ctx->f[23]; s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU64(ctx, 17); v0 = Ps2GprU32(ctx, 2); sp = Ps2GprU32(ctx, 29); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU32(ctx, 6); a3 = Ps2GprU32(ctx, 7); t0 = Ps2GprU32(ctx, 8); t1 = Ps2GprU32(ctx, 9); fcr31 = ctx->fcr31; } // n4
     }
     // n4: read back in the call's block above
     (v0 = (uint32_t)((int32_t)((int32_t)ADD32((uint32_t)s0, 96))));
@@ -15790,212 +9841,7 @@ void gamecore_sub_013469D0(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtim
 // is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl (0x1346b20-0x1346d88)
 void is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
 {
-    if (__builtin_expect(ctx->pc != 0x1346B20u, 0)) { is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl_0x1346b20(rdram, ctx, runtime); return; }
-    if (PS2_EXPECT(A5_GO() && A5_HOLDS(0x107FF08u, lift_d1::GAMEUTIL_check_and_get_normalize_vector) && A5_HOLDS(0x10836C0u, lift_d1::GAMEUTIL_get_dist_ratio) && A5_JAL(0x1346B68u, 0x107FF08u) && A5_JAL(0x1346D3Cu, 0x10836C0u), 1)) { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; A5_CHK(is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f20, a2_f21); a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[6] = {(uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[14]), (uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), Ps2GprU64(ctx, 6)}; A5_IN(113); const a1::RetVF a2_r = typed::is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(rdram, runtime, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f20, a2_f21, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vacc, a4_vq, a4_vstat, a4_h2, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); ctx->f[13] = a1_flt((uint32_t)a3_xo[1]); ctx->f[14] = a1_flt((uint32_t)a3_xo[2]); ctx->f[20] = a1_flt((uint32_t)a3_xo[3]); ctx->f[21] = a1_flt((uint32_t)a3_xo[4]); Ps2SetGpr64(ctx, 6, a3_xo[5]); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->pc = Ps2GprU32(ctx, 31); return; } // a5
-    uint32_t at = Ps2GprU32(ctx, 1), v1 = Ps2GprU32(ctx, 3), s1 = Ps2GprU32(ctx, 17), s2 = Ps2GprU32(ctx, 18), sp = Ps2GprU32(ctx, 29), ra = Ps2GprU32(ctx, 31);
-    uint64_t v0 = Ps2GprU64(ctx, 2), a0 = Ps2GprU64(ctx, 4), a1 = Ps2GprU64(ctx, 5), a2 = Ps2GprU64(ctx, 6), s0 = Ps2GprU64(ctx, 16);
-    float f0 = ctx->f[0], f1 = ctx->f[1], f2 = ctx->f[2], f3 = ctx->f[3], f4 = ctx->f[4], f12 = ctx->f[12], f13 = ctx->f[13], f14 = ctx->f[14], f20 = ctx->f[20], f21 = ctx->f[21];
-    uint32_t fcr31 = ctx->fcr31;
-    bool df_at = false, df_v1 = false;
-    sp = sp - 0x50u;
-    (a1 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-    WRITE64_B(sp, 32, s0);
-    (s0 = (uint64_t)((uint64_t)a0 + (uint64_t)0ULL));
-    WRITE32_B(sp, 72, lift_d1::bits(f21));
-    f21 = FPU_MOV_S(f12);
-    WRITE32_B(sp, 64, lift_d1::bits(f20));
-    f20 = FPU_MOV_S(f13);
-    (a0 = (uint64_t)((uint64_t)sx64(sp) + (uint64_t)0ULL));
-    (a2 = (uint64_t)((uint64_t)sx64(sp) + (uint64_t)0ULL));
-    WRITE64_B(sp, 40, Ps2GprU64(ctx, 17));
-    s1 = sp + 0x10u;
-    WRITE64_B(sp, 48, Ps2GprU64(ctx, 18));
-    s2 = sp + 0x14u;
-    WRITE64_B(sp, 56, Ps2GprU64(ctx, 31));
-    WRITE32(sp, lift_d1::bits(f21));
-    WRITE32_B(sp, 4, lift_d1::bits(f20));
-    WRITE32_B(sp, 8, 0u);
-    {
-        const uint32_t jumpTarget = 0x0u | ((READ32(0x1346B68u) & 0x3FFFFFFu) << 2);
-        ra = 0x1346B70u;
-        WRITE32_B(sp, 12, 0u);
-        ctx->f[20] = f20; ctx->f[21] = f21; Ps2SetGpr64(ctx, 16, s0); Ps2SetGpr64(ctx, 17, sx64(s1)); Ps2SetGpr64(ctx, 18, sx64(s2)); Ps2SetGpr64(ctx, 29, sx64(sp)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2);
-        ctx->pc = jumpTarget;
-        if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_check_and_get_normalize_vector, 0x1346B70u, 0x1346B68u, IndirectCall, "JALR")) { return; }
-    }
-    f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); fcr31 = ctx->fcr31; df_at = false; df_v1 = false;
-    v1 = 1u; df_v1 = true;
-    if ((int64_t)v0 != (int64_t)(int32_t)v1) {
-        WRITE32_B(sp, 16, lift_d1::bits(f21));
-    } else {
-        f3 = lift_d1::flt(READ32(sp));
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            f3 = FPU_NEG_S(f3);
-        } else {
-        }
-        f1 = lift_d1::flt(READ32_B(sp, 4));
-        fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            f0 = FPU_NEG_S(f1);
-            fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                goto L_1346bc4;
-            }
-            goto L_1346bd8;
-        }
-        fcr31 = (FPU_C_OLT_S(f3, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            goto L_1346bd8;
-        }
-L_1346bc4:
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        f3 = FPU_MOV_S(f1);
-        fcr31 = (FPU_C_OLT_S(f3, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            f3 = FPU_NEG_S(f3);
-        } else {
-        }
-L_1346bd8:
-        at = 0x3F800000u; df_at = true;
-        { uint32_t bits = at; std::memcpy(&f4, &bits, sizeof(bits)); }
-        { uint32_t bits = 0u; std::memcpy(&f2, &bits, sizeof(bits)); }
-        f3 = ps2FpuDivide(fcr31, f4, f3);
-        f1 = FPU_MUL_S(f3, f20);
-        f0 = FPU_MUL_S(f3, f21);
-        WRITE32(s1, lift_d1::bits(f0));
-        WRITE32(s2, lift_d1::bits(f1));
-        f1 = lift_d1::flt(READ32(s1));
-        fcr31 = (FPU_C_OLT_S(f1, f2)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            at = 0xBF800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                goto L_1346c3c;
-            }
-            f1 = lift_d1::flt(READ32(s2));
-            goto L_1346c70;
-        }
-        fcr31 = (FPU_C_OLT_S(f4, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            f1 = lift_d1::flt(READ32(s2));
-            goto L_1346c70;
-        }
-L_1346c3c:
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLE_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            at = 0x3F800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            WRITE32(s1, lift_d1::bits(f0));
-            goto L_1346c6c;
-        }
-        at = 0xBF800000u; df_at = true;
-        { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-        WRITE32(s1, lift_d1::bits(f0));
-L_1346c6c:
-        f1 = lift_d1::flt(READ32(s2));
-L_1346c70:
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) != 0u) {
-            at = 0xBF800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            fcr31 = (FPU_C_OLT_S(f1, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-            if ((fcr31 & 0x800000u) != 0u) {
-                goto L_1346cb4;
-            }
-            (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 204)))); df_v1 = true;
-            goto L_1346cf0;
-        }
-        at = 0x3F800000u; df_at = true;
-        { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 204)))); df_v1 = true;
-            goto L_1346cf0;
-        }
-L_1346cb4:
-        { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-        fcr31 = (FPU_C_OLE_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-        if ((fcr31 & 0x800000u) == 0u) {
-            at = 0xBF800000u; df_at = true;
-            { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-            WRITE32(s2, lift_d1::bits(f0));
-            goto L_1346cec;
-        }
-        at = 0x3F800000u; df_at = true;
-        { uint32_t bits = at; std::memcpy(&f0, &bits, sizeof(bits)); }
-        WRITE32(s2, lift_d1::bits(f0));
-        goto L_1346cec;
-    }
-    WRITE32_B(sp, 20, lift_d1::bits(f20));
-L_1346cec:
-    (v1 = (uint32_t)((int32_t)((int32_t)READ32_B((uint32_t)s0, 204)))); df_v1 = true;
-L_1346cf0:
-    (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-    { uint32_t bits = READ32_B((uint32_t)s0, 112); float f; std::memcpy(&f, &bits, sizeof(f)); f13 = f; }
-    (a1 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 48))));
-    (a2 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 52))));
-    (a0 = (uint64_t)((int64_t)(int32_t)((int32_t)READ32_B((uint32_t)s0, 56))));
-    {
-        const bool c = (int64_t)(int32_t)v1 != (int64_t)v0;
-        f12 = lift_d1::flt(READ32_B(sp, 16));
-        if (!c) {
-            if ((int64_t)a1 == 0) {
-                if ((int64_t)a2 != (int64_t)(int32_t)v1) {
-                    if ((int64_t)a0 != (int64_t)(int32_t)v1) {
-                        goto L_1346d50;
-                    }
-                }
-                { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-                fcr31 = (FPU_C_OLT_S(f12, f0)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-                if ((fcr31 & 0x800000u) != 0u) {
-                    f12 = FPU_NEG_S(f12);
-                } else {
-                }
-                at = 0x3F800000u; df_at = true;
-                { uint32_t bits = at; std::memcpy(&f14, &bits, sizeof(bits)); }
-                {
-                    const uint32_t jumpTarget = 0x0u | ((READ32(0x1346D3Cu) & 0x3FFFFFFu) << 2);
-                    ra = 0x1346D44u;
-                    ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[14] = f14; ctx->f[2] = f2; ctx->f[3] = f3; ctx->f[4] = f4; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, v0); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 31, sx64(ra)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); ctx->fcr31 = fcr31;
-                    ctx->pc = jumpTarget;
-                    if (!PS2_CALL_GUEST_KNOWN(jumpTarget, lift_d1::GAMEUTIL_get_dist_ratio, 0x1346D44u, 0x1346D3Cu, IndirectCall, "JALR")) { return; }
-                }
-                f0 = ctx->f[0]; f1 = ctx->f[1]; f12 = ctx->f[12]; f13 = ctx->f[13]; f14 = ctx->f[14]; f2 = ctx->f[2]; f20 = ctx->f[20]; f21 = ctx->f[21]; f3 = ctx->f[3]; f4 = ctx->f[4]; at = Ps2GprU32(ctx, 1); s0 = Ps2GprU64(ctx, 16); s1 = Ps2GprU32(ctx, 17); s2 = Ps2GprU32(ctx, 18); v0 = Ps2GprU64(ctx, 2); sp = Ps2GprU32(ctx, 29); v1 = Ps2GprU32(ctx, 3); ra = Ps2GprU32(ctx, 31); a0 = Ps2GprU64(ctx, 4); a1 = Ps2GprU64(ctx, 5); a2 = Ps2GprU64(ctx, 6); fcr31 = ctx->fcr31; df_at = false; df_v1 = false;
-                f1 = FPU_MOV_S(f0);
-                goto L_1346d54;
-            }
-        }
-    }
-L_1346d50:
-    { uint32_t bits = 0u; std::memcpy(&f1, &bits, sizeof(bits)); }
-L_1346d54:
-    { uint32_t bits = 0u; std::memcpy(&f0, &bits, sizeof(bits)); }
-    fcr31 = (FPU_C_OLT_S(f0, f1)) ? (fcr31 | 0x800000) : (fcr31 & ~0x800000);
-    {
-        const bool c = (fcr31 & 0x800000u) != 0u;
-        (v0 = (uint64_t)((int64_t)(int32_t)((int32_t)ADD32(0u, 1))));
-        if (!c) {
-            (v0 = (uint64_t)((uint64_t)0ULL + (uint64_t)0ULL));
-        }
-    }
-    { const uint64_t v = READ64_B(sp, 32); Ps2SetGpr64(ctx, 16, v); s0 = (uint64_t)v; } // restore s0
-    { const uint64_t v = READ64_B(sp, 40); Ps2SetGpr64(ctx, 17, v); s1 = (uint32_t)v; } // restore s1
-    { const uint64_t v = READ64_B(sp, 48); Ps2SetGpr64(ctx, 18, v); s2 = (uint32_t)v; } // restore s2
-    { const uint64_t v = READ64_B(sp, 56); Ps2SetGpr64(ctx, 31, v); ra = (uint32_t)v; } // restore ra
-    f21 = lift_d1::flt(READ32_B(sp, 72));
-    f20 = lift_d1::flt(READ32_B(sp, 64));
-    {
-        const uint32_t target = ra;
-        sp = sp + 0x50u;
-        ctx->f[0] = f0; ctx->f[1] = f1; ctx->f[12] = f12; ctx->f[13] = f13; ctx->f[2] = f2; ctx->f[20] = f20; ctx->f[21] = f21; ctx->f[3] = f3; ctx->f[4] = f4; if (df_at) Ps2SetGpr64(ctx, 1, sx64(at)); Ps2SetGpr64(ctx, 2, v0); Ps2SetGpr64(ctx, 29, sx64(sp)); if (df_v1) Ps2SetGpr64(ctx, 3, sx64(v1)); Ps2SetGpr64(ctx, 4, a0); Ps2SetGpr64(ctx, 5, a1); Ps2SetGpr64(ctx, 6, a2); ctx->fcr31 = fcr31;
-        ctx->pc = target;
-        return;
-    }
+    { const uint64_t a2_2 = Ps2GprU64(ctx, 2); const uint64_t a2_4 = Ps2GprU64(ctx, 4); const uint32_t a2_29 = Ps2GprU32(ctx, 29); const float a2_f12 = ctx->f[12]; const float a2_f13 = ctx->f[13]; const float a2_f20 = ctx->f[20]; const float a2_f21 = ctx->f[21]; a4::vec4 a4_vf0 = ctx->vu0_vf[0]; a4::vec4 a4_vf5 = ctx->vu0_vf[5]; a4::vec4 a4_vf6 = ctx->vu0_vf[6]; a4::vec4 a4_vf7 = ctx->vu0_vf[7]; a4::vec4 a4_vacc = ctx->vu0_acc; float a4_vq = ctx->vu0_q; uint16_t a4_vstat = ctx->vu0_status; uint64_t a4_h2 = a4::hi64(ctx->r[2]); uint64_t a3_xo[6] = {(uint64_t)a1_bits(ctx->f[12]), (uint64_t)a1_bits(ctx->f[13]), (uint64_t)a1_bits(ctx->f[14]), (uint64_t)a1_bits(ctx->f[20]), (uint64_t)a1_bits(ctx->f[21]), Ps2GprU64(ctx, 6)}; A5_IN(113); const a1::RetVF a2_r = typed::is_predict_to_acting_base_yaw_rot_nico_yaw_pitch_cntrl(rdram, runtime, a2_2, a2_4, a2_29, a2_f12, a2_f13, a2_f20, a2_f21, a4_vf0, a4_vf5, a4_vf6, a4_vf7, a4_vacc, a4_vq, a4_vstat, a4_h2, a3_xo); A5_OUT(); Ps2SetGpr64(ctx, 2, a2_r.v0); ctx->f[0] = a2_r.f0; ctx->f[12] = a1_flt((uint32_t)a3_xo[0]); ctx->f[13] = a1_flt((uint32_t)a3_xo[1]); ctx->f[14] = a1_flt((uint32_t)a3_xo[2]); ctx->f[20] = a1_flt((uint32_t)a3_xo[3]); ctx->f[21] = a1_flt((uint32_t)a3_xo[4]); Ps2SetGpr64(ctx, 6, a3_xo[5]); ctx->vu0_vf[5] = a4_vf5; ctx->vu0_vf[6] = a4_vf6; ctx->vu0_vf[7] = a4_vf7; ctx->vu0_acc = a4_vacc; ctx->vu0_q = a4_vq; ctx->vu0_status = a4_vstat; ctx->pc = Ps2GprU32(ctx, 31); return; }
 }
 }
 

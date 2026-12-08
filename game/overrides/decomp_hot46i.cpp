@@ -89,6 +89,7 @@
 #include "sotc_decomp.h"
 #include "sotc_p2.h"
 #include "y3_objanim.h"
+#include "t4b_hooks.h" // round T4b
 
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_memory.h"
@@ -508,7 +509,8 @@ namespace decomp_hot46i
 
         // The prologue (its order).
         WRITE64(sp + 0xA8u, GPR_U64(ctx, 21));
-        WRITE32(sp + 0x70u, GPR_U32(ctx, 4)); // the object's id
+        const uint32_t t4bObject = GPR_U32(ctx, 4); // the object's id (round T4b: kept for t4b_hooks.h)
+        WRITE32(sp + 0x70u, t4bObject);
         WRITE64(sp + 0x80u, GPR_U64(ctx, 16));
         WRITE64(sp + 0x88u, GPR_U64(ctx, 17));
         WRITE64(sp + 0x90u, GPR_U64(ctx, 18));
@@ -668,6 +670,7 @@ namespace decomp_hot46i
         // The switch bytes.
         const uint8_t sw38 = READ8(pos + 0x38u);
         WRITE8(cls + 0x1B7u, sw38);
+        t4b_hooks::flag(runtime, t4bObject, 1, sw38, false); // round T4b: the host camera-linked byte
         if (sw38 != 0u)
         {
             WRITE128(cls + 0x40u, READ128(pos));
@@ -692,6 +695,7 @@ namespace decomp_hot46i
         SET_GPR_U64(ctx, 2, sw34);
         SET_GPR_U32(ctx, 3, static_cast<uint32_t>(sw34) << 24);
         WRITE8(cls + 0x1B6u, sw34);
+        t4b_hooks::flag(runtime, t4bObject, 0, sw34, false); // round T4b: the host billboard byte
         if (sw34 != 0u)
         {
             SET_GPR_VEC(ctx, 2, READ128(pos + 0x10u));

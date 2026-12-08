@@ -25,6 +25,7 @@
 #include "runtime/ee_scheduler.h"
 #include "ThreadNaming.h"
 #include "runtime/ps2_thread_load.h"
+#include "runtime/ps2_hang.h"
 #include "Kernel/Stubs/Audio.h"
 #include "Kernel/Stubs/GS.h"
 #include "Kernel/Stubs/MPEG.h"
@@ -1018,6 +1019,7 @@ namespace
             told = true;
             // Round 33: off the game thread's core (SOTC_THREADS=1).
             native_renderer::threads::place(native_renderer::threads::kAudio);
+            ps2_hang::iam(ps2_hang::kAudio); // round HW1
             SceKernelThreadInfo info{};
             info.size = sizeof(info);
             if (sceKernelGetThreadInfo(sceKernelGetThreadId(), &info) >= 0)
@@ -1025,6 +1027,7 @@ namespace
                              info.currentPriority, info.initPriority, static_cast<unsigned>(info.currentCpuAffinityMask), frames);
         }
 #endif
+        ps2_hang::mark(ps2_hang::kAudio, "in the sound callback");
         auto *out = static_cast<int16_t *>(buffer);
         size_t produced = 0;
         if (ps2x::iop::IopSubsystem *iop = g_spu2AudioSource.load(std::memory_order_acquire))
@@ -1040,6 +1043,7 @@ namespace
         if (volume < 10)
             for (size_t i = 0; i < produced * 2u; ++i)
                 out[i] = static_cast<int16_t>(out[i] * volume / 10);
+        ps2_hang::mark(ps2_hang::kAudio, "out of the sound callback (SDL's loop)");
     }
 }
 
@@ -1110,7 +1114,7 @@ bool PS2Runtime::initialize(const char *title)
             else
                 std::cerr << "[gs:hw] could not create the GS GL context" << std::endl;
         }
-        if (std::getenv("SOTC_NATIVE_GL"))
+        if (ps2_diag::env("SOTC_NATIVE_GL"))
         {
             // The native renderer on OpenGL (to check it against Metal): its own
             // hidden context, current on the game thread that drives it.
@@ -1593,6 +1597,8 @@ bool PS2Runtime::noCheckFinish(R5900Context *ctx, uint32_t entryPc, uint32_t ret
 // holds something else; code that writes the table itself rechecks (ps2DirectRecheck) or suspends the calls
 // (ps2DirectSuspend: the call counter's thunks, a spy). Single writer: the game thread.
 bool g_ps2DirectCalls = false;
+void (*g_ps2TableWriteHook)(uint32_t address) = nullptr; // round T1 (ps2_runtime.h)
+void (*g_ps2TableBulkHook)() = nullptr;
 uint32_t g_ps2TrustHits[2] = {0u, 0u};
 namespace
 {
@@ -1628,6 +1634,8 @@ void ps2DirectTarget(uint32_t address, PS2Runtime::RecompiledFunction fn)
 
 uint32_t ps2DirectRecheck(bool log)
 {
+    if (g_ps2TableBulkHook)
+        g_ps2TableBulkHook(); // round T1
     DirectState &d = directState();
     uint32_t bad = 0u;
     for (const auto &[address, fn] : d.targets)
@@ -1670,6 +1678,8 @@ void ps2DirectEnable(bool on)
 
 void ps2DirectSuspend(bool suspend)
 {
+    if (g_ps2TableBulkHook)
+        g_ps2TableBulkHook(); // round T1
     directState().suspended += suspend ? 1 : -1;
     directUpdateFlag();
 }
@@ -1686,6 +1696,8 @@ bool PS2Runtime::replaceFunction(uint32_t address, RecompiledFunction func)
         return false;
     }
 
+    if (g_ps2TableWriteHook)
+        g_ps2TableWriteHook(address); // round T1: before the slot changes
     if (ReplacedLog &log = replacedLog(); log.path)
         log.originals.emplace(address, g_ps2RecompiledFunctionTable[slot]);
     if (DirectState &d = directState(); d.armed)
@@ -2012,13 +2024,8 @@ bool PS2Runtime::dispatchGuestBranch(uint8_t *rdram,
         return false; // pc on the target: the worker's loops go on from there
     }
 
-    // Every inter-function transfer is also a deterministic EE safe point.
-    // Backward edges inside generated functions use eeCheckpointDue(), while
-    // this charge bounds straight-line call chains that have no local loop.
-    if (eeCheckpointDue(kEeDispatchCycles))
-    {
-        return false;
-    }
+    // Every inter-function transfer is also an EE safe point.
+    eeCheckpointDue(kEeDispatchCycles);
 
     if (!isCall)
     {
@@ -2071,9 +2078,10 @@ bool PS2Runtime::callGuestSlow(uint8_t *rdram, R5900Context *ctx, uint32_t targe
     // are off (PS2X_DIRECT_DISPATCH=0).
     if (!m_directDispatch || !guestFunctionAt(target))
         return dispatchGuestBranch(rdram, ctx, target, sourcePc, returnPc, kind, debugName);
-    // Too deep on the host stack: unwind like a checkpoint; the scheduler
-    // runs the callee (and its return comes back through the scheduler).
-    m_eeClock.unwinding = true;
+    // Too deep on the host stack: the callers return and the coroutine's base loop runs the callee from pc, its return
+    // and theirs at their labels (the generated bodies'). Not met in any run (counted: a "[co1]" line each time).
+    noteStackFloor(target);
+    ++m_guestJumpSerial; // (pc on a recursive callee's entry is not its return)
     return false;
 }
 
@@ -2086,16 +2094,13 @@ void PS2Runtime::jumpGuestSlow(RecompiledFunction fn, uint8_t *rdram, R5900Conte
     // scheduler), then the checkpoint, then the host stack's floor.
     if (!fn || !m_directDispatch)
         return;
-    if (eeCheckpointDue(kEeDispatchCycles))
-        return;
-    m_eeClock.unwinding = true;
+    eeCheckpointDue(kEeDispatchCycles);
+    noteStackFloor(ctx->pc); // pc is on the target: the coroutine's base loop runs it
 }
 
 bool PS2Runtime::finishGuestCall(R5900Context *ctx, uint32_t entryPc, uint32_t returnPc, uint32_t jumpSerial)
 {
-    // While unwinding to the scheduler, ctx->pc is where the deepest pending
-    // call resumes; it can equal this callee's entry in recursive code.
-    if (isStopRequested() || ctx->pc == 0u || m_eeClock.unwinding)
+    if (isStopRequested() || ctx->pc == 0u)
     {
         return false;
     }
@@ -2165,14 +2170,6 @@ void PS2Runtime::vu0StartMicroProgram(uint8_t *rdram, R5900Context *ctx, uint32_
 
 void PS2Runtime::handleSyscall(uint8_t *rdram, R5900Context *ctx)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-    {
-        ps2_difftrace::event(this, ps2_difftrace::kSyscall, rdram, ctx, 0, 0, 0, 0, [&]() -> uint64_t
-                             { handleSyscallBody(rdram, ctx); return 0u; });
-        return;
-    }
-#endif
     handleSyscallBody(rdram, ctx);
 }
 
@@ -2183,14 +2180,6 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx)
 
 void PS2Runtime::handleSyscall(uint8_t *rdram, R5900Context *ctx, uint32_t encodedSyscallId)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-    {
-        ps2_difftrace::event(this, ps2_difftrace::kSyscall, rdram, ctx, encodedSyscallId, 0, 0, 0, [&]() -> uint64_t
-                             { handleSyscallBody(rdram, ctx, encodedSyscallId); return 0u; });
-        return;
-    }
-#endif
     handleSyscallBody(rdram, ctx, encodedSyscallId);
 }
 
@@ -2204,9 +2193,6 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t e
                                  "This breaks the atomic basic block model and is structurally unsupported by the emulator.");
     }
 
-    // Generated code goes on after a syscall instruction without a test: a
-    // thread switch inside throws (round 52, EeScheduler::leaveThread).
-    const EeScheduler::ThrowScope noReturn(*m_eeScheduler);
     const uint32_t syscallId = (encodedSyscallId != 0u)
                                    ? encodedSyscallId
                                    : getRegU32(ctx, 3); // $v1 / $3 is the EE kernel syscall number
@@ -2235,14 +2221,6 @@ void PS2Runtime::handleSyscallBody(uint8_t *rdram, R5900Context *ctx, uint32_t e
 
 void PS2Runtime::handleBreak(uint8_t *rdram, R5900Context *ctx)
 {
-#if PS2X_DIFFTRACE
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-    {
-        ps2_difftrace::event(this, ps2_difftrace::kBreak, rdram, ctx, 0, 0, 0, 0, [&]() -> uint64_t
-                             { handleBreakBody(rdram, ctx); return 0u; });
-        return;
-    }
-#endif
     handleBreakBody(rdram, ctx);
 }
 
@@ -2994,23 +2972,12 @@ void PS2Runtime::postEeEvent(EeEvent event)
     m_eeScheduler->postEvent(event);
 }
 
-bool PS2Runtime::eeCheckpointSlow() noexcept
-{
-#if PS2X_DIFFTRACE
-    // Decomp D6: a trace check's body reaches the scheduler (ps2_difftrace.h); the handler uses the check's own rdram / ctx.
-    if (__builtin_expect(ps2_difftrace::g_top, 0))
-        return ps2_difftrace::event(this, ps2_difftrace::kCheckpoint, nullptr, nullptr, 0, 0, 0, 0, [&]() -> uint64_t
-                                    { return eeCheckpointSlowBody() ? 1u : 0u; }) != 0u;
-#endif
-    return eeCheckpointSlowBody();
-}
-
-bool PS2Runtime::eeCheckpointSlowBody() noexcept
+void PS2Runtime::eeCheckpointSlow() noexcept
 {
     if (ps2_worker::isShell(this)) // round 91: the worker's clock has no scheduler (its gate is not reached)
     {
         m_eeClock.run = 0;
-        return false;
+        return;
     }
 #if !PS2X_EE_CLOCK64
     // Round N6: how far past an open gate the clock was when a checkpoint saw it (NOCHK off / on).
@@ -3024,21 +2991,14 @@ bool PS2Runtime::eeCheckpointSlowBody() noexcept
             g_ps2NoCheckStats.overMax[on] = over;
     }
 #endif
-    return m_eeScheduler->checkpointSlow();
+    m_eeScheduler->checkpointSlow();
 }
 
-[[noreturn]] void PS2Runtime::eeWaitVSyncTicks(uint32_t ticks, uint32_t resumePc)
+void PS2Runtime::eeWaitVSyncTicks(uint32_t ticks)
 {
     const uint64_t currentTick = m_eeScheduler->currentVSyncTick();
     const uint64_t waitTicks = std::max<uint64_t>(1u, ticks);
-    m_eeScheduler->waitVSync(currentTick + waitTicks - 1u,
-                             0,
-                             [resumePc](R5900Context &context)
-                             {
-                                 context.pc = resumePc;
-                             },
-                             false); // round B2: the exception always (the thread goes on at resumePc, not at its caller)
-    __builtin_unreachable();
+    m_eeScheduler->waitVSync(currentTick + waitTicks - 1u, 0);
 }
 
 void PS2Runtime::addEeExitHandler(int threadId, uint32_t function, uint32_t argument)
@@ -3153,6 +3113,22 @@ void PS2Runtime::HandleIntegerOverflow(R5900Context *ctx)
 {
     raiseCop0Exception(ctx, EXCEPTION_INTEGER_OVERFLOW);
 }
+
+#if defined(__vita__)
+// Round HW1: the guest thread running now, for the hang report (plain reads; 0: none).
+static std::atomic<const EeScheduler *> g_hangScheduler{nullptr};
+extern "C" int ps2x_hang_guest(uint32_t *pc, uint32_t *ra, uint32_t *sp)
+{
+    const EeScheduler *s = g_hangScheduler.load(std::memory_order_acquire);
+    const R5900Context *c = s ? s->profileContext() : nullptr;
+    if (!c)
+        return 0;
+    *pc = c->pc;
+    *ra = static_cast<uint32_t>(_mm_extract_epi32(c->r[31], 0));
+    *sp = static_cast<uint32_t>(_mm_extract_epi32(c->r[29], 0));
+    return 1;
+}
+#endif
 
 void PS2Runtime::run()
 {
@@ -3324,12 +3300,13 @@ void PS2Runtime::run()
     }
 
 #if defined(PLATFORM_VITA)
-    // std::thread takes the pthread default stack, 32 KB on the Vita: the
-    // game thread nests recompiled calls (EeScheduler::run budgets 384 KB of
-    // them), give it 1 MB. pthread_create reads the default when called.
+    // std::thread takes the pthread default stack, 32 KB on the Vita. Guest
+    // code runs on the guest threads' own stacks (EeScheduler's coroutines,
+    // round CO1); this one runs the dispatcher, the events and the start-up.
+    // pthread_create reads the default when called.
     extern unsigned int _pthread_stack_default_user;
     const unsigned int threadStackDefault = _pthread_stack_default_user;
-    _pthread_stack_default_user = 1024u * 1024u;
+    _pthread_stack_default_user = 256u * 1024u;
 #endif
 #if defined(__vita__)
     native_renderer::logCaptureStderr(); // round 34: stderr through the log ring (SOTC_LOG_STDERR)
@@ -3345,6 +3322,7 @@ void PS2Runtime::run()
         ps2_load::setThreadSlot(ps2_load::kGame);
 #if defined(__vita__)
         ps2_load::gameThreadUid.store(sceKernelGetThreadId(), std::memory_order_relaxed); // round 129's sampler
+        ps2_hang::iam(ps2_hang::kGame); // round HW1
 #endif
         // Guest float code runs like the EE: round toward zero, no denormals.
         ps2SetEeFloatingPointMode();
@@ -3380,6 +3358,11 @@ void PS2Runtime::run()
     uint64_t tick = 0;
 #if defined(__vita__) && defined(PS2X_VITA_SDL2_SHIM)
     native_renderer::threads::place(native_renderer::threads::kMain); // off the game thread's core (SOTC_THREADS=1)
+    {
+        std::recursive_mutex &ps2xVitaGlMutex();
+        ps2_hang::noteMutex("GL", &ps2xVitaGlMutex()); // round HW1
+    }
+    g_hangScheduler.store(m_eeScheduler.get(), std::memory_order_release);
 #endif
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
@@ -3398,7 +3381,7 @@ void PS2Runtime::run()
             // capped, every frame takes 2). SOTC_CAP30_ALWAYS=1: as set.
             static bool slowGame = false;
             {
-                static const bool always = std::getenv("SOTC_CAP30_ALWAYS") && std::atoi(std::getenv("SOTC_CAP30_ALWAYS")) != 0;
+                static const bool always = ps2_diag::env("SOTC_CAP30_ALWAYS") && std::atoi(ps2_diag::env("SOTC_CAP30_ALWAYS")) != 0;
                 const uint32_t draws = native_renderer::g_lastFrameDraws.load(std::memory_order_relaxed);
                 const bool was = slowGame;
                 slowGame = always || (draws >= 150u ? true : (draws < 40u ? false : slowGame));
@@ -3584,6 +3567,7 @@ void PS2Runtime::run()
         if (statsEnabled && GetTime() >= nextStats)
         {
             nextStats += 5.0;
+            ps2_hang::mark(ps2_hang::kMain, "prints [stats]");
             {
                 // Busy share of each emulation thread over the window (wall time
                 // minus the time spent at its waits).
@@ -3796,6 +3780,41 @@ void PS2Runtime::run()
                           << " pc=0x" << t.pc << " ra=0x" << t.ra << std::dec
                           << (t.id == ee.runningThreadId ? " RUNNING" : "") << std::endl;
             }
+            std::cerr << "[threads] runs";
+            for (int i = 1; i < 16; ++i)
+                std::cerr << " t" << i << "=" << g_eeS11.runs[i];
+            std::cerr << std::endl;
+            for (const auto &s : ee.semaphores)
+                if (s.waiters)
+                    std::cerr << "[threads]   sema " << s.id << " count=" << s.count << " max=" << s.maxCount << " waiters=" << s.waiters << std::endl;
+            // PS2X_THREAD_DUMP_WORDS=<hex addr>,<hex addr>,...: guest words printed with the dump (debug).
+            static const std::vector<uint32_t> dumpWords = []
+            {
+                std::vector<uint32_t> v;
+                if (const char *e = std::getenv("PS2X_THREAD_DUMP_WORDS"))
+                    for (const char *p = e; *p;)
+                    {
+                        char *end = nullptr;
+                        const unsigned long a = std::strtoul(p, &end, 16);
+                        if (end == p)
+                            break;
+                        v.push_back(static_cast<uint32_t>(a) & 0x1FFFFFCu);
+                        p = *end ? end + 1 : end;
+                    }
+                return v;
+            }();
+            if (!dumpWords.empty())
+            {
+                const uint8_t *ram = m_memory.getRDRAM();
+                std::cerr << "[threads] words" << std::hex;
+                for (uint32_t a : dumpWords)
+                {
+                    uint32_t w;
+                    std::memcpy(&w, ram + a, 4);
+                    std::cerr << " " << a << "=" << w;
+                }
+                std::cerr << std::dec << std::endl;
+            }
         }
 
         // Optional periodic capture of the guest frame (without the debug UI):
@@ -3938,9 +3957,13 @@ void PS2Runtime::run()
         // (it holds the one GL through every vsync and starves the GS).
         const double gsPresent = lastGsPresent.load(std::memory_order_relaxed);
         if (gsPresent < 0.0 || GetTime() - gsPresent > 3.0)
+        {
+            ps2_hang::mark(ps2_hang::kMain, "draws the window itself (no picture for 3 s): waits for the GL lock / the swap");
             drawHostFrame(g_directFrame.id ? g_directFrame : frameTex, presentWidth, presentHeight);
+        }
         else
         {
+            ps2_hang::mark(ps2_hang::kMain, "its loop (a look every 4 ms)");
             PollInputEvents();
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
         }

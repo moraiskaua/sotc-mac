@@ -1,6 +1,7 @@
 #include "Common.h"
 #include "runtime/ps2_diag.h"
 #include "runtime/ps2_resume.h"
+#include "runtime/ps2_hang.h"
 #include "CD.h"
 #include "MPEG.h"
 #include "runtime/ee_scheduler.h"
@@ -343,7 +344,8 @@ namespace ps2_stubs
             }
             void aheadLoop()
             {
-                native_renderer::threads::place(native_renderer::threads::kLoader); // off the game thread's core (SOTC_THREADS=1)
+                native_renderer::threads::place(native_renderer::threads::kLoader);
+                ps2_hang::iam(ps2_hang::kAhead); // round HW1 // off the game thread's core (SOTC_THREADS=1)
                 Ahead &a = ahead();
                 for (;;)
                 {
@@ -450,6 +452,7 @@ namespace ps2_stubs
             void eeAheadLoop()
             {
                 native_renderer::threads::place(native_renderer::threads::kLoader);
+                ps2_hang::iam(ps2_hang::kEeAhead); // round HW1
                 EeAhead &a = eeAhead();
                 for (;;)
                 {
@@ -554,6 +557,7 @@ namespace ps2_stubs
             void workerLoop()
             {
                 native_renderer::threads::place(native_renderer::threads::kLoader);
+                ps2_hang::iam(ps2_hang::kReader); // round HW1
                 State &s = state();
                 std::unique_lock lock(s.mutex);
                 while (true)
@@ -934,8 +938,7 @@ namespace ps2_stubs
                     setReturnS32(ctx, 1);
                     return;
                 }
-                // Blocks this guest thread (does not return); the worker's
-                // ExternalWake readies it, and the data is copied then.
+                // Blocks this guest thread; the worker's ExternalWake readies it, and the data is copied then.
                 if (runtime)
                     runtime->eeScheduler().waitExternal(EeWaitReason::External, cd_async::kCdReadWaitType, cd_async::token(),
                                                         [](R5900Context &resumed)
@@ -946,7 +949,7 @@ namespace ps2_stubs
                                                                 ps2_stats::cdSyncDone();
                                                         });
                 if (runtime)
-                    return; // round B2: parked in place on a carrier, the completion already run (ee_scheduler.h)
+                    return;
             }
             cd_async::finish();
         }
@@ -1462,7 +1465,7 @@ namespace ps2_stubs
                             }
                             continueCdStRead(rdram, &resumeContext, runtime, state);
                         });
-                    return; // round B2: parked in place on a carrier, the completion already run (ee_scheduler.h)
+                    return;
                 }
 
                 uint32_t sectors = std::min(remaining, available);

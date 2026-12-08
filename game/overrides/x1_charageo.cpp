@@ -16,11 +16,6 @@
 // written to the context only where the original leaves them at a guest call or at the exit, the node quaternions four
 // dot products at a time, the bone products with the next bones' lines prefetched. The guest calls, their arguments,
 // the frame slots and the callee-saved registers at each call are the original's.
-//
-// SOTC_X1_CHECK=1: X1's run is recorded segment by segment (a segment: from one guest call to the next; the bytes it
-// read, the bytes it wrote, the context at each call), then the old body (a copy of decomp_charageo's, unchanged
-// statements) replays the same call on a copy of the entry context against the record, its writes kept in a shadow,
-// never in RAM; at each guest call and at the exit the two are compared. [x1chk] every 600 frames.
 #include "x1_chara.h"
 
 #include "sotc_decomp.h"
@@ -32,19 +27,30 @@
 #include "runtime/ps2_memory.h"
 #include "runtime/native_tuning.h"
 
+#include "t2_chara.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <unordered_map>
 #include <vector>
 
+namespace t2b // round T2 (t2_bridge.cpp): the native layout -> skinning chain's boundary
+{
+    void expectLayout(uint32_t cls);
+}
+namespace t2cloth
+{
+    void nodesCounted(bool declined);
+    void stepCounted(int item, bool declined);
+}
+namespace t2b
+{
+    bool skin(uint8_t *ram, uint32_t cls, uint32_t out, uint32_t a, uint32_t b, int count);
+}
 namespace dc1mot
 {
     void optionNodesCall(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t chara, uint32_t sp);
-}
-namespace s8cloth
-{
-    bool lastCloth(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, uint32_t lc, uint32_t ra, uint32_t sp);
 }
 
 namespace x1geo
@@ -69,84 +75,14 @@ namespace x1geo
         return b;
     }
 
-    // ---- the shadow: bytes by 16-byte line ---------------------------------------------------------------------------
-    // X1's side keeps the before-image of each byte it writes (check mode); the old body's side keeps its writes (they
-    // never reach RAM) and reads through them.
-    struct Shadow
-    {
-        struct Line
-        {
-            uint8_t b[16];
-            uint16_t valid;
-        };
-        std::unordered_map<uint32_t, Line> lines;
-        void clear() { lines.clear(); }
-        void before(const uint8_t *ram, uint32_t a, uint32_t n)
-        {
-            for (uint32_t i = 0; i < n; ++i)
-            {
-                const uint32_t x = (a + i) & PS2_RAM_MASK;
-                Line &l = lines[x >> 4];
-                const uint16_t bit = static_cast<uint16_t>(1u << (x & 15u));
-                if (!(l.valid & bit))
-                {
-                    l.b[x & 15u] = ram[x];
-                    l.valid |= bit;
-                }
-            }
-        }
-        void write(uint32_t a, const void *src, uint32_t n)
-        {
-            const uint8_t *s = static_cast<const uint8_t *>(src);
-            for (uint32_t i = 0; i < n; ++i)
-            {
-                const uint32_t x = (a + i) & PS2_RAM_MASK;
-                Line &l = lines[x >> 4];
-                l.b[x & 15u] = s[i];
-                l.valid |= static_cast<uint16_t>(1u << (x & 15u));
-            }
-        }
-        void read(const uint8_t *ram, uint32_t a, void *dst, uint32_t n) const
-        {
-            uint8_t *d = static_cast<uint8_t *>(dst);
-            for (uint32_t i = 0; i < n; ++i)
-            {
-                const uint32_t x = (a + i) & PS2_RAM_MASK;
-                d[i] = ram[x];
-                if (!lines.empty())
-                {
-                    const auto it = lines.find(x >> 4);
-                    if (it != lines.end() && (it->second.valid & (1u << (x & 15u))))
-                        d[i] = it->second.b[x & 15u];
-                }
-            }
-        }
-    };
-
-    // ---- guest memory: direct, or recorded (check mode: every byte read before X1 wrote it, every byte written) -----
-    struct Check;
-    void recRead(Check *k, uint32_t a, uint32_t n);
-    void recWrite(Check *k, uint32_t a, uint32_t n);
-    template <bool Log>
+    // ---- guest memory ----
     struct Mem
     {
         uint8_t *base;
-        Check *log;
         PS2_FORCE_INLINE uint8_t *p(uint32_t a) const { return base + (a & PS2_RAM_MASK); }
-        PS2_FORCE_INLINE void noteRead(uint32_t a, uint32_t n) const
-        {
-            if constexpr (Log)
-                recRead(log, a, n);
-        }
-        PS2_FORCE_INLINE void note(uint32_t a, uint32_t n) const
-        {
-            if constexpr (Log)
-                recWrite(log, a, n);
-        }
         template <class T>
         PS2_FORCE_INLINE T get(uint32_t a) const
         {
-            noteRead(a, sizeof(T));
             T v;
             std::memcpy(&v, p(a), sizeof(T));
             return v;
@@ -161,30 +97,25 @@ namespace x1geo
         // lq / sq: the address's low four bits ignored (as the Ram of decomp_charageo)
         PS2_FORCE_INLINE __m128 q(uint32_t a) const
         {
-            noteRead(a & ~0xFu, 16);
             __m128 v;
             std::memcpy(&v, base + (a & PS2_RAM_MASK & ~0xFu), 16);
             return v;
         }
         PS2_FORCE_INLINE void putq(uint32_t a, __m128 v) const
         {
-            note(a & ~0xFu, 16);
             std::memcpy(base + (a & PS2_RAM_MASK & ~0xFu), &v, 16);
         }
         PS2_FORCE_INLINE void put32(uint32_t a, uint32_t v) const
         {
-            note(a, 4);
             std::memcpy(p(a), &v, 4);
         }
         PS2_FORCE_INLINE void put64(uint32_t a, uint64_t v) const
         {
-            note(a, 8);
             std::memcpy(p(a), &v, 8);
         }
         PS2_FORCE_INLINE void putf(uint32_t a, float v) const { put32(a, fBits(v)); }
         PS2_FORCE_INLINE void put8(uint32_t a, uint8_t v) const
         {
-            note(a, 1);
             *p(a) = v;
         }
     };
@@ -351,8 +282,7 @@ namespace x1geo
         c = vcombine_f32(vget_high_f32(ab.val[0]), vget_high_f32(cd.val[0]));
         d = vcombine_f32(vget_high_f32(ab.val[1]), vget_high_f32(cd.val[1]));
     }
-    template <bool Log>
-    void nodeQuats(R5900Context *ctx, const Mem<Log> &m, uint32_t q, int32_t count)
+    void nodeQuats(R5900Context *ctx, const Mem &m, uint32_t q, int32_t count)
     {
         __m128 l14 = ctx->vu0_vf[14], l15 = ctx->vu0_vf[15];
         float qq = ctx->vu0_q;
@@ -362,8 +292,6 @@ namespace x1geo
         const uint32_t at = q & PS2_RAM_MASK & ~0xFu;
         if (count >= 4 && count <= 4096 && at + static_cast<uint32_t>(count) * 16u <= PS2_RAM_SIZE && (q & 0xFu) == 0u)
         {
-            m.noteRead(at, static_cast<uint32_t>(count) * 16u);
-            m.note(at, static_cast<uint32_t>(count) * 16u);
             uint8_t *const base = m.base + at;
             for (; i + 4 <= count; i += 4)
             {
@@ -407,13 +335,124 @@ namespace x1geo
         c_nodes.n += static_cast<uint64_t>(count);
     }
 
+    // Round T2b: the node quaternions by the native core (t2::normalizeNodes, plain IEEE: the deviation measured by
+    // round T2's check against nodeQuats, deleted). The boundary: the buffer as host floats; VU0's vf14 / vf15 / Q as nodeQuats
+    // leaves them (the status flags not: no reader). False: declined (nodeQuats runs).
+    bool nodesT2b(R5900Context *ctx, const Mem &m, uint32_t q, int32_t count)
+    {
+        const uint32_t at = q & PS2_RAM_MASK;
+        if (!t2::t2bOn() || count < 1 || count > 4096 || (q & 0xFu) != 0u || at < 0x1000u || at + static_cast<uint32_t>(count) * 16u > PS2_RAM_SIZE)
+        {
+            t2cloth::nodesCounted(true);
+            return false;
+        }
+        t2cloth::nodesCounted(false);
+        float *p = reinterpret_cast<float *>(m.base + at);
+        __m128 last;
+        std::memcpy(&last, p + 4 * (count - 1), 16);
+        float k;
+        k = t2::normalizeNodes(p, count);
+        ctx->vu0_vf[14] = last;
+        std::memcpy(&ctx->vu0_vf[15], p + 4 * (count - 1), 16);
+        ctx->vu0_q = k;
+        return true;
+    }
+
+    // Round T2c (with T2b; SOTC_T2B=0 / SOTC_T2=0 turn it off): step 5's root quaternions (+0x470 / +0x480) and gaze blend (+0x710) by the
+    // native cores (t2::rootQuats / t2::gazeBlend: plain IEEE, game logic: the deviation measured by round T2's check,
+    // deleted, against the old statements below, run on the same inputs).
+    // The old statements (the decline path): the class's +0x38 bit 3 in slerp; f0 / f1, the
+    // FPU condition and the frame's dead stores (sp + 0x94) as the body wrote them.
+    __attribute__((noinline)) void rootOld(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
+    {
+        r.putq(c + 0x470u, r.q(r.u32(c + 0x13Cu)));
+        if (!slerp)
+            return;
+        const float t724 = r.f(c + 0x724u);
+        ctx->f[1] = t724;
+        r.putq(c + 0x470u, qmul(ctx, r.q(c + 0x470u), r.q(c + 0x490u)));
+        ctx->f[0] = 1.0f;
+        const bool le = FPU_C_OLE_S(1.0f, t724);
+        ctx->fcr31 = le ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
+        if (le)
+            r.putq(c + 0x480u, r.q(c + 0x470u));
+        else
+        {
+            r.putq(sp + 0x40u, r.q(c + 0x480u));
+            const uint32_t d = dot(ctx, r.q(c + 0x470u), r.q(sp + 0x40u));
+            ctx->f[0] = bitsF(d);
+            r.put32(sp + 0x94u, d);
+            if (static_cast<int32_t>(d) < 0)
+                negate(ctx, r, sp + 0x40u);
+            r.putq(c + 0x480u, blend(ctx, r.q(c + 0x470u), r.q(sp + 0x40u), fBits(t724)));
+            norm(ctx, r, c + 0x480u);
+        }
+    }
+    // dir at dirAt (sp + 0x40: GetMotionGazeDirInfo and its two helpers' result) -> +0x710.
+    __attribute__((noinline)) void gazeOld(R5900Context *ctx, const Mem &r, uint32_t c, uint32_t dirAt, uint32_t sp)
+    {
+        r.putq(dirAt, qmul(ctx, r.q(r.u32(c + 0x13Cu)), r.q(dirAt)));
+        const float t744 = r.f(c + 0x744u);
+        ctx->f[1] = t744;
+        ctx->f[0] = 1.0f;
+        const uint32_t a0 = c + 0x710u;
+        const bool lt = FPU_C_OLT_S(t744, 1.0f);
+        ctx->fcr31 = lt ? (ctx->fcr31 | 0x800000u) : (ctx->fcr31 & ~0x800000u);
+        if (lt)
+        {
+            r.putq(sp + 0x60u, r.q(a0));
+            const uint32_t d = dot(ctx, r.q(dirAt), r.q(sp + 0x60u));
+            ctx->f[0] = bitsF(d);
+            r.put32(sp + 0x98u, d);
+            if (static_cast<int32_t>(d) < 0)
+                negate(ctx, r, sp + 0x60u);
+            r.putq(a0, blend(ctx, r.q(dirAt), r.q(sp + 0x60u), fBits(t744)));
+            norm(ctx, r, a0);
+            norm(ctx, r, a0);
+        }
+        else
+            r.putq(a0, r.q(dirAt));
+    }
+    // The default path: the quaternions gathered from the character (+0x13C's pointer, +0x490, +0x724 / +0x744) as host
+    // floats, the native core, the results published in place (+0x470 / +0x480 / +0x710: read by the root dynamics, the
+    // pose, the scripts). Not written: VU0's registers / f0 / f1 / the FPU condition the old statements leave (no
+    // reader: the body's next statements set what its calls take) and the frame's dead stores. False: declined.
+    inline bool qAt(uint32_t a) { return (a & 0xFu) == 0u && (a & PS2_RAM_MASK) >= 0x1000u && (a & PS2_RAM_MASK) + 16u <= PS2_RAM_SIZE; }
+    bool rootT2c(R5900Context *ctx, const Mem &r, uint32_t c, bool slerp, uint32_t sp)
+    {
+        {
+            const uint32_t rootAt = r.u32(c + 0x13Cu);
+            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x470u);
+            t2cloth::stepCounted(0, !ok);
+            if (!ok)
+                return false;
+            {
+                float *q470 = reinterpret_cast<float *>(r.base + (c & PS2_RAM_MASK) + 0x470u);
+                t2::rootQuats(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), q470 + 8, r.f(c + 0x724u), slerp, q470, q470 + 4);
+            }
+            return true;
+        }
+    }
+    bool gazeT2c(R5900Context *ctx, const Mem &r, uint32_t c, uint32_t dirAt, uint32_t sp)
+    {
+        {
+            const uint32_t rootAt = r.u32(c + 0x13Cu);
+            const bool ok = t2::t2bOn() && qAt(rootAt) && qAt(c + 0x710u) && qAt(dirAt);
+            t2cloth::stepCounted(1, !ok);
+            if (!ok)
+                return false;
+            t2::gazeBlend(reinterpret_cast<const float *>(r.base + (rootAt & PS2_RAM_MASK)), reinterpret_cast<const float *>(r.base + (dirAt & PS2_RAM_MASK)),
+                              r.f(c + 0x744u), reinterpret_cast<float *>(r.base + ((c + 0x710u) & PS2_RAM_MASK)));
+            return true;
+        }
+    }
+
     // ---- the bone matrices: out[i] = a[i] x b[i] (the posed bone, scaled, times its inverse bind) ------------------------
     // pose82::boneProducts' NEON chain (the same intrinsics in the same order: the same bits), with the lines of the
     // bones three ahead asked for (the A9's hardware prefetcher is off on the Vita). False: a range outside main RAM or
     // overlapping (the old clamped loop then).
     inline bool boneRange(uint32_t a, uint32_t bytes) { return (a & 0xFu) == 0u && a >= 0x1000u && a + bytes <= 0x02000000u && a + bytes > a; }
-    template <bool Log>
-    bool boneProducts(const Mem<Log> &m, uint32_t out, uint32_t a, uint32_t b, int count)
+    bool boneProducts(const Mem &m, uint32_t out, uint32_t a, uint32_t b, int count)
     {
         const uint32_t bytes = static_cast<uint32_t>(count) * 0x40u;
         if (count <= 0 || count > 1024 || !boneRange(out, bytes) || !boneRange(a, bytes) || !boneRange(b, bytes))
@@ -421,9 +460,6 @@ namespace x1geo
         auto overlaps = [bytes](uint32_t x, uint32_t y) { return x < y + bytes && y < x + bytes; };
         if (overlaps(out, a) || overlaps(out, b))
             return false;
-        m.noteRead(a, bytes);
-        m.noteRead(b, bytes);
-        m.note(out, bytes);
         const float *pa = reinterpret_cast<const float *>(m.p(a)), *pb = reinterpret_cast<const float *>(m.p(b));
         float *po = reinterpret_cast<float *>(m.p(out));
         for (int i = 0; i < count; ++i, pa += 16, pb += 16, po += 16)
@@ -450,282 +486,6 @@ namespace x1geo
         return true;
     }
 
-    // ---- the check (SOTC_X1_CHECK=1): X1 recorded, then the old body replayed against the record ------------------------
-    // While X1 runs (for real: its writes and its guest calls are the game's), each segment (from the entry or a guest
-    // call's return to the next guest call or the exit) records every byte it reads before writing it (the value then)
-    // and every byte it writes (the value before, and at the segment's end the value it left), and the whole context at
-    // each guest call (before it, and after it returns). Then the old body (x1_charageo_ref.inc) runs on a copy of the
-    // entry context, on the same thread: its reads see its own writes of the segment, then the segment's recorded
-    // values; at each of its guest calls its context, the call's site and target and every byte it wrote in the segment
-    // are compared with X1's, and its context is set to what X1's call left. No host thread, no second run of a callee.
-    // A byte the old body reads that X1 neither read nor wrote in the segment cannot be checked: counted (unrecorded).
-    struct Check
-    {
-        struct Line
-        {
-            uint8_t rv[16]; // the value before the segment wrote it (read first or written first)
-            uint8_t wv[16]; // the value X1 left (at the segment's end)
-            uint16_t rmask = 0, wmask = 0;
-        };
-        struct Seg
-        {
-            std::unordered_map<uint32_t, Line> lines;
-            std::vector<uint8_t> pre, post; // the context before the call (or at the exit), after it
-            uint32_t site = 0, target = 0;
-            bool exit = false;
-        };
-        std::vector<Seg> segs;
-        size_t cur = 0, used = 0;
-        std::vector<uint8_t> entry;
-        uint8_t *rdram = nullptr;
-        uint64_t calls = 0, boundaries = 0, bytes = 0, bad = 0, from = 0, skipped = 0, unrecorded = 0;
-        bool active = false, abiOnly = false;
-        const char *name = "body";
-        void (*ref)(Check &) = nullptr; // the replayed old code
-
-        static std::vector<uint8_t> bytesOf(const R5900Context *ctx)
-        {
-            const uint8_t *b = reinterpret_cast<const uint8_t *>(ctx);
-            return std::vector<uint8_t>(b, b + sizeof(R5900Context));
-        }
-        Seg &seg() { return segs[cur]; }
-        void read(uint32_t a, uint32_t n)
-        {
-            Seg &s = seg();
-            for (uint32_t i = 0; i < n; ++i)
-            {
-                const uint32_t x = (a + i) & PS2_RAM_MASK;
-                Line &l = s.lines[x >> 4];
-                const uint16_t bit = static_cast<uint16_t>(1u << (x & 15u));
-                if (!((l.rmask | l.wmask) & bit))
-                {
-                    l.rv[x & 15u] = rdram[x];
-                    l.rmask |= bit;
-                }
-            }
-        }
-        void write(uint32_t a, uint32_t n)
-        {
-            Seg &s = seg();
-            for (uint32_t i = 0; i < n; ++i)
-            {
-                const uint32_t x = (a + i) & PS2_RAM_MASK;
-                Line &l = s.lines[x >> 4];
-                const uint16_t bit = static_cast<uint16_t>(1u << (x & 15u));
-                if (!((l.rmask | l.wmask) & bit))
-                {
-                    l.rv[x & 15u] = rdram[x];
-                    l.rmask |= bit;
-                }
-                l.wmask |= bit;
-            }
-        }
-        void open()
-        {
-            if (used == segs.size())
-                segs.emplace_back();
-            cur = used++;
-            Seg &s = segs[cur];
-            s.lines.clear();
-            s.exit = false;
-            s.site = s.target = 0;
-        }
-        void close(const R5900Context *ctx, uint32_t site, uint32_t target, bool exit)
-        {
-            Seg &s = seg();
-            for (auto &l : s.lines)
-                for (uint32_t b = 0; b < 16u; ++b)
-                    if (l.second.wmask & (1u << b))
-                        l.second.wv[b] = rdram[(l.first << 4) | b];
-            s.pre = bytesOf(ctx);
-            s.site = site;
-            s.target = target;
-            s.exit = exit;
-        }
-        // X1's side
-        void begin(uint8_t *ram, const R5900Context *ctx)
-        {
-            rdram = ram;
-            entry = bytesOf(ctx);
-            used = 0;
-            open();
-            ++calls;
-        }
-        void boundary(const R5900Context *ctx, uint32_t s, uint32_t t) { close(ctx, s, t, false); }
-        void resume(const R5900Context *ctx)
-        {
-            seg().post = bytesOf(ctx);
-            open();
-        }
-        void end(const R5900Context *ctx);
-
-        // ---- the old body's side (the replay) ----
-        struct Replay
-        {
-            Check *k;
-            Shadow own; // the old body's writes of the current segment
-            size_t at = 0;
-            bool off = false; // a difference was found: the rest of this call is not compared
-            void read(const uint8_t *ram, uint32_t a, void *dst, uint32_t n)
-            {
-                uint8_t *d = static_cast<uint8_t *>(dst);
-                const Seg *s = at < k->used ? &k->segs[at] : nullptr;
-                for (uint32_t i = 0; i < n; ++i)
-                {
-                    const uint32_t x = (a + i) & PS2_RAM_MASK;
-                    const auto oi = own.lines.find(x >> 4);
-                    if (oi != own.lines.end() && (oi->second.valid & (1u << (x & 15u))))
-                    {
-                        d[i] = oi->second.b[x & 15u];
-                        continue;
-                    }
-                    if (s)
-                    {
-                        const auto li = s->lines.find(x >> 4);
-                        if (li != s->lines.end() && (li->second.rmask & (1u << (x & 15u))))
-                        {
-                            d[i] = li->second.rv[x & 15u];
-                            continue;
-                        }
-                    }
-                    d[i] = ram[x];
-                    if (k->unrecorded++ < 16)
-                        std::fprintf(stderr, "[x1chk] %s: segment %u read %08x (%u bytes from %08x) unrecorded\n", k->name, static_cast<unsigned>(at), x, n, a);
-                }
-            }
-            void write(uint32_t a, const void *src, uint32_t n) { own.write(a, src, n); }
-        };
-        Replay replay{this};
-        R5900Context *rc = nullptr; // the old body's context (static storage)
-        R5900Context *xc = nullptr; // X1's recorded context, unpacked for the compare
-
-        bool sameReg(const void *a, const void *b, size_t n) { return std::memcmp(a, b, n) == 0; }
-        // the old body at a guest call (exit = false) or at its exit
-        void refBoundary(uint32_t s, uint32_t t, bool atExit = false)
-        {
-            if (replay.off)
-                return;
-            ++boundaries;
-            const char *what = nullptr;
-            int idx = -1;
-            uint32_t badAt = 0;
-            const Seg *g = replay.at < used ? &segs[replay.at] : nullptr;
-            if (!g || g->exit != atExit || (!atExit && (g->site != s || g->target != t)))
-                what = "the next call";
-            if (!what)
-            {
-                std::memcpy(static_cast<void *>(xc), g->pre.data(), sizeof(R5900Context));
-                // abiOnly (xz: the recompiled code's scratch registers are not the callees' or the caller's business):
-                // the low 64 bits of a0-a3 / t0-t3 (arguments), s0-s7, sp, fp, ra (v0 / v1 too at the exit); f12-f31
-                auto abiGpr = [&](int i)
-                {
-                    return (i >= 4 && i <= 11) || (i >= 16 && i <= 23) || i >= 29 || (atExit && (i == 2 || i == 3));
-                };
-                for (int i = 0; !what && i < 32; ++i)
-                    if (abiOnly ? (abiGpr(i) && !sameReg(&xc->r[i], &rc->r[i], 8)) : !sameReg(&xc->r[i], &rc->r[i], 16))
-                        what = "a GPR", idx = i;
-                for (int i = abiOnly ? 12 : 0; !what && i < 32; ++i)
-                    if (!sameReg(&xc->f[i], &rc->f[i], 4))
-                        what = "an FPR", idx = i;
-                for (int i = 1; !what && i < 32; ++i)
-                    if (!sameReg(&xc->vu0_vf[i], &rc->vu0_vf[i], 16))
-                        what = "a VU0 register", idx = i;
-                if (!what && !sameReg(&xc->vu0_acc, &rc->vu0_acc, 16))
-                    what = "ACC";
-                if (!what && !sameReg(&xc->vu0_q, &rc->vu0_q, 4))
-                    what = "Q";
-                if (!what && xc->vu0_status != rc->vu0_status)
-                    what = "the VU0 status";
-                if (!what && xc->fcr31 != rc->fcr31)
-                    what = "fcr31";
-                if (!what && atExit && xc->pc != rc->pc)
-                    what = "pc";
-            }
-            if (!what)
-            {
-                // every byte either side wrote in the segment: the old body's value (or the one before the segment)
-                // against X1's (or the one before the segment)
-                auto valueX1 = [&](uint32_t x, bool &known) -> uint8_t
-                {
-                    known = true;
-                    const auto li = g->lines.find(x >> 4);
-                    const uint16_t bit = static_cast<uint16_t>(1u << (x & 15u));
-                    if (li != g->lines.end() && (li->second.wmask & bit))
-                        return li->second.wv[x & 15u];
-                    if (li != g->lines.end() && (li->second.rmask & bit))
-                        return li->second.rv[x & 15u];
-                    known = false;
-                    return 0;
-                };
-                for (const auto &l : replay.own.lines)
-                    for (uint32_t b = 0; !what && b < 16u; ++b)
-                        if (l.second.valid & (1u << b))
-                        {
-                            const uint32_t x = (l.first << 4) | b;
-                            bool known;
-                            const uint8_t xv = valueX1(x, known);
-                            ++bytes;
-                            if (!known || xv != l.second.b[b])
-                                what = "memory (a byte the old body wrote)", badAt = x;
-                        }
-                for (const auto &l : g->lines)
-                    for (uint32_t b = 0; !what && b < 16u; ++b)
-                        if (l.second.wmask & (1u << b))
-                        {
-                            const uint32_t x = (l.first << 4) | b;
-                            const auto oi = replay.own.lines.find(l.first);
-                            if (oi != replay.own.lines.end() && (oi->second.valid & (1u << b)))
-                                continue; // compared above
-                            ++bytes;
-                            if (l.second.wv[b] != l.second.rv[b])
-                                what = "memory (a byte only X1 changed)", badAt = x;
-                        }
-            }
-            if (what)
-            {
-                if (bad++ < 12)
-                    std::fprintf(stderr, "[x1chk] %s MISMATCH (%s %d, at %08x) at the old body's %s %08x -> %08x (X1's segment %u of %u: %08x -> %08x%s)\n", name, what,
-                                 idx, badAt, atExit ? "exit" : "call", s + 8u, t, static_cast<unsigned>(replay.at), static_cast<unsigned>(used),
-                                 g ? g->site + 8u : 0u, g ? g->target : 0u, g && g->exit ? ", exit" : "");
-                replay.off = true;
-                return;
-            }
-            // the call made: its context as X1's call left it
-            if (!atExit)
-            {
-                std::memcpy(static_cast<void *>(rc), g->post.data(), sizeof(R5900Context));
-                replay.own.clear();
-                ++replay.at;
-            }
-        }
-    };
-    void refBody(Check &k);
-    void recRead(Check *k, uint32_t a, uint32_t n) { k->read(a, n); }
-    void recWrite(Check *k, uint32_t a, uint32_t n) { k->write(a, n); }
-    void Check::end(const R5900Context *ctx)
-    {
-        close(ctx, 0u, 0u, true);
-        static R5900Context s_rc, s_xc; // (static storage: aligned; never by-value temporaries)
-        rc = &s_rc;
-        xc = &s_xc;
-        std::memcpy(static_cast<void *>(rc), entry.data(), sizeof(R5900Context));
-        replay.own.clear();
-        replay.at = 0;
-        replay.off = false;
-        ref(*this);
-        refBoundary(0u, 0u, true);
-        const uint64_t fr = sotc_decomp::g_gameFrame;
-        if (fr >= from + 600u)
-        {
-            std::fprintf(stderr,
-                         "[x1chk] %s frame %llu: %llu calls checked, %llu boundaries compared, %llu bytes compared, %llu mismatches, %llu bytes read unrecorded (%llu not checked: worker / nested)\n",
-                         name, (unsigned long long)fr, (unsigned long long)calls, (unsigned long long)boundaries, (unsigned long long)bytes,
-                         (unsigned long long)bad, (unsigned long long)unrecorded, (unsigned long long)skipped);
-            from = fr;
-        }
-    }
-    Check g_check;
-
     // Bracket ids (SOTC_P2BRACKET >= 2: the X1 parts; -1 otherwise).
     int g_idNodes = -2, g_idBones = -2;
     inline void bracketIds()
@@ -738,28 +498,15 @@ namespace x1geo
     }
 
     // ---- the body ---------------------------------------------------------------------------------------------------
-    template <bool Log>
-    void body(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime, Check *chk)
+    void body(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const Mem<Log> r{rdram, Log ? chk : nullptr};
+        const Mem r{rdram};
         const uint32_t obj = GPR_U32(ctx, 4), point = GPR_U32(ctx, 5);
         const uint32_t sp0 = GPR_U32(ctx, 29), sp = sp0 - 0x110u;
         const bool game = !sotc_decomp::onWorkerLane(runtime);
-        auto boundary = [&](uint32_t site, uint32_t target)
-        {
-            if constexpr (Log)
-                chk->boundary(ctx, site, target);
-        };
-        auto resume = [&]()
-        {
-            if constexpr (Log)
-                chk->resume(ctx);
-        };
         auto call = [&](uint32_t site, uint32_t target)
         {
-            boundary(site, target);
             sotc_decomp::callGuest(rdram, ctx, runtime, target, site + 8u, sp);
-            resume();
         };
         auto sreg = [&](int reg, uint32_t v) { SET_GPR_S32(ctx, reg, static_cast<int32_t>(v)); };
         auto cond = [&](bool c)
@@ -914,9 +661,7 @@ namespace x1geo
             }
 
             // ---- 3: the option nodes, the root dynamics ----
-            boundary(0x010BFC60u, 0x010BC4F0u);
             dc1mot::optionNodesCall(rdram, ctx, runtime, c, sp);
-            resume();
             if (r.u32(c + 0x438u) == 0u)
             {
                 ctx->f[0] = 1.0f;
@@ -1019,7 +764,11 @@ namespace x1geo
                 if (n != 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idNodes : -1);
-                    nodeQuats<Log>(ctx, r, r.u32(c + 0x2E8u), n);
+                    bool done = false;
+                    if (sotc_decomp::lane(runtime) == 0)
+                        done = nodesT2b(ctx, r, r.u32(c + 0x2E8u), n); // round T2b: native
+                    if (!done)
+                        nodeQuats(ctx, r, r.u32(c + 0x2E8u), n);
                 }
             }
             SET_GPR_U64(ctx, 7, interp);
@@ -1049,27 +798,9 @@ namespace x1geo
             }
 
             // ---- 5: +0x470 / +0x480 (the root quaternion and its slerp), the gaze into +0x710, +0x590 ----
-            r.putq(c + 0x470u, r.q(r.u32(c + 0x13Cu)));
-            if ((r.u32(cls + 0x38u) >> 3) & 1u)
-            {
-                const float t724 = r.f(c + 0x724u);
-                ctx->f[1] = t724;
-                r.putq(c + 0x470u, qmul(ctx, r.q(c + 0x470u), r.q(s7)));
-                ctx->f[0] = 1.0f;
-                if (cond(FPU_C_OLE_S(1.0f, t724)))
-                    r.putq(c + 0x480u, r.q(c + 0x470u));
-                else
-                {
-                    r.putq(sp + 0x40u, r.q(c + 0x480u));
-                    const uint32_t d = dot(ctx, r.q(c + 0x470u), r.q(sp + 0x40u));
-                    ctx->f[0] = bitsF(d);
-                    r.put32(sp + 0x94u, d);
-                    if (static_cast<int32_t>(d) < 0)
-                        negate(ctx, r, sp + 0x40u);
-                    r.putq(c + 0x480u, blend(ctx, r.q(c + 0x470u), r.q(sp + 0x40u), fBits(t724)));
-                    norm(ctx, r, c + 0x480u);
-                }
-            }
+            const bool slerp = ((r.u32(cls + 0x38u) >> 3) & 1u) != 0u;
+            if (!rootT2c(ctx, r, c, slerp, sp)) // round T2c: native (t2::rootQuats)
+                rootOld(ctx, r, c, slerp, sp);
             __m128 q590;
             if (!gaze)
                 q590 = r.q(r.u32(c + 0x13Cu));
@@ -1101,26 +832,9 @@ namespace x1geo
                     SET_GPR_U32(ctx, 4, sp + 0x40u);
                     call(0x010C00E8u, sotc_decomp::jalTarget(rdram, 0x010C00E8u));
                 }
-                r.putq(sp + 0x40u, qmul(ctx, r.q(r.u32(c + 0x13Cu)), r.q(sp + 0x40u)));
-                const float t744 = r.f(c + 0x744u);
-                ctx->f[1] = t744;
-                ctx->f[0] = 1.0f;
-                const uint32_t a0 = c + 0x710u;
-                if (cond(FPU_C_OLT_S(t744, 1.0f)))
-                {
-                    r.putq(sp + 0x60u, r.q(a0));
-                    const uint32_t d = dot(ctx, r.q(sp + 0x40u), r.q(sp + 0x60u));
-                    ctx->f[0] = bitsF(d);
-                    r.put32(sp + 0x98u, d);
-                    if (static_cast<int32_t>(d) < 0)
-                        negate(ctx, r, sp + 0x60u);
-                    r.putq(a0, blend(ctx, r.q(sp + 0x40u), r.q(sp + 0x60u), fBits(t744)));
-                    norm(ctx, r, a0);
-                    norm(ctx, r, a0);
-                }
-                else
-                    r.putq(a0, r.q(sp + 0x40u));
-                q590 = r.q(a0);
+                if (!gazeT2c(ctx, r, c, sp + 0x40u, sp)) // round T2c: native (t2::gazeBlend)
+                    gazeOld(ctx, r, c, sp + 0x40u, sp);
+                q590 = r.q(c + 0x710u);
             }
             r.putq(c + 0x590u, q590);
 
@@ -1179,13 +893,17 @@ namespace x1geo
             auto layout = [&](uint32_t updateSite, uint32_t bc718Site)
             {
                 SET_GPR_U32(ctx, 4, c);
+                t2b::expectLayout(c); // round T2: the layout's host output feeds the bone products below
                 call(updateSite, 0x010F26D0u);
                 uint8_t f1bc = r.u8(c + 0x1BCu);
                 const int32_t nb = r.s16(c + 0x1B4u);
                 if ((f1bc & 8u) != 0u && nb > 0)
                 {
                     const sotc_p2::Scope bracket(game ? g_idBones : -1);
-                    if (boneProducts<Log>(r, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
+                    // Round T2 (SOTC_T2, on): the native skinning matrices on the character's host arrays first.
+                    if (t2b::skin(rdram, c, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
+                        f1bc = r.u8(c + 0x1BCu);
+                    else if (boneProducts(r, r.u32(c + 0x160u), r.u32(c + 0x15Cu), r.u32(c + 0x2D8u), nb))
                         f1bc = r.u8(c + 0x1BCu);
                     else
                     {
@@ -1347,11 +1065,7 @@ namespace x1geo
                 ctx->f[13] = f20;
                 SET_GPR_U32(ctx, 6, s0c);
                 SET_GPR_U32(ctx, 4, obj);
-                // Round S8: on the guest worker beside the game thread (s8_cloth.cpp), else here.
-                boundary(0x010C06F4u, 0x01137A68u);
-                if (!s8cloth::lastCloth(rdram, ctx, runtime, lc, 0x010C06FCu, sp))
-                    sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137A68u, 0x010C06FCu, sp);
-                resume();
+                sotc_decomp::callGuest(rdram, ctx, runtime, 0x01137A68u, 0x010C06FCu, sp);
             }
         }
         // ---- 8: the anime tables, near enough ----
@@ -1427,43 +1141,16 @@ namespace x1geo
         }
         ++c_calls.n;
         bracketIds();
-        if (__builtin_expect(x1::checkOn(), 0) && x1::checkFromReached())
-        {
-            if (sotc_decomp::onWorkerLane(runtime) || g_check.active)
-            {
-                ++g_check.skipped; // (the worker; or a nested call: an EE thread switch inside a callee)
-                body<false>(rdram, ctx, runtime, nullptr);
-                return true;
-            }
-            g_check.active = true;
-            g_check.ref = &refBody;
-            g_check.begin(rdram, ctx);
-            body<true>(rdram, ctx, runtime, &g_check);
-            g_check.end(ctx);
-            g_check.active = false;
-            return true;
-        }
-        body<false>(rdram, ctx, runtime, nullptr);
+        body(rdram, ctx, runtime);
         return true;
     }
 } // namespace x1geo
 
 namespace x1
 {
-    bool checkFromReached()
-    {
-        if (__builtin_expect(g_checkFrom < 0, 0))
-        {
-            const char *e = std::getenv("SOTC_X1_CHECK_FROM");
-            g_checkFrom = e ? std::atoll(e) : 0;
-        }
-        return static_cast<long long>(sotc_decomp::g_gameFrame) >= g_checkFrom;
-    }
     bool execCharaGeometry(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime) { return x1geo::run(rdram, ctx, runtime); }
 }
 
-#include "x1_charageo_ref.inc"
 #include "x1_xz.inc"
-#include "x1_xz_ref.inc"
 
 SOTC_DECOMP_FUNCTION(0x010E7610u, xz, x1geo::xzSw);
