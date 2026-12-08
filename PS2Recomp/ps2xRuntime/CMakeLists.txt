@@ -627,10 +627,11 @@ if(PS2X_ENABLE_RUNNER_UNITY_BUILD)
 endif()
 
 # Round F1: the Mac build's unity batches collide on main (the same anonymous-namespace names in neighbours: CurveRegs,
-# EulerRegs, D3ScaleMatrixOut; round X1 deleted the a*_typed_check.cpp files): those files are translation units of their own
-# there by default (-DPS2X_RUNNER_UNITY_SKIP=... overrides the list). The Vita's batches are unchanged.
+# EulerRegs, D3ScaleMatrixOut; round X1 deleted the a*_typed_check.cpp files; t2_core.cpp's dot4 against t2_cloth.cpp's): those
+# files are translation units of their own there by default (-DPS2X_RUNNER_UNITY_SKIP=... overrides the list). The Vita's
+# batches are unchanged.
 if(NOT DEFINED PS2X_RUNNER_UNITY_SKIP AND NOT PS2X_IS_VITA)
-    set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_hot44d.cpp;decomp_math.cpp;decomp_hot46h.cpp")
+    set(PS2X_RUNNER_UNITY_SKIP "decomp_gaze.cpp;decomp_hot44d.cpp;decomp_math.cpp;decomp_hot46h.cpp;t2_core.cpp")
 endif()
 
 # Runner sources built as translation units of their own (names without .cpp; empty: none): a few generated bodies put back
@@ -654,11 +655,6 @@ foreach(PS2X_SOURCE IN LISTS RUNNER_SRC_FILES)
     # each a translation unit of its own (a guest function named like a libm one, D1's fabsf, stays out of the
     # other batches; they build in parallel).
     if(PS2X_SOURCE MATCHES "/overrides/decomp_lift(d[0-9]+|alt)_[0-9]+\\.cpp$")
-        set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
-    endif()
-    # The typed rounds' checks (aN_typed_check.cpp, tools/typed_lift2.py --check-tu) each set A3CK_NS before the
-    # #pragma once typed_a3_check_rt.h: two in one unity batch leave the second without its namespace (Mac).
-    if(PS2X_SOURCE MATCHES "/overrides/a[0-9]+_typed_check\\.cpp$")
         set_source_files_properties(${PS2X_SOURCE} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
     endif()
     # Round A1's recorder (a1_record.cpp, a tool): a translation unit of its own, so the unity batches stay main's.
