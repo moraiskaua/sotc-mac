@@ -6,9 +6,11 @@ name: tests
 #
 # - Pull requests: Linux (clang), the required check. Runners start in seconds,
 #   and ccache plus the cached CMake dependencies keep a warm run to a few minutes.
-# - develop / staging / production and manual runs: Linux and macOS (Apple
-#   Silicon, the port's platform). macOS runners can wait a long time in the
-#   queue, so they never hold a pull request.
+# - develop / staging / production: Linux.
+# - Manual runs (Actions, "Run workflow"): Linux and macOS (Apple Silicon, the
+#   port's platform). Hosted macOS arm64 runners are often not available at all
+#   (a push's job was cancelled without starting, "not acquired by Runner"), so
+#   macOS runs only when asked for.
 
 on:
   pull_request:
@@ -74,7 +76,7 @@ jobs:
 
   macos:
     name: ps2x_tests (macOS, Apple Silicon)
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
