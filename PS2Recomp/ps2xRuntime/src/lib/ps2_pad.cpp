@@ -13,6 +13,7 @@
 #include <tuple>
 #include <vector>
 #include <cstdlib>
+#include "runtime/ps2_diag.h"
 #include "runtime/ps2_pad.h"
 #include "runtime/ps2_stats.h"
 #include "ps2_host_backend.h"
@@ -130,7 +131,7 @@ void PSPadBackend::installGamepadMappings()
         "platform:Mac OS X,\n";
     SetGamepadMappings(kBuiltIn);
 
-    const char *dbEnv = std::getenv("PS2X_GAMEPAD_DB");
+    const char *dbEnv = ps2_diag::env("PS2X_GAMEPAD_DB");
     const char *dbPath = (dbEnv && *dbEnv) ? dbEnv : "gamecontrollerdb.txt";
     if (FileExists(dbPath))
     {
