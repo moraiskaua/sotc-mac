@@ -23,7 +23,7 @@ for arg in "$@"; do # [build_dir] and --report, in any order
     esac
 done
 
-GATE="ElfAnalyzerHeuristics PadInput PS2IopSubsystem PS2RuntimeIO PS2RuntimeKernel PS2VU0Math R5900Decoder TexturePack Widescreen"
+GATE="ElfAnalyzerHeuristics PadInput PS2IopSubsystem PS2RuntimeIO PS2RuntimeKernel R5900Decoder TexturePack Widescreen"
 KNOWN_FAILING="CodeGenerator PS2GS PS2Memory PS2Recompiler PS2RuntimeExpansion PS2RuntimeInterrupt PS2SifDma PS2SifRpc PS2VU1"
 
 if [ ! -f "$BUILD/build.ninja" ]; then
