@@ -84,8 +84,6 @@ Pontos úteis do menu:
   (`SOTC_SAC_FARCHARA`), efeitos a meia taxa (`SOTC_SAC_FX`), distância de
   visão menor (`SOTC_SAC_DRAWDIST`) e desempenho máximo (`SOTC_SAC_MAX=1`,
   liga os quatro últimos).
-- **Gráficos → Taxa de quadros**: **Auto** (padrão) ou **20 estável**
-  (`SOTC_CAP20`). No Vita as cenas ficam sempre limitadas a 30 fps.
 - **Gráficos → Pacote de texturas** e **Debug → Extrair texturas**: troca de texturas
   por PNGs seus ([docs/texture_packs.md](docs/texture_packs.md)).
 - **Gráficos → Tela larga** (`SOTC_WIDESCREEN=1`): o modo 16:9 do próprio
@@ -160,6 +158,14 @@ disco extraído em `ux0:data/celosia/disc/`. Saves vão para
 `ux0:data/celosia/memcards/`, logs para `ux0:data/celosia/log.txt` e
 `err.txt`. O Vita não tem variáveis de ambiente: `ux0:data/celosia/env.txt`
 recebe linhas `NOME=valor`.
+
+Opcional: com o plugin [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker)
+do GrapheneCt instalado, o jogo usa também o quarto núcleo do Vita (núcleo 3,
+normalmente reservado ao sistema). No boot ele testa uma thread ali; se rodar,
+as threads de áudio, leitura do disco e de arquivos, log, main e a que vigia a
+volta da suspensão vão para o núcleo 3, e os núcleos 1 e 2 ficam para as
+threads auxiliares do jogo e a de renderização (linha `[k4]` no `err.txt`). Sem
+o plugin (ou no Vita3K), o jogo usa os núcleos 0 a 2, como antes.
 
 ## Descompilação
 
